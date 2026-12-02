@@ -18,7 +18,7 @@ for (const id of ['route0', 'route2', 'town0', 'town3', 'route5']) {
   const m = createMap(id), want = deepCount(m); if (!want) continue; const R = createRoamers(rand), me = { x: m.spawns.a.x, y: m.spawns.a.y };
   R.sync(m, [], me, 0); R.update(m, [], me, 10, false); assert.equal(R.snapshot(10).filter(r => r.deep).length, 0, `${id}: 물 위에선 바닷속 우산몬이 없어요`);
   m.diving = true; R.update(m, [], me, 20, false); const deep = R.list.filter(r => r.deep); assert.equal(deep.length, want, `${id}: 잠수하면 ${want}마리`); total += deep.length;
-  for (const r of deep) { assert.ok(habitatTile(m, r.x, r.y, 'deep') && !m.shallow.has(`${r.x},${r.y}`) && !blocked(m, r.x, r.y), `${id} ${r.name} 깊은 물`); assert.equal(r.kind, 'wild'); assert.match(r.name, /^사나워진 /); assert.ok(R.at(r.x, r.y), '잠수 중엔 부딪혀요(결투)'); }
+  for (const r of deep) { assert.ok(habitatTile(m, r.x, r.y, 'deep') && !m.shallow.has(`${r.x},${r.y}`) && !blocked(m, r.x, r.y), `${id} ${r.name} 깊은 물`); assert.equal(r.kind, 'wild'); assert.doesNotMatch(r.name, /사나워진/, 'v0.98 결투 없음: 이름 그대로'); assert.ok(R.at(r.x, r.y), '잠수 중엔 부딪혀요(관찰)'); }
   for (let t = 30; t < 30000; t += 450) R.update(m, [], me, t, false); for (const r of R.list.filter(r => r.deep)) assert.ok(habitatTile(m, r.x, r.y, 'deep'), '헤엄쳐도 깊은 물 안에서만');
   m.diving = false; R.update(m, [], me, 40000, false); const r0 = R.list.find(r => r.deep); if (r0) assert.equal(R.at(r0.x, r0.y), null, '물 위에선 바닷속 우산몬과 부딪히지 않아요'); assert.equal(R.snapshot(40000).filter(r => r.deep).length, 0);
 }

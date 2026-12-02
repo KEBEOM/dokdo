@@ -22,15 +22,12 @@ assert.ok(town0.decor.some(d => d.kind === 'rail') && town0.decor.some(d => d.ki
 const c = town0.cliff; assert.equal(c.top, 6); for (const k of c.face) assert.equal(town0.solid.has(k), !c.stairs.has(k) && !c.ladders.has(k));
 // 시작 자리에서 터미널 앞 출구·몽땅랜드 가림막 언덕까지 걸어가요
 const s = town0.spawns.a, ex = [...town0.exits.keys()][0].split(',').map(Number); assert.ok(pathfind(town0, s.x, s.y, ex[0], ex[1]).length);
-const enemy = npcs(town0, {}, {}).find(n => n.id === 'enemy'); assert.ok(town0.level.get(`${enemy.x},${enemy.y}`) === 1, '공사장은 1층 언덕 위');
+assert.ok(!npcs(town0, {}, {}).some(n => ['enemy', 'boss', 'board'].includes(n.id)), 'v0.98 자유 탐방: 결투·인증·기록판 사람 없음');
 // 동도와 서도: 다리나 땅으로 이어지지 않아요 — 동도 쪽 길(route2)은 부두 끝에서 배를 타요
 const r2 = createMap('route2'); assert.equal(r2.def.island, '동도');
 const exit = [...r2.exits].find(([, d]) => d === 'next')[0].split(',').map(Number); assert.equal(r2[exit[1]][exit[0]], 6, '서도행 출구는 부두 위');
 assert.ok(!r2.def.objects['1'].lines.join('').includes('다리를 건너'));
 // 독도 건물: 동도는 등대·경비대, 서도는 주민숙소
-const t1 = createMap('town1'), t3 = createMap('town3'), art = (m, k) => buildingArt(m, m.buildings.find(b => b.kind === k));
-assert.equal(art(t1, 'lab'), 'dokdo-east-lab'); assert.equal(art(t1, 'gym'), 'dokdo-east-gym'); assert.equal(art(t3, 'shop'), 'dokdo-west-shop'); assert.notEqual(art(t1, 'shop'), art(t3, 'shop'));
-// 서도 주민숙소는 선착장 바로 곁
-const shop = t3.buildings.find(b => b.kind === 'shop'), dock = [...t3.exits].find(([, d]) => d === 'prev')[0].split(',').map(Number);
-assert.ok(Math.abs(shop.x - dock[0]) <= 6 && Math.abs(shop.y - dock[1]) <= 4, '숙소는 선착장 곁');
+// v0.98 독도에는 창작 건물이 없어요(실제 등대·주민숙소는 명소로 남아요)
+for (const id of ['town1', 'town2', 'town3', 'town4', 'town5', 'town6', 'town7']) assert.equal(createMap(id).buildings.length, 0, id);
 console.log(`PASS: v0.74 photo-based maps — 도동항 ${town0[0].length}×${town0.length} (${town0.structures.length} structures), 6-level cliffs, tetrapods, ferry, rails; 동도↔서도 by boat; island-specific Dokdo buildings`);

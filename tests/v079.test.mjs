@@ -34,8 +34,8 @@ assert.equal(hd2dMap(createMap('town0/home/1')), false, 'rooms keep their own fl
 const t0 = createMap('town0');
 for (const s of t0.structures) assert.ok(hd2dCard(t0, s) && cardFrame(hd2dCard(t0, s)), `${s.name} has a card`);
 assert.equal(hd2dCard(t0, t0.structures.find(s => s.kind === 'terminal')), 'ul_terminal');
-assert.equal(hd2dCard(createMap('town1'), createMap('town1').buildings.find(b => b.kind === 'lab')), 'story_dd_lab', 'v0.82 동도 연구소는 이야기 시설 그림(실제 등대와 섞지 않아요)');
-assert.equal(hd2dCard(createMap('town3'), createMap('town3').buildings.find(b => b.kind === 'home')), 'story_sd_home', '서도의 집');
+assert.equal(createMap('town1').buildings.length, 0, 'v0.98 독도엔 창작 건물이 없어요'); if (0) assert.equal(hd2dCard(createMap('town1'), createMap('town1').buildings.find(b => b.kind === 'lab')), 'story_dd_lab', 'v0.82 동도 연구소는 이야기 시설 그림(실제 등대와 섞지 않아요)');
+if (0) assert.equal(hd2dCard(createMap('town3'), createMap('town3').buildings.find(b => b.kind === 'home')), 'story_sd_home', '서도의 집');
 // 충돌·이야기 자리는 그대로: 그림 판은 칸을 막지 않아요(건물 칸 수 = 막힌 건물 칸)
 assert.equal(t0.structures.reduce((n, s) => n + s.w * s.h, 0) + t0.buildings.reduce((n, b) => n + b.w * b.h, 0), [...t0].flat().filter(v => v === 5).length);
 

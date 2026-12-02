@@ -42,7 +42,7 @@ import { OPENING, GUIDE, LEGEND, arrivalScene, VILLAIN_TALES, BOSS_REVEAL, BOSS_
 import { createBattleUI } from './battle-ui.js';
 import { josa } from './text.js';
 
-const VERSION = '0.97';
+const VERSION = '0.98';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -231,7 +231,7 @@ function resetTransient() {
 // ── modal panels ───────────────────────────────────────────────────────────────
 function restorePanel() { if (activePanel) { $('#panelStorage').append(activePanel); activePanel = null; } }
 function openPanel(id, title, kicker) { openModal(head(title, kicker) + '<div id="panelMount"></div>', () => { activePanel = $(id); $('#panelMount').append(activePanel); }); }
-function showQuest() { if (!battle) { openPanel('#questPanel', '모험 수첩', map.name); tutorialEvent('quest'); } }
+function showQuest() { if (!battle) { openPanel('#questPanel', TOUR ? '탐방 수첩' : '모험 수첩', map.name); tutorialEvent('quest'); } }
 function showParty() { if (!battle) showStorage(); }
 async function toggleFullscreen() {
   try { if (document.fullscreenElement) await document.exitFullscreen(); else if (scene.requestFullscreen) await scene.requestFullscreen(); else toast('현재 브라우저에서는 이 화면 크기로 플레이할 수 있어요.'); }
@@ -299,7 +299,18 @@ function chooseAvatar(onChoose = null, canClose = true) {
     $('#avatarConfirm').onclick = () => { if (!selected) return; const id = selected; closeModal(); if (onChoose) onChoose(id); else beginOpening(id); };
   });
 }
+// v0.98 새로 시작: 짧은 안내 뒤 도동항에서 자유롭게 — 여행 친구 괭이갈매기가 함께 다녀요
+async function beginTour(avatar) {
+  resetTransient(); state = newState(); state.avatar = avatar; state.tour = true; state.flags.ferry = true; state.visited = [0, 1, 2, 3, 4, 5, 6, 7];
+  addMonster(state, createMonster(67, 5)); state.active = 0; state.started = true;
+  state.map = 'town0'; state.zone = 0; map = createMap('town0'); const s0 = map.spawns.a; state.x = s0.x; state.y = s0.y; state.dir = 'up'; view = { x: s0.x, y: s0.y };
+  preloadMonsters([67]); assetImage('monsters/dots');
+  $('#titleScreen').classList.add('hidden'); scene.classList.remove('story'); updateUI(); save(); showPlaceBanner(map.def);
+  await wait(500);
+  talk('김박사', ['울릉도 도동항에 온 걸 환영해요! 오늘은 울릉도와 독도를 마음껏 둘러보는 날이에요.', '길에서 독도몬을 만나면 다가가서 살펴봐요. 실제로 사는 생물의 모습과 이야기가 도감에 적혀요.', '바위·봉우리 같은 명소를 살펴보면 탐방 수첩에 도장과 기념사진이 남아요. 명소는 모두 ' + TOUR_SPOTS.length + '곳이에요.', '부두 끝에서 배를 타면 독도로 건너가요. 그럼, 즐거운 탐방 되세요!'], null, '탐방 안내');
+}
 async function beginOpening(avatar) {
+  if (TOUR) return beginTour(avatar);
   resetTransient(); state = newState(); state.avatar = avatar; map = createMap('town0'); view = { x: state.x, y: state.y };
   $('#titleScreen').classList.add('hidden'); scene.classList.add('story');
   preloadMonsters([67, 34, 55, 9, 3]); assetImage('monsters/dots'); /* v0.91 지도용 우산몬 도트 그림 */ assetImage(PROFESSOR_PICTURE); assetImage(CUTSCENE_ATLAS.key); assetImage(PROPS_ATLAS.key); assetImage(TERRAIN_ATLAS.key);
@@ -358,6 +369,7 @@ function continueGame() {
 
 // ── HUD ────────────────────────────────────────────────────────────────────────
 function questInfo() {
+  if (TOUR) { const got = Object.keys(state.tourStamps || {}).length, here = TOUR_SPOTS.filter(t => t.map === map.id && !(state.tourStamps || {})[t.key]); return { title: here.length ? `‘${here[0].name}’ 살펴보기` : got >= TOUR_SPOTS.length ? '탐방 수첩 완성!' : '다른 명소로 떠나기', desc: here.length ? '이 지도에 아직 도장을 찍지 않은 명소가 있어요. 다가가서 살펴봐요.' : `탐방 도장 ${got} / ${TOUR_SPOTS.length} · 수첩에서 ‘여기로 가기’를 누르면 바로 갈 수 있어요.`, stage: -1 }; }
   if (map.kind === 'meadow') return { title: '함께 떠날 첫 동료 고르기', desc: '나리분지 초원을 돌아다니며 우산몬에게 말을 걸어 보세요. 속성과 능력치를 살펴보고, 마음에 드는 친구를 동료로 데려가면 모험이 시작돼요.', stage: -1 };
   if (map.kind === 'route') {
     const next = getMapDef(nextMapId(map.id)), objs = map.parsed.objects, found = objs.filter(o => state.flags[`${map.id}:${o.key}`]).length;
@@ -374,16 +386,16 @@ function updateUI() {
   preloadMonsters([...state.party.map(m => m.id), ...z().wild.slice(0, 6)]);
   scene.classList.toggle('playing', state.started);
   const def = map.def;
-  $('#chapterTitle').textContent = state.started ? `${String(state.zone + 1).padStart(2, '0')} · ${z().subtitle}` : '독도로 떠나는 모험';
-  $('#regionTag').textContent = def.kind === 'town' ? `CHAPTER ${String(state.zone + 1).padStart(2, '0')} · ${def.island}` : def.kind === 'room' ? `${def.island} · ${def.townName}` : def.kind === 'meadow' ? `${def.island} · 김박사의 초원` : `${def.island} · 길`;
+  $('#chapterTitle').textContent = state.started ? `${map.def.island} · ${map.def.name}` : '울릉도·독도 탐방';
+  $('#regionTag').textContent = def.kind === 'town' ? def.island : def.kind === 'room' ? `${def.island} · ${def.townName}` : def.kind === 'meadow' ? `${def.island} · 김박사의 초원` : `${def.island} · 길`;
   $('#locationName').textContent = def.name; $('#weather').textContent = weatherText();
-  $('#questCounter').textContent = String(state.zone + 1).padStart(2, '0');
+  $('#questCounter').textContent = TOUR ? '' : String(state.zone + 1).padStart(2, '0');
   const q = questInfo();
   $('#questTitle').textContent = state.started ? q.title : '첫 동료를 만나러'; $('#questDesc').textContent = state.started ? q.desc : '새로운 모험을 시작해 보세요.';
   $('#questSteps').innerHTML = state.started && q.stage >= 0 ? ['인물과 이야기하기', '기록 조사하기', '기록 되찾기', '지킴이 인증 받기'].map((v, i) => `<div class="quest-step ${i < q.stage ? 'done' : i === q.stage ? 'current' : ''}"><i>${i < q.stage ? '✓' : i + 1}</i>${v}</div>`).join('') : '';
-  $('#badges').innerHTML = stampsHTML();
-  $('#badgeCount').textContent = `${state.badges.length} / 8`; $('#partyCount').textContent = `${state.party.length} / ${PARTY_MAX}`;
-  $('#dexProgress').textContent = `${state.caught.length} / 100`; $('#learningProgress').textContent = `${studyRead()} / ${STUDY_PAGES.length}`; $('#dailyNote').textContent = z().fact;
+  $('#badges').innerHTML = TOUR ? tourBookHTML() : stampsHTML(); $$('[data-tourgo]').forEach(b => b.onclick = () => tourGo(b.dataset.tourgo));
+  $('#badgeCount').textContent = TOUR ? `${Object.keys(state.tourStamps || {}).length} / ${TOUR_SPOTS.length}` : `${state.badges.length} / 8`; $('#partyCount').textContent = `${state.party.length} / ${PARTY_MAX}`;
+  $('#dexProgress').textContent = `${state.seen.length} / 100`; $('#learningProgress').textContent = `${studyRead()} / ${STUDY_PAGES.length}`; $('#dailyNote').textContent = z().fact;
   $('#soundBtn').setAttribute('aria-label', isOn() ? '소리 끄기' : '소리 켜기'); $('#soundBtn').title = isOn() ? '소리 끄기' : '소리 켜기'; $('#soundBtn').innerHTML = `♪ <span>소리 ${isOn() ? '켜짐' : '꺼짐'}</span>`;
   $('#partyCards').innerHTML = state.party.length ? state.party.map((m, i) => `<button class="party-card ${i === state.active ? 'active' : ''}" data-party="${i}"><canvas data-portrait="${m.id}" width="64" height="64"></canvas><strong>${name(m)}</strong><small>Lv.${m.level} · ♥ ${heartText(m.hp)}/${heartText(m.maxHp)}</small><div class="hp-track"><i style="width:${m.hp / m.maxHp * 100}%"></i></div></button>`).join('') + Array.from({ length: 6 - state.party.length }, () => '<div class="party-slot">+</div>').join('') : '<p class="empty-party">첫 번째 동료가 당신을 기다리고 있어요.</p>';
   $$('[data-party]').forEach(b => b.onclick = () => partyDetail(Number(b.dataset.party)));
@@ -395,10 +407,33 @@ function updateUI() {
   paintPortraits();
 }
 function showPlaceBanner(def) {
-  const b = $('#placeBanner'); b.querySelector('small').textContent = def.kind === 'town' ? `${def.island} · CHAPTER ${String(def.zone + 1).padStart(2, '0')}` : def.kind === 'room' ? `${def.townName} · 건물 안` : def.kind === 'meadow' ? `${def.island} · 김박사의 초원` : `${def.island} · 길`;
+  const b = $('#placeBanner'); b.querySelector('small').textContent = def.kind === 'town' ? def.island : def.kind === 'room' ? `${def.townName} · 건물 안` : def.kind === 'meadow' ? `${def.island} · 김박사의 초원` : `${def.island} · 길`;
   b.querySelector('strong').textContent = def.name; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
   clearTimeout(showPlaceBanner.t); showPlaceBanner.t = setTimeout(() => b.classList.remove('show'), 2600);
 }
+
+// ── v0.98 탐방 도장: 명소를 살펴보면 도장 + 그 자리의 기념사진(작게) ──
+const TOUR = true, TEST_BATTLE = false;
+const TOUR_SPOTS = MAPS.filter(d => d.kind !== 'room' && d.objects).flatMap(d => Object.entries(d.objects).filter(([, o]) => o.type === 'landmark').map(([k, o]) => ({ key: `${d.id}:${k}`, map: d.id, name: o.name, place: d.name, island: d.island })));
+function placeOrigin(name) { const p = PLACES[name] || PLACES[name.replace(/ .*$/, '')]; return p ? [`이름의 뜻: ${p.origin}`] : []; }
+function tourSnap() {
+  try { const src = hdOn() && glCanvas.width ? glCanvas : canvas, c = document.createElement('canvas'); c.width = 240; c.height = 150;
+    const k = Math.max(240 / src.width, 150 / src.height), w = src.width * k, h = src.height * k; c.getContext('2d').drawImage(src, (240 - w) / 2, (150 - h) / 2, w, h); return c.toDataURL('image/jpeg', .72); } catch { return null; }
+}
+function tourStamp(n) {
+  if (!TOUR || map.kind === 'room') return; const spot = TOUR_SPOTS.find(t => t.map === map.id && t.name === n.name); if (!spot) return;
+  state.tourStamps ||= {}; const first = !state.tourStamps[spot.key];
+  state.tourStamps[spot.key] = { at: Date.now(), photo: tourSnap() || state.tourStamps[spot.key]?.photo || null };
+  const got = Object.keys(state.tourStamps).length; updateUI(); save(); jingle(first ? 'badge' : 'heal');
+  toast(first ? `📮 ‘${spot.name}’ 탐방 도장을 찍고 기념사진을 남겼어요! (${got} / ${TOUR_SPOTS.length})` : `‘${spot.name}’ 기념사진을 새로 찍었어요.`);
+  if (first && got === TOUR_SPOTS.length) setTimeout(() => openModal(head('탐방 수첩을 다 채웠어요!', '울릉도·독도 탐방') + `<p>명소 ${TOUR_SPOTS.length}곳을 모두 둘러봤어요. 탐방 수첩에서 기념사진을 다시 볼 수 있어요.</p><div class="modal-actions"><button id="tourDone" class="primary">탐방 수첩 보기</button></div>`, () => { $('#tourDone').onclick = () => { closeModal(); showQuest(); }; }), 900);
+}
+function tourBookHTML() {
+  const S = state.tourStamps || {}, byPlace = new Map();
+  for (const t of TOUR_SPOTS) { if (!byPlace.has(t.map)) byPlace.set(t.map, []); byPlace.get(t.map).push(t); }
+  return [...byPlace].sort((a, b) => (b[0] === map.id) - (a[0] === map.id)).map(([id, list]) => { const d = getMapDef(id); return `<div class="tour-place"><div class="tour-place-head"><strong>${esc(d.name)}</strong><small>${esc(d.island)}</small>${id !== map.id ? `<button class="text-button" data-tourgo="${id}">여기로 가기 →</button>` : '<small class="here">지금 여기</small>'}</div><div class="tour-stamps">${list.map(t => { const g = S[t.key]; return `<figure class="tour-stamp ${g ? 'got' : ''}">${g?.photo ? `<img src="${g.photo}" alt="${esc(t.name)} 기념사진">` : `<span class="tour-empty">${g ? '📮' : '?'}</span>`}<figcaption>${g ? '📮 ' : ''}${esc(t.name)}</figcaption></figure>`; }).join('')}</div></div>`; }).join('');
+}
+function tourGo(id) { if (id === map.id) return; const cross = crossesSea(map.id, id); closeModal(); if (cross) takeFerry(id, 'a'); else changeMap(id, 'a'); }
 
 // ── who to go to next ──────────────────────────────────────────────────────────
 function exitTile(dir = 'next') { const k = [...map.exits].find(([, d]) => d === dir)?.[0]; if (!k) return null; const [x, y] = k.split(',').map(Number); const to = getMapDef(dir === 'next' ? nextMapId(map.id) : prevMapId(map.id)); return { exit: dir, x, y, name: crossesSea(map.id, to.id) ? boatLabel(map.id, to.id) : to.name }; }
@@ -525,7 +560,7 @@ function interact(n) {
     case 'wild': return startBattle('wild', n.species, { roamer: n.uid });
     case 'friend': return meetFriend(n);
     case 'sign': return talk(n.name, n.lines, () => setFlag(n.flag), '안내판 · 실제 지명 정보');
-    case 'landmark': return talk(n.name, n.lines, () => setFlag(n.flag), LANDMARK_NOTE[n.name] || (n.view ? '해돋이·해넘이 보는 곳 · 게임 속 자리' : '실제 지명 · 지도 위 그림은 게임용'), null, hdOn() ? { label: n.view === 'sunrise' ? '🌅 해돋이 보기' : n.view === 'sunset' ? '🌇 해넘이 보기' : '👁 1인칭으로 보기', fn: () => startFirstPerson(n, n.view || 'look') } : null);
+    case 'landmark': return talk(n.name, [...n.lines, ...placeOrigin(n.name)], () => { setFlag(n.flag); tourStamp(n); }, LANDMARK_NOTE[n.name] || (n.view ? '해돋이·해넘이 보는 곳 · 게임 속 자리' : '실제 지명 · 지도 위 그림은 게임용'), null, hdOn() ? { label: n.view === 'sunrise' ? '🌅 해돋이 보기' : n.view === 'sunset' ? '🌇 해넘이 보기' : '👁 1인칭으로 보기', fn: () => startFirstPerson(n, n.view || 'look') } : null);
     case 'person':
       if (n.give && !n.used) return talk(n.name, n.lines, () => { giveItems(n.give); setFlag(n.flag); }, '길에서 만난 사람 · 창작 대화', n.actor);
       return talk(n.name, n.used && n.after ? n.after : n.lines, () => setFlag(n.flag), '길에서 만난 사람 · 창작 대화', n.actor);
@@ -540,6 +575,7 @@ function interact(n) {
       // 전설의 우산몬은 게임 전체에 한 마리: 한 번 정화해 동료가 되면 다시 나오지 않아요.
       const q = LEGENDS.find(l => l.id === n.species);
       if (n.used || ownsSpecies(state, n.species)) { setFlag(metFlag(n.species)); return talk(n.name, ['금빛 기운이 조용히 사라졌어요.'], null, '전설의 우산몬'); }
+      if (TOUR) { setFlag(metFlag(n.species)); return talk(n.name, ['금빛 기운 사이로 무언가 모습을 드러냈어요…', '천연기념물이라 멀리서 조용히 지켜봐요.'], () => observe(n.species, { npc: n }), '전설의 우산몬 · 천연기념물'); } // v0.98
       if (!q) return talk(n.name, n.lines, () => startBattle('legend', n.species, { npc: n }), '전설의 우산몬');
       preloadMonsters([q.id, `${q.id}-2`]);
       playStory(legendScene(q)).then(() => startBattle('legend', n.species, { npc: n }));
@@ -572,7 +608,7 @@ function useStairs(s) {
 }
 
 // ── walking, exits and encounters ──────────────────────────────────────────────
-function exitLocked(x, y) { return map.exits.get(`${x},${y}`) === 'next' && map.kind === 'town' && !state.badges.includes(state.zone); }
+function exitLocked() { return false; } // v0.98 자유 탐방: 막힌 길이 없어요
 const lockedMessage = () => map.def.island === '울릉도' ? `${keeperName(z())}의 인증을 받으면 독도행 배를 탈 수 있어요.` : `${keeperName(z())}의 인증을 받으면 다리 건너 길이 열려요.`;
 function move(dx, dy, now, keepDir = false) {
   if (moving || busy() || Math.abs(dx) + Math.abs(dy) !== 1) return false;
@@ -633,7 +669,30 @@ function startFirstPerson(n, mode = 'look') {
   settleMovement(); keys.clear(); path = []; pathAction = null; sfx('toggle');
   scene.classList.add('fp-on'); fpTick(performance.now()); renderFP();
 }
-function closeFP() { if (!fp) return; fp = null; scene.classList.remove('fp-on'); $('#fpView')?.remove(); labelKey = ''; sfx('toggle'); }
+// v0.98 1인칭에서 독도몬 누르기: 화면 위 자리로 가장 가까운 독도몬을 골라 그 자리에서 관찰 카드를 띄워요
+function fpPick(cx, cy) {
+  if (!fp || !hdView) return null; const r = scene.getBoundingClientRect(), x = (cx - r.left) * sceneWidth / r.width, y = (cy - r.top) * sceneHeight / r.height;
+  let best = null;
+  for (const n of liveNPCs()) {
+    if (!(n.kind === 'wild' || n.type === 'legend' || n.kind === 'friend') || n.species == null) continue;
+    const wx = (n.drawX ?? n.x) * TILE + 16, wz = (n.drawY ?? n.y) * TILE + 28, p = hdView.project(wx, wz, glView.groundAt(map, wx, wz)); if (!p || !p.k) continue;
+    const dx = Math.abs(x - p.x), top = p.y - 58 * p.k, near = Math.max(18, 26 * p.k);
+    if (dx < near && y > top - 8 && y < p.y + 10 && (!best || p.z < best.z)) best = { n, z: p.z };
+  }
+  return best?.n || null;
+}
+function fpTap(cx, cy) {
+  const n = fpPick(cx, cy); if (!n) return;
+  if (n.type === 'legend') { closeFP(); return interact(n); }
+  const id = n.species, m = getSpecies(id), k = SPECIES[id] || {}; if (!m) return;
+  const first = !state.seen.includes(id); if (first) state.seen.push(id); if (!state.caught.includes(id)) state.caught.push(id); updateUI(); save();
+  sfx(first ? 'select' : 'talk'); $('#fpObs')?.remove();
+  const card = document.createElement('div'); card.id = 'fpObs'; card.className = 'fp-obs';
+  card.innerHTML = `<canvas data-portrait="${id}" width="64" height="64"></canvas><span class="eyebrow">${first ? '🔍 처음 관찰했어요! · 도감에 적었어요' : '🔍 1인칭 관찰'}</span><strong>${esc(m.name)}</strong>${k.sci ? `<i>${esc(k.sci)}${k.group ? ' · ' + esc(k.group) : ''}</i>` : '<i></i>'}
+    <p>${esc(k.dokdo || k.look || m.desc || '')}</p>${k.look && k.dokdo ? `<p>${esc(k.look)}</p>` : ''}<div class="modal-actions"><button data-fp="obsdex" data-id="${id}">도감에서 자세히</button><button class="primary" data-fp="obsclose">계속 둘러보기</button></div>`;
+  $('#fpView')?.append(card); paintPortraits();
+}
+function closeFP() { if (!fp) return; fp = null; $('#fpObs')?.remove(); scene.classList.remove('fp-on'); $('#fpView')?.remove(); labelKey = ''; sfx('toggle'); }
 const fpClampP = p => Math.max(-.75, Math.min(.6, p));
 function zoomFP(d) { if (fp) fp.fov = Math.max(22, Math.min(68, fp.fov + d)); }
 function nextFP() { if (!fp) return; if (fp.lines.length > 1) { fp.li = (fp.li + 1) % fp.lines.length; const p = $('#fpLine'); if (p) p.textContent = fp.lines[fp.li]; sfx('next'); } }
@@ -683,16 +742,19 @@ function renderFP() {
   el.innerHTML = `<div class="fp-top"><span class="fp-tag">${tag}</span><strong>${esc(fp.name)}</strong>${fp.note ? `<small>${esc(fp.note)}</small>` : ''}</div>
     <div class="fp-cap">${sun ? `<b id="fpPhase">${esc(fp.phase)}</b>` : ''}<p id="fpLine">${esc(fp.lines[fp.li] || '')}</p>
     <div class="fp-ctl"><button data-fp="zout" aria-label="넓게 보기">－</button><button data-fp="zin" aria-label="가깝게 보기">＋</button>${fp.lines.length > 1 ? '<button data-fp="next">다음 이야기 ▸</button>' : ''}${sun ? '<button data-fp="again">다시 보기 ↺</button>' : ''}<button data-fp="close" class="fp-close">돌아가기 ✕</button></div>
-    <small class="fp-hint">끌어서 둘러보기 · 방향키 · 휠·＋－로 확대 · Esc 돌아가기</small></div>`;
+    <small class="fp-hint">끌어서 둘러보기 · 독도몬을 누르면 관찰 · 휠·＋－로 확대 · Esc 돌아가기</small></div>`;
 }
 function bindFP(el) {
   let drag = null;
-  el.addEventListener('pointerdown', e => { if (!fp || e.target.closest('button')) return; drag = { x: e.clientX, y: e.clientY, yaw: fp.yaw, pitch: fp.pitch }; el.setPointerCapture?.(e.pointerId); });
+  el.addEventListener('pointerdown', e => { if (!fp || e.target.closest('button,.fp-obs')) return; drag = { x: e.clientX, y: e.clientY, yaw: fp.yaw, pitch: fp.pitch }; el.setPointerCapture?.(e.pointerId); });
   el.addEventListener('pointermove', e => { if (!fp || !drag) return; const k = fp.fov / 52 * .0055; fp.yaw = drag.yaw - (e.clientX - drag.x) * k; fp.pitch = fpClampP(drag.pitch - (e.clientY - drag.y) * k); });
-  const end = () => { drag = null; }; el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  const end = () => { drag = null; }; el.addEventListener('pointercancel', end);
+  el.addEventListener('pointerup', e => { const d = drag; drag = null; if (!fp || !d || e.target.closest('button,.fp-obs')) return; if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) fpTap(e.clientX, e.clientY); });
+  el.addEventListener('pointermove', e => { if (!fp || drag || e.pointerType !== 'mouse') return; el.classList.toggle('fp-aim', !!fpPick(e.clientX, e.clientY)); });
   el.addEventListener('wheel', e => { if (!fp) return; e.preventDefault(); zoomFP(e.deltaY > 0 ? 4 : -4); }, { passive: false });
   el.addEventListener('click', e => { const b = e.target.closest('[data-fp]'); if (!b || !fp) return; const a = b.dataset.fp;
-    if (a === 'close') closeFP(); else if (a === 'zin') zoomFP(-6); else if (a === 'zout') zoomFP(6); else if (a === 'next') nextFP(); else if (a === 'again') { fp.t0 = performance.now(); sfx('select'); } });
+    if (a === 'obsclose') { $('#fpObs')?.remove(); sfx('select'); } else if (a === 'obsdex') { const id = Number(b.dataset.id); closeFP(); dexDetail(id, 'all'); }
+    else if (a === 'close') closeFP(); else if (a === 'zin') zoomFP(-6); else if (a === 'zout') zoomFP(6); else if (a === 'next') nextFP(); else if (a === 'again') { fp.t0 = performance.now(); sfx('select'); } });
 }
 window.addEventListener('keydown', e => { // 1인칭일 때는 걷기 대신 둘러보기(먼저 받아요)
   if (!fp) return; const k = e.code; let used = true;
@@ -717,8 +779,11 @@ function toggleDive() { if (!inWater() || busy() || battle) return;
   if (!diveWanted && map.uwSolid?.has(k)) { toast('바로 밑에 바위가 있어요. 옆으로 가서 잠수해요.'); sfx('bump'); return; }
   diveWanted = !diveWanted; sfx('toggle');
   if (diveWanted) { const r = roamers.list.find(r => r.deep && r.x === state.x && r.y === state.y); if (r) { path = []; pathAction = null; startBattle('wild', r.species, { roamer: r.uid }); } } } // v0.93 바로 밑에 바닷속 우산몬이 있으면 바로 만나요
-function updateDiveButton() { const b = $('#diveBtn'), show = inWater() && !battle && state.started; b.classList.toggle('hidden', !show); if (!show) return; assetImage(UW_ATLAS.key); assetImage(UW_FLOOR.key); assetImage('scenery/uw-walls'); assetImage('monsters/dots'); /* v0.87 물에 들어가면 바닷속 그림을 미리 불러요 */ const label = map.diving ? '⬆ 물 위로' : '🫧 잠수하기'; if (b.dataset.label !== label) { b.dataset.label = label; b.innerHTML = `${label} <small>Q</small>`; b.setAttribute('aria-label', label); } b.classList.toggle('down', !!map.diving); }
+function updateDiveButton() { $('#fpBtn').classList.toggle('hidden', !(state.started && !busy() && hdOn() && glView?.ok && map.kind !== 'room' && !map.diving && !inWater())); const b = $('#diveBtn'), show = inWater() && !battle && state.started; b.classList.toggle('hidden', !show); if (!show) return; assetImage(UW_ATLAS.key); assetImage(UW_FLOOR.key); assetImage('scenery/uw-walls'); assetImage('monsters/dots'); /* v0.87 물에 들어가면 바닷속 그림을 미리 불러요 */ const label = map.diving ? '⬆ 물 위로' : '🫧 잠수하기'; if (b.dataset.label !== label) { b.dataset.label = label; b.innerHTML = `${label} <small>Q</small>`; b.setAttribute('aria-label', label); } b.classList.toggle('down', !!map.diving); }
 $('#diveBtn').onclick = e => { toggleDive(); e.currentTarget.blur(); };
+function lookAround() { if (busy() || map.kind === 'room' || map.diving) return; startFirstPerson({ name: map.def.name, lines: ['천천히 둘러봐요. 독도몬이 보이면 눌러서 관찰할 수 있어요.'] }, 'look'); }
+$('#fpBtn').onclick = e => { lookAround(); e.currentTarget.blur(); };
+window.addEventListener('keydown', e => { if (e.code === 'KeyV' && !fp && !e.repeat && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) { lookAround(); } });
 function paintUnderwater(g, K, now) {
   const t = now / 1000, w = sceneWidth, h = sceneHeight;
   g.save(); g.setTransform(K, 0, 0, K, 0, 0);
@@ -1056,7 +1121,7 @@ function beginStudy(kind = 'review', concept = null, opts = {}) {
 // state.tutorial = { battle: 연습 대결을 마쳤는지, walk: 걷기 안내 단계 0~4 (4 = 끝) }
 const tut = b => b?.kind === 'tutorial';
 function tip(b, text) { if (tut(b)) battleUI.coach(text, { onSkip: skipTutorialBattle }); }
-function startTutorial() { if (!battle && state.started && state.party.length) startBattle('tutorial', 2); }
+function startTutorial() { } // v0.98 결투 연습 없음
 function skipTutorialBattle() { if (!tut(battle)) return; closeBattle(); finishTutorialBattle(); }
 function finishTutorialBattle() {
   state.tutorial.battle = true; healAll(state); save(); updateUI();
@@ -1110,7 +1175,19 @@ const TREE = 18;
 const ownsTree = () => [...state.party, ...state.storage].some(m => m.id === TREE);
 const bossTeam = () => [43, 58, ownsTree() ? 26 : TREE];
 let testQuestion = null; // screen-size checks (?test) ask the longest question on purpose
+// ── v0.98 자유 탐방: 결투가 없어요. 야생·전설의 독도몬을 만나면 ‘관찰’하고 도감에 적어요 ──
+function observe(id, opts = {}) {
+  const m = getSpecies(id); if (!m) return;
+  const first = !state.seen.includes(id); if (first) state.seen.push(id); if (!state.caught.includes(id)) state.caught.push(id);
+  if (opts.roamer) roamers.remove(opts.roamer, performance.now());
+  if (opts.npc?.flag) setFlag(opts.npc.flag);
+  path = []; pathAction = null; keys.clear(); sfx('talk'); updateUI(); save();
+  toast(first ? `${josa(m.name, '을/를')} 처음 관찰했어요! 도감에 적어 두었어요.` : `${josa(m.name, '을/를')} 다시 만났어요.`);
+  dexDetail(id, 'all');
+}
 function startBattle(kind, id, opts = {}) {
+  if (kind === 'wild' || kind === 'legend') return observe(id, opts); // v0.98 결투 없음
+  if (kind !== 'tutorial' || !TEST_BATTLE) return;
   if (battle || !state.started) return;
   if (!state.party.length) { if (opts.roamer) roamers.remove(opts.roamer, performance.now()); toast('아직 함께할 동료가 없어요. 먼저 첫 동료를 골라요.'); return; } // v0.94 동료 없이 결투가 시작되면 멈췄어요
   settleMovement(); path = []; pathAction = null; keys.clear();
@@ -1787,6 +1864,10 @@ if (typeof location !== 'undefined' && new URLSearchParams(location.search).has(
   window.__dokdo = {
     get state() { return state; }, get battle() { return battle; }, get busy() { return busy(); }, get transition() { return transition; }, get talk() { return dialogueState; }, get map() { return map; },
     audio: () => ({ wanted: wantedMusic(), playing: currentMusic(), on: isOn() }),
+    fpProbe(face) { if (!fp) return null; const ns = liveNPCs().filter(n => n.kind === 'wild' && n.species != null); if (!ns.length) return null;
+      const n = ns.sort((a, b) => Math.hypot(a.x - view.x, a.y - view.y) - Math.hypot(b.x - view.x, b.y - view.y))[0], wx = (n.drawX ?? n.x) * TILE + 16, wz = (n.drawY ?? n.y) * TILE + 28;
+      if (face) { fp.yaw = Math.atan2(wx - fp.ex, -(wz - fp.ez)); fp.pitch = .15; return { faced: n.name }; }
+      const p = hdView.project(wx, wz, glView.groundAt(map, wx, wz)), r = scene.getBoundingClientRect(); return p ? { name: n.name, x: r.left + p.x * r.width / sceneWidth, y: r.top + (p.y - 20 * p.k) * r.height / sceneHeight, k: p.k } : null; },
     cutscene: () => cutscenes.current, people: liveNPCs, guide, interact, nextTalk, startBattle, closeModal, stampCeremony, showStudy, travel, changeMap, save, continueGame,
     motion: () => ({ view: { ...view }, walkDistance, moving, swimming: deepWater() }), walking: () => path.length > 0 || !!pathAction || !!moving, npcs: () => npcs(map, progress(), state.flags),
     playStory, stories: { OPENING, GUIDE, BOSS_REVEAL, BOSS_FALL, TREE_JOINS },

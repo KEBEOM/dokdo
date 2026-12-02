@@ -1039,6 +1039,7 @@ export function parseMap(id) {
       }
       continue;
     }
+    if (c in BUILDING_TYPES && def.island !== '울릉도') { grid[y][x] = TERRAIN['.']; continue; } // v0.98 독도에는 실제 시설만: 창작 건물(수호관·연구소·집·쉼터) 자리는 풀밭
     if (c in BUILDING_TYPES) {
       grid[y][x] = TILE_CODES.BUILDING;
       if (!seenBuilding.has(key)) {

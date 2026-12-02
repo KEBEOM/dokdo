@@ -132,7 +132,7 @@ export function createRoamers(rng = Math.random, when = () => null) {
     const p = spots[Math.floor(rng() * spots.length)];
     const m = MONSTERS.find(m => m.id === species);
     const kind = fixed ? 'friend' : 'wild';
-    const r = { uid: `${map.id}:${kind}-${++seq}`, id: kind, kind, species, name: fixed ? m.name : `사나워진 ${m.name}`, x: p.x, y: p.y, fromX: p.x, fromY: p.y, dir: 'down', moving: null, nextMove: now + between(WAIT_MS), bornAt: now };
+    const r = { uid: `${map.id}:${kind}-${++seq}`, id: kind, kind, species, name: m.name, x: p.x, y: p.y, fromX: p.x, fromY: p.y, dir: 'down', moving: null, nextMove: now + between(WAIT_MS), bornAt: now };
     list.push(r); return r;
   }
 
@@ -141,7 +141,7 @@ export function createRoamers(rng = Math.random, when = () => null) {
     const spots = []; for (let y = 0; y < map.length; y++) for (let x = 0; x < map[0].length; x++) { if (!isFree(map, x, y, others, player, null, 'deep')) continue; if (player && near({ x, y }, player, 4)) continue; spots.push({ x, y }); }
     const pool = deepPool(map.zone, when()); if (!spots.length || !pool.length) return null;
     const species = pool[Math.floor(rng() * pool.length)], p = spots[Math.floor(rng() * spots.length)], m = MONSTERS.find(m => m.id === species);
-    const r = { uid: `${map.id}:deep-${++seq}`, id: 'wild', kind: 'wild', deep: true, species, name: `사나워진 ${m.name}`, x: p.x, y: p.y, fromX: p.x, fromY: p.y, dir: 'down', moving: null, nextMove: now + between(WAIT_MS), bornAt: now };
+    const r = { uid: `${map.id}:deep-${++seq}`, id: 'wild', kind: 'wild', deep: true, species, name: m.name, x: p.x, y: p.y, fromX: p.x, fromY: p.y, dir: 'down', moving: null, nextMove: now + between(WAIT_MS), bornAt: now };
     list.push(r); return r;
   }
   // 지도가 바뀌면 새로 채워요. 마을·건물 안에서는 아무도 없어요.

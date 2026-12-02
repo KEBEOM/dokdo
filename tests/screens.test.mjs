@@ -87,37 +87,8 @@ async function runDevice(d) {
   await check('01-title');
   await tap('#startBtn'); await check('02-avatar', 700);
   await tap('[data-avatar="girl"]'); await tap('#avatarConfirm');
-  await until(() => window.__dokdo.cutscene() === 'opening');
-  await check('03-cutscene', 900);
-  await page.evaluate(() => window.__dokdo.cutscene()); await tap('.cs-skip');
-  await until(() => !window.__dokdo.cutscene() && window.__dokdo.map?.id === 'meadow0'); await page.waitForSelector('#dialogue:not(.hidden)');
-  await check('04-starter-scene', 900);
-  for (let i = 0; i < 8 && await page.$('#dialogue:not(.hidden) #nextTalk'); i++) await tap('#nextTalk');
-  await page.evaluate(() => window.__dokdo.interact(window.__dokdo.people().find(p => p.kind === 'friend' && p.species === 1)));
-  await page.waitForSelector('#takeFriend'); await check('05-starter-choice', 600);
-  await tap('#takeFriend');
-  await until(() => window.__dokdo.cutscene() === 'guide'); await tap('.cs-skip');
-  // the practice duel: command menu, skills, quiz, result
-  await until(() => !!window.__dokdo.battle, 20000);
-  const state = () => G(() => document.querySelector('.dq-answer:not(.locked)') ? 'quiz' : document.querySelector('#dqCommand:not([hidden]) .dq-option') ? 'cmd' : 'msg');
-  for (let i = 0; i < 30 && await state() !== 'cmd'; i++) { await tap('#dqMessage'); await page.waitForTimeout(80); }
-  await check('06-battle-command');
-  await tap('[data-cmd="quiz"]'); await until(() => !!document.querySelector('.dq-answer:not(.locked)')); await check('08-battle-quiz', 500, '.dq-answer'); // all four answers without scrolling
-  const a = await G(() => window.__dokdo.battle.quiz.q.answer); await tap(`[data-battle-answer="${(a + 1) % 4}"]`);
-  await until(() => !!document.querySelector('.dq-result')); await page.waitForTimeout(2200); await check('09-battle-result', 0);
-  await G(() => document.querySelector('.dq-coach-skip')?.click()); await until(() => !window.__dokdo.battle);
-  for (let i = 0; i < 10 && await page.$('#dialogue:not(.hidden) #nextTalk'); i++) await tap('#nextTalk');
-  // a longer quiz: the question with the longest choices — with a legendary out, the menu also shows 형태변환
-  await G(() => { const s = window.__dokdo.state; s.party[0].keepId = s.party[0].id; s.party[0].id = 70; window.__dokdo.startBattle('wild', 39); }); await until(() => !!window.__dokdo.battle);
-  for (let i = 0; i < 30 && await state() !== 'cmd'; i++) { await tap('#dqMessage'); await page.waitForTimeout(80); }
-  await check('07-battle-menu-morph', 300);
-  await G(() => { const longest = window.__dokdo.longestQuestion; if (longest) window.__dokdo.forceQuestion = longest; });
-  await tap('[data-cmd="quiz"]'); await until(() => !!document.querySelector('.dq-answer:not(.locked)'));
-  await tap('#battleHint'); await check('10-battle-quiz-hint', 500);
-  const b2 = await G(() => window.__dokdo.battle.quiz.q.answer); await tap(`[data-battle-answer="${b2}"]`);
-  await until(() => !!document.querySelector('.dq-result')); await page.waitForTimeout(3500); await check('11-battle-result-long', 0);
-  await G(() => { window.__dokdo.forceQuestion = null; window.__dokdo.closeBattleForTest?.(); const m = window.__dokdo.state.party[0]; m.id = m.keepId; delete m.keepId; });
-  await until(() => !window.__dokdo.battle);
+  // v0.98 자유 탐방: 짧은 안내 뒤 도동항
+  await until(() => window.__dokdo.map?.id === 'town0' && !!window.__dokdo.talk, 20000); await check('03-tour-intro', 900);
   for (let i = 0; i < 10 && await page.$('#dialogue:not(.hidden) #nextTalk'); i++) await tap('#nextTalk');
   // walking screen, a conversation, the study quiz, the map, the dex
   await check('12-world', 500);
@@ -135,10 +106,9 @@ async function runDevice(d) {
   await G(() => { const d = window.__dokdo, n = d.npcs().find(n => n.id === 'history' || n.kind === 'history') || d.npcs().find(n => n.lines); d.interact(n); });
   await check('13-dialogue', 900);
   for (let i = 0; i < 10 && await page.$('#dialogue:not(.hidden) #nextTalk'); i++) await tap('#nextTalk');
-  await G(() => { const d = window.__dokdo, n = d.npcs().find(n => n.id === 'board'); d.interact(n); });
-  for (let i = 0; i < 10 && !(await page.$('[data-answer]')) && await page.$('#dialogue:not(.hidden) #nextTalk'); i++) await tap('#nextTalk');
-  await page.waitForSelector('[data-answer]', { timeout: 5000 }).catch(() => {}); await check('14-study', 500);
-  await page.keyboard.press('Escape'); await page.waitForTimeout(300); await G(() => window.__dokdo.closeModal());
+  // 관찰 카드(도감)와 탐방 수첩
+  await G(() => window.__dokdo.dexDetail(1, 'all')); await check('14-observe-card', 600); await G(() => window.__dokdo.closeModal());
+  await tap('#questBtn'); await check('21-tour-book', 600); await G(() => window.__dokdo.closeModal());
   await tap('#mapBtn'); await check('15-world-map', 600); await G(() => window.__dokdo.closeModal());
   await tap('#dexBtn'); await check('16-dex', 600); await G(() => window.__dokdo.closeModal());
   await tap('#notebookBtn'); await check('19-study-notebook', 600); await tap('[data-page="history"]'); await check('20-study-page', 600); await G(() => window.__dokdo.closeModal());
@@ -148,10 +118,6 @@ async function runDevice(d) {
   const roomFit = await G(() => { const c = document.querySelector('#world').getBoundingClientRect(), f = window.__dokdo.map.focus; return { w: f.w * 32, h: f.h * 32, cw: c.width, ch: c.height }; });
   void roomFit;
   for (let i = 0; i < 6 && await G(() => window.__dokdo.map.kind === 'room'); i++) { const id = await G(() => window.__dokdo.map.id); await G(() => window.__dokdo.guide()); await page.waitForFunction(id => window.__dokdo.map.id !== id && !window.__dokdo.transition, id, { timeout: 60000 }); }
-  await G(() => { window.__dokdo.playStory(window.__dokdo.stories.BOSS_REVEAL); }); await until(() => window.__dokdo.cutscene() === 'boss-reveal');
-  for (let i = 0; i < 24; i++) { if (await page.$('.cs-choice')) break; await tap('.cs-box').catch(() => {}); await page.waitForTimeout(120); }
-  await page.waitForSelector('.cs-choice', { timeout: 15000 }).catch(() => {}); await check('17-cutscene-choice', 600);
-  await tap('.cs-skip');
   } catch (err) { problems.push(`stuck after ${step}: ${err.message.split('\n')[0]}`); if (shots) await page.screenshot({ path: path.join(dir, `zz-stuck.png`) }).catch(() => {}); }
   if (errors.length) problems.push('page errors: ' + errors.join(' | '));
   report.push([d.id, problems]); console.log(`${problems.length ? '✗' : '✓'} ${d.id} ${d.w}×${d.h}${problems.length ? '\n   ' + problems.join('\n   ') : ''}`);

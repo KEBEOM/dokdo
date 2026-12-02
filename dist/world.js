@@ -81,10 +81,11 @@ export function npcs(ref = 0, progress = {}, flags = {}) {
       ['shop', { name: '쉼터지기' }],
       ['prof', { name: '연구 안내원' }]
     ];
-    roles.forEach(([id, info], i) => { const p = at(id); if (p) list.push({ id, x: p.x, y: p.y, sprite: `npc/${String(zone + 1).padStart(2, '0')}/${String(i + 1).padStart(2, '0')}`, ...info }); });
+    const dokdo = map.def.island !== '울릉도', keep = dokdo ? ['history', 'wild0', 'wild1'] : ['history', 'guide', 'prof', 'wild0', 'wild1']; // v0.98 자유 탐방: 결투·악당·기록판·인증·상점 사람은 없어요
+    roles.forEach(([id, info], i) => { if (!keep.includes(id)) return; const p = at(id); if (p) list.push({ id, x: p.x, y: p.y, sprite: `npc/${String(zone + 1).padStart(2, '0')}/${String(i + 1).padStart(2, '0')}`, ...info }); });
     EXTRA_NPCS.filter(n => n.zone === zone).forEach((n, i) => { const p = at(`extra${i}`); if (p) list.push({ ...n, id: 'extra', kind: 'history', x: p.x, y: p.y }); });
     // 풀숲 위에 서 있는 야생 우산몬은 두지 않아요. 사나워진 우산몬은 풀숲을 걸을 때 갑자기 나타나요.
-    for (const r of villageResidents(zone)) { const p = parsed.residents[r.key]; if (p) list.push({ ...r, id: 'resident', kind: 'resident', x: p.x, y: p.y }); }
+    for (const r of villageResidents(zone).slice(0, dokdo ? 2 : 99)) { const p = parsed.residents[r.key]; if (p) list.push({ ...r, id: 'resident', kind: 'resident', x: p.x, y: p.y }); }
   }
   // 전설의 우산몬(천연기념물): 조건을 채우면 정해진 칸에 금빛 기운이 나타나요 (legends.js)
   for (const o of [...parsed.objects, ...legendSpots(map.id, flags)]) {

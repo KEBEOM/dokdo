@@ -36,7 +36,8 @@ for (const def of MAPS) {
   if (def.kind === 'town') {
     for (const role of ['history', 'guide', 'board', 'enemy', 'boss', 'shop', 'prof', 'wild0', 'wild1']) assert.ok(p.roles[role], `${def.id}: ${role} placed`);
     assert.equal(Object.keys(p.residents).length, 5);
-    assert.equal(p.buildings.length, 4); assert.deepEqual(p.buildings.map(b => b.kind).sort(), ['gym', 'home', 'lab', 'shop']);
+    if (def.island === '울릉도') { assert.equal(p.buildings.length, 4); assert.deepEqual(p.buildings.map(b => b.kind).sort(), ['gym', 'home', 'lab', 'shop']); }
+    else assert.equal(p.buildings.length, 0, `${def.id}: v0.98 독도에는 실제 시설만(창작 건물 없음)`);
     const extras = EXTRA_NPCS.filter(n => n.zone === def.zone).length;
     assert.equal(['extra0', 'extra1'].filter(r => p.roles[r]).length, extras, `${def.id}: room for every historical figure`);
     assert.ok(p.objects.some(o => o.type === 'sign'), `${def.id}: a place-name sign`);
