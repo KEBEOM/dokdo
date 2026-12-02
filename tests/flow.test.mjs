@@ -55,7 +55,8 @@ assert.ok(await G(sp => window.__dokdo.state.seen.includes(sp), wild.species) ||
 await G(() => window.__dokdo.closeModal());
 
 // ── 4. 1인칭 둘러보기(V): 독도몬을 누르면 그 자리에서 관찰 카드 ──
-if (await G(() => window.__dokdo.view3d && window.__dokdo.gl?.ok !== false)) {
+assert.equal(await G(() => window.__dokdo.view3d), false, 'v0.99 기본 화면은 평면 2D');
+if (await G(() => !document.querySelector('#fpBtn').classList.contains('hidden'))) {
   await page.keyboard.press('KeyV'); await page.waitForTimeout(600);
   if (await G(() => !!window.__dokdo.fp)) {
     await G(() => window.__dokdo.fpProbe(true)); await page.waitForTimeout(500);

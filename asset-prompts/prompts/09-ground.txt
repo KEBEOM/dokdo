@@ -1,0 +1,38 @@
+Create one image: Ground tileset (grass, paths, sand, rock floor).
+
+STYLE (keep identical for every sheet):
+Pixel art in the exact look of Nintendo DS Pokémon HeartGold/SoulSilver and Pokémon Black/White overworld graphics.
+- Top-down 3/4 overworld view: camera looks down at about 60 degrees, so objects show their front face plus a little of their top.
+- True pixel art with large, clearly visible square pixels. Hard edges only: NO anti-aliasing, NO blur, NO soft gradients, NO noise or dithering, NO painterly texture, NO 3D render look.
+- Limited palette: at most 10-12 colors per object. Bright, clean, friendly colors like the DS Pokémon games.
+- Every object has a 1-pixel dark outline in a darker shade of its own color (not pure black).
+- Light comes from the top-left. Simple cel shading: 1 highlight tone, 1 base tone, 1-2 shadow tones per material.
+- Background: one solid flat color #FF00FF (pure magenta) filling everything that is not an object. Never use magenta or pink-purple inside an object.
+- Objects are separated by wide empty magenta gaps (at least the width of one object part). Nothing touches or overlaps.
+- No drop shadow on the background, no ground patch under objects unless asked, no text, no letters, no numbers, no labels, no grid lines, no frame, no watermark, no signature.
+
+TILE RULES (these are ground tiles, not objects):
+- Each tile is a perfectly square 16x16-art-pixel tile that completely fills its square (no magenta inside the square).
+- Tiles sit in a strict grid of 4 columns x 4 rows, every tile the same size, separated by an even magenta gap about one quarter of a tile wide.
+- Ground tiles have NO outline around the tile edge and must tile seamlessly: the left edge continues into the right edge and the top into the bottom.
+- Flat top-down view of the ground, exactly like HeartGold/SoulSilver route tiles.
+
+CONTENT: 16 ground tiles in this exact order (left to right, top to bottom):
+1. short grass, bright green with the classic small darker V-shaped blade marks (HeartGold route grass)
+2. short grass variant with the blade marks in different places
+3. short grass with two tiny white and yellow flowers
+4. darker grass (shade under trees)
+5. wild-encounter tall grass, dense dark-green blades with a lighter top edge (classic Pokémon tall grass tile)
+6. tall grass variant
+7. light-brown dirt path with a few tiny pebbles
+8. dirt path variant
+9. path of gray paving stones with thin dark joints
+10. pale beige sand with tiny dots
+11. sand variant
+12. gray-brown beach pebbles
+13. bare volcanic rock floor, warm gray-brown with a few thin cracks
+14. rock floor variant
+15. rock floor with small green moss spots
+16. wooden boardwalk deck, planks running left-right
+
+OUTPUT: one square PNG image with exactly these 16 tiles in a 4x4 grid on a magenta (#FF00FF) background. Large chunky pixels (each art pixel a sharp square block of about 8 screen pixels). Nothing else in the image.

@@ -1,0 +1,33 @@
+Create one image: Trees, plants and small rocks for a Korean island (Ulleungdo and Dokdo).
+
+STYLE (keep identical for every sheet):
+Pixel art in the exact look of Nintendo DS Pokémon HeartGold/SoulSilver and Pokémon Black/White overworld graphics.
+- Top-down 3/4 overworld view: camera looks down at about 60 degrees, so objects show their front face plus a little of their top.
+- True pixel art with large, clearly visible square pixels. Hard edges only: NO anti-aliasing, NO blur, NO soft gradients, NO noise or dithering, NO painterly texture, NO 3D render look.
+- Limited palette: at most 10-12 colors per object. Bright, clean, friendly colors like the DS Pokémon games.
+- Every object has a 1-pixel dark outline in a darker shade of its own color (not pure black).
+- Light comes from the top-left. Simple cel shading: 1 highlight tone, 1 base tone, 1-2 shadow tones per material.
+- Background: one solid flat color #FF00FF (pure magenta) filling everything that is not an object. Never use magenta or pink-purple inside an object.
+- Objects are separated by wide empty magenta gaps (at least the width of one object part). Nothing touches or overlaps.
+- No drop shadow on the background, no ground patch under objects unless asked, no text, no letters, no numbers, no labels, no grid lines, no frame, no watermark, no signature.
+
+CONTENT: 16 separate nature objects in DS Pokémon overworld style, arranged in a 4 x 4 grid, evenly spaced, in this exact order (left to right, top to bottom). Sizes are in art pixels (width x height):
+1. round broadleaf tree, dense round canopy, short trunk (32x40)
+2. Korean pine tree, layered triangular canopy (32x48)
+3. camellia tree, dark glossy green leaves with a few red flowers (32x40)
+4. twisted juniper tree clinging to rock, windswept (32x40)
+5. small round bush (16x16)
+6. wide bush, two lumps (32x24)
+7. tall grass tuft, classic Pokémon wild-grass tile look, darker green blades (16x16)
+8. seaside reeds, thin pale-green blades (16x24)
+9. low yellow stonecrop flowers (Sedum) on a small green clump (16x16)
+10. purple-blue sea aster flowers on a small clump (16x16)
+11. tiny white wildflowers on a small clump (16x16)
+12. flat green-and-yellow moss patch on rock (16x16)
+13. small gray-brown volcanic rock (16x16)
+14. medium volcanic boulder, gray-brown with a little moss (32x24)
+15. large volcanic boulder (32x32)
+16. piece of pale driftwood lying flat (32x16)
+Rocks are brownish-gray volcanic tuff, not smooth granite.
+
+OUTPUT: one PNG image, wide enough that every object has clear magenta space around it. Large chunky pixels (each art pixel drawn as a sharp square block of about 6-8 screen pixels). Exactly the objects listed, nothing else.

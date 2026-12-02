@@ -1,0 +1,24 @@
+Create one image: Real facilities on Dokdo island, simplified as game buildings.
+
+STYLE (keep identical for every sheet):
+Pixel art in the exact look of Nintendo DS Pokémon HeartGold/SoulSilver and Pokémon Black/White overworld graphics.
+- Top-down 3/4 overworld view: camera looks down at about 60 degrees, so objects show their front face plus a little of their top.
+- True pixel art with large, clearly visible square pixels. Hard edges only: NO anti-aliasing, NO blur, NO soft gradients, NO noise or dithering, NO painterly texture, NO 3D render look.
+- Limited palette: at most 10-12 colors per object. Bright, clean, friendly colors like the DS Pokémon games.
+- Every object has a 1-pixel dark outline in a darker shade of its own color (not pure black).
+- Light comes from the top-left. Simple cel shading: 1 highlight tone, 1 base tone, 1-2 shadow tones per material.
+- Background: one solid flat color #FF00FF (pure magenta) filling everything that is not an object. Never use magenta or pink-purple inside an object.
+- Objects are separated by wide empty magenta gaps (at least the width of one object part). Nothing touches or overlaps.
+- No drop shadow on the background, no ground patch under objects unless asked, no text, no letters, no numbers, no labels, no grid lines, no frame, no watermark, no signature.
+
+CONTENT: 8 separate objects in DS Pokémon overworld building style (like Pokémon Center / houses in HeartGold), arranged in 2 rows x 4 columns, evenly spaced, in this exact order. Sizes are in art pixels (width x height). Keep them generic and simplified: no text, no signs with letters, no logos, no flags with readable symbols.
+1. Dokdo lighthouse: white cylindrical lighthouse tower with a black lantern room and railing on top, attached to a small two-story white building with a flat roof; sits on a small concrete base (64x96)
+2. coast guard barracks: long two-story building with white walls, blue-gray flat roof, many small windows, a small antenna on the roof (80x64)
+3. residents' house on the islet: narrow four-story white concrete building with a dark-blue roof edge, small windows, metal stairs on one side (64x80)
+4. tall white flagpole with a plain white flag (16x48)
+5. end of a concrete pier with two black bollards and a yellow edge line, seen from above (32x32)
+6. short section of a metal handrail along stone steps, gray-green paint (16x32)
+7. small wooden viewing deck with a railing (48x32)
+8. blank wooden information board on two posts with an empty light panel, no writing (32x32)
+
+OUTPUT: one PNG image, wide enough that every object has clear magenta space around it. Large chunky pixels (each art pixel drawn as a sharp square block of about 6-8 screen pixels). Exactly the objects listed, nothing else.

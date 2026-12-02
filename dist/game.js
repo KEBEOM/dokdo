@@ -42,7 +42,7 @@ import { OPENING, GUIDE, LEGEND, arrivalScene, VILLAIN_TALES, BOSS_REVEAL, BOSS_
 import { createBattleUI } from './battle-ui.js';
 import { josa } from './text.js';
 
-const VERSION = '0.98';
+const VERSION = '0.99';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -84,7 +84,9 @@ function glOn() {
   if (!glView) { glView = createGL(glCanvas); if (glView.ok && glView.info.software && !gqSaved) { gfxQ = 0; if (!viewSaved) viewPick = 'normal'; resizeScene(); } } // 그래픽 카드 없이 그리는 기기는 ‘낮음’·시야 ‘보통’부터(넓은 시야는 그릴 게 많아 느려요) // 그래픽 카드 없이 그리는 기기는 ‘낮음’부터
   return glView.ok;
 }
-const hdOn = () => glOn();
+// v0.99 화면은 DS 포켓몬처럼 평면 2D가 기본이에요. HD-2D(3D 지형·흐림·빛번짐)는 1인칭 보기에서만 써요(?hd 를 붙이면 예전 화면)
+const PLAIN2D = !/[?&]hd\b/.test(location.search);
+const hdOn = () => (!PLAIN2D || fp) ? glOn() : false;
 function setGL(on) { force2D = !on; hdView = null; glView?.reset?.(); labelKey = ''; }
 const moveYaw = () => 0, lookYaw = () => 0; // HD-2D 카메라는 늘 북쪽을 봐요
 // 그래픽 품질(이 기기에 기억): 0 낮음(0.6배 해상도·그림자·화면 효과·물거품 끔) · 1 보통 · 2 높음(빛 먼지·물 반짝임, 선명하게)
@@ -659,7 +661,7 @@ function paintDaylight(g, K) {
 const FP_LOOK = { up: 0, right: Math.PI / 2, down: Math.PI, left: -Math.PI / 2 };
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 function startFirstPerson(n, mode = 'look') {
-  if (!hdOn() || !glView?.ok) { toast('이 기기에서는 1인칭 보기를 할 수 없어요(그래픽 가속이 필요해요).'); return; }
+  if (!glOn() || !glView?.ok) { toast('이 기기에서는 1인칭 보기를 할 수 없어요(그래픽 가속이 필요해요).'); return; }
   if (map.diving) { toast('물 위로 올라와서 볼 수 있어요.'); return; }
   const ex = view.x * TILE + 16, ez = view.y * TILE + 24, eh = glView.groundAt(map, ex, ez) + 44;
   let yaw = FP_LOOK[state.dir] ?? 0, pitch = .03; const lm = mode === 'look' ? glView.landmark?.(n.name) : null;
@@ -779,7 +781,7 @@ function toggleDive() { if (!inWater() || busy() || battle) return;
   if (!diveWanted && map.uwSolid?.has(k)) { toast('바로 밑에 바위가 있어요. 옆으로 가서 잠수해요.'); sfx('bump'); return; }
   diveWanted = !diveWanted; sfx('toggle');
   if (diveWanted) { const r = roamers.list.find(r => r.deep && r.x === state.x && r.y === state.y); if (r) { path = []; pathAction = null; startBattle('wild', r.species, { roamer: r.uid }); } } } // v0.93 바로 밑에 바닷속 우산몬이 있으면 바로 만나요
-function updateDiveButton() { $('#fpBtn').classList.toggle('hidden', !(state.started && !busy() && hdOn() && glView?.ok && map.kind !== 'room' && !map.diving && !inWater())); const b = $('#diveBtn'), show = inWater() && !battle && state.started; b.classList.toggle('hidden', !show); if (!show) return; assetImage(UW_ATLAS.key); assetImage(UW_FLOOR.key); assetImage('scenery/uw-walls'); assetImage('monsters/dots'); /* v0.87 물에 들어가면 바닷속 그림을 미리 불러요 */ const label = map.diving ? '⬆ 물 위로' : '🫧 잠수하기'; if (b.dataset.label !== label) { b.dataset.label = label; b.innerHTML = `${label} <small>Q</small>`; b.setAttribute('aria-label', label); } b.classList.toggle('down', !!map.diving); }
+function updateDiveButton() { $('#fpBtn').classList.toggle('hidden', !(state.started && !busy() && !force2D && glView?.ok !== false && map.kind !== 'room' && !map.diving && !inWater())); const b = $('#diveBtn'), show = inWater() && !battle && state.started; b.classList.toggle('hidden', !show); if (!show) return; assetImage(UW_ATLAS.key); assetImage(UW_FLOOR.key); assetImage('scenery/uw-walls'); assetImage('monsters/dots'); /* v0.87 물에 들어가면 바닷속 그림을 미리 불러요 */ const label = map.diving ? '⬆ 물 위로' : '🫧 잠수하기'; if (b.dataset.label !== label) { b.dataset.label = label; b.innerHTML = `${label} <small>Q</small>`; b.setAttribute('aria-label', label); } b.classList.toggle('down', !!map.diving); }
 $('#diveBtn').onclick = e => { toggleDive(); e.currentTarget.blur(); };
 function lookAround() { if (busy() || map.kind === 'room' || map.diving) return; startFirstPerson({ name: map.def.name, lines: ['천천히 둘러봐요. 독도몬이 보이면 눌러서 관찰할 수 있어요.'] }, 'look'); }
 $('#fpBtn').onclick = e => { lookAround(); e.currentTarget.blur(); };

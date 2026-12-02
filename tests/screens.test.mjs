@@ -92,7 +92,7 @@ async function runDevice(d) {
   for (let i = 0; i < 10 && await page.$('#dialogue:not(.hidden) #nextTalk'); i++) await tap('#nextTalk');
   // walking screen, a conversation, the study quiz, the map, the dex
   await check('12-world', 500);
-  { const g = await G(() => window.__dokdo.gl); if (!g.ok || g.mode !== 'hd') problems.push(`HD-2D (WebGL) is not drawing: ${JSON.stringify({ ok: g.ok, mode: g.mode })}`); }
+  if (await G(() => window.__dokdo.view3d)) problems.push('v0.99: 기본 화면은 평면 2D여야 해요(HD-2D가 켜져 있음)');
   // touch screens: hold the joystick to the right and the explorer walks right
   if (d.touch) {
     const box = await page.locator('#joystick').boundingBox(); if (!box) throw new Error('no joystick on a touch screen');

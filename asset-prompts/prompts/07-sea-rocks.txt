@@ -1,0 +1,26 @@
+Create one image: Famous sea rocks of Dokdo as big overworld landmarks rising from the water.
+
+STYLE (keep identical for every sheet):
+Pixel art in the exact look of Nintendo DS Pokémon HeartGold/SoulSilver and Pokémon Black/White overworld graphics.
+- Top-down 3/4 overworld view: camera looks down at about 60 degrees, so objects show their front face plus a little of their top.
+- True pixel art with large, clearly visible square pixels. Hard edges only: NO anti-aliasing, NO blur, NO soft gradients, NO noise or dithering, NO painterly texture, NO 3D render look.
+- Limited palette: at most 10-12 colors per object. Bright, clean, friendly colors like the DS Pokémon games.
+- Every object has a 1-pixel dark outline in a darker shade of its own color (not pure black).
+- Light comes from the top-left. Simple cel shading: 1 highlight tone, 1 base tone, 1-2 shadow tones per material.
+- Background: one solid flat color #FF00FF (pure magenta) filling everything that is not an object. Never use magenta or pink-purple inside an object.
+- Objects are separated by wide empty magenta gaps (at least the width of one object part). Nothing touches or overlaps.
+- No drop shadow on the background, no ground patch under objects unless asked, no text, no letters, no numbers, no labels, no grid lines, no frame, no watermark, no signature.
+
+CONTENT: 10 separate large rock formations standing in the sea, DS Pokémon overworld style (think of the big rock pillars and cliffs in HeartGold routes). Each rock includes only a thin ring of white foam where it meets the water; do NOT draw open sea around it - the rest stays magenta. Rocks are volcanic tuff: warm brownish-gray with darker layered bands, small green moss/grass patches on top, white seabird droppings streaks optional. Arrange in 3 rows (4, 3, 3), evenly spaced, in this exact order. Sizes in art pixels (width x height):
+1. "Independence Gate rock": a rock with a large arch hole through it like a gate (80x72)
+2. "Candle rock": one tall, slender rock pillar like a candle (32x96)
+3. "Three Brothers Cave rock": three rocky peaks side by side with dark sea-cave openings at the base (96x72)
+4. "Elephant rock": a big rock whose arch makes it look like an elephant dipping its trunk into the water (96x72)
+5. "Warship rock": long, low, flat-topped rock like a battleship (112x48)
+6. "Whetstone rock": flat rock made of thin horizontal stacked layers (64x40)
+7. "Barnacle rock": rounded rock covered in clusters of gooseneck barnacles near the waterline (64x48)
+8. "Centipede rock": long, low rock made of many small segments in a row (112x32)
+9. "Sea lion rock": low flat rocks where seals could rest, smooth tops (80x32)
+10. "Korean Peninsula rock": a cliff face with a green grass patch whose outline looks like the Korean peninsula (96x80)
+
+OUTPUT: one PNG image, wide enough that every object has clear magenta space around it. Large chunky pixels (each art pixel drawn as a sharp square block of about 6-8 screen pixels). Exactly the objects listed, nothing else.
