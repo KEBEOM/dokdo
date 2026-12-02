@@ -41,7 +41,7 @@ export function createMap(ref = 0) {
   // v0.71 얕은 물: 걸을 수 있는 땅(풀·길·풀숲·모래·부두)에 맞닿은 물 칸
   map.shallow = new Set(); if (map.kind !== 'room') for (let y = 0; y < grid.length; y++) for (let x = 0; x < grid[0].length; x++) if (map[y][x] === 0 && !map.solid.has(`${x},${y}`) && !map.hull.has(`${x},${y}`) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => [1, 2, 3, 4, 6].includes(map[y + b]?.[x + a]) && !map.solid.has(`${x + a},${y + b}`))) map.shallow.add(`${x},${y}`);
   map.uwSolid = map.kind === 'room' ? null : seabedLayout(map).solid; // v0.87 바닷속 바위 지형 칸
-  map.decor = [...map.decor, ...flowerTiles(map).map(([x, y, common]) => ({ kind: 'flower', x, y, common }))]; // v0.68: 세워 그리는 들꽃(3D에서도 서 있어요)
+  map.decor = [...map.decor, ...flowerTiles(map).filter(([x, y]) => (Math.imul(x, 2654435761) ^ Math.imul(y, 40503)) >>> 0 & 1).map(([x, y, common]) => ({ kind: 'flower', x, y, common }))]; // v0.98 들꽃은 절반만(어수선하지 않게) // v0.68: 세워 그리는 들꽃(3D에서도 서 있어요)
   return map;
 }
 // Buildings of the first town (kept for older code and tests).

@@ -680,7 +680,9 @@ export function createGL(canvas) {
     const out = [], busy = new Set(map.decor.map(d => `${d.x},${d.y}`));
     for (let y = 1; y < map.length - 1; y++) for (let x = 1; x < map[0].length - 1; x++) {
       if (map[y][x] !== 1 || map.solid.has(`${x},${y}`) || busy.has(`${x},${y}`) || map.keepClear?.has(`${x},${y}`)) continue;
-      const h = ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 0) % 100; if (h < 28) out.push({ scenery: 'tuft', x, y, v: h % 3, depth: y * T + 18 + (h % 9) });
+      // v0.98 덤불은 적게, 가장자리에 모아서: 풀밭 한가운데에 흩뿌리지 않고 절벽·바위·숲 둘레(막힌 칸 옆)에만 · 길 옆은 비워요
+      const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]], edge = nb.some(([a, b]) => map.solid.has(`${x + a},${y + b}`) || map.cliff?.face?.has?.(`${x + a},${y + b}`)), byPath = nb.some(([a, b]) => map[y + b]?.[x + a] === 2);
+      const h = ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 0) % 100; if (edge && !byPath && h < 30) out.push({ scenery: 'tuft', x, y, v: h % 3, depth: y * T + 18 + (h % 9) });
     }
     return out;
   }

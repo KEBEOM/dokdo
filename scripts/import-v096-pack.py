@@ -41,6 +41,8 @@ def fix_ground(slot, t):
         big = Image.fromarray(np.clip(np.tile(a, (3, 3, 1)) + .5, 0, 255).astype(np.uint8), 'RGB').resize((192, 192), Image.LANCZOS)
         h = np.asarray(big).astype(np.float32)[64:128, 64:128]
         a = np.tile(h, (2, 2, 1))
+    calm = {'grass': .6, 'tall': .55, 'cobble': .6, 'pebbles': .55, 'gravel': .7}.get(slot)  # v0.98 너무 어수선해서 무늬 대비를 줄여요(평균 색은 그대로)
+    if calm: m = a.mean(axis=(0, 1), keepdims=True); a = m + (a - m) * calm
     if slot in ('grass', 'tall', 'dirt'):  # v0.97 풀밭의 흰 꽃·밝은 잎 점을 살짝 눌러요(햇빛·번짐이 더해지면 하얗게 터져 걸을 때 반짝여요)
         a = knee(a, 165.0, .5)
     return Image.fromarray(np.clip(a + .5, 0, 255).astype(np.uint8), 'RGB')
