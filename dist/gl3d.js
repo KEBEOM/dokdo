@@ -88,9 +88,21 @@ function doorMatCanvas() {
 }
 export const cardFrame = key => (key?.startsWith('story_') || key?.startsWith('fl_') && STORY_ATLAS.frames[key] ? STORY_ATLAS.frames[key] : HD2D_ATLAS.frames[key]);
 
-const VS_MESH = `attribute vec3 aPos; attribute vec2 aUV; attribute vec3 aNrm;
+// v0.99 바위섬 모양: 지도 칸 줄을 따라 반듯하던 절벽·물가·땅을 한 가지 매끈한 무늬로 살짝 휘어요(가로로만, 높이에 따라 조금씩 달라서 절벽 면도 비스듬히).
+//   땅·절벽·물·그림자·그림 판·모델이 모두 같은 식을 써서 서로 벌어지지 않아요. 건물 안·바닷속은 uWarp 0(휘지 않음)
+const WARP_GLSL = `uniform float uWarp;
+float wh(vec2 i){ return fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5453); }
+float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(wh(i), wh(i + vec2(1.0, 0.0)), f.x), mix(wh(i + vec2(0.0, 1.0)), wh(i + vec2(1.0, 1.0)), f.x), f.y); }
+vec3 warp(vec3 p){ if (uWarp == 0.0) return p; vec2 q = p.xz + vec2(p.y * .15, -p.y * .1);
+  vec2 d = vec2(wn(q / 88.0 + vec2(3.1, 7.7)), wn(q / 88.0 + vec2(11.3, 1.9))) - .5;
+  d += (vec2(wn(q / 36.0 + vec2(5.2, 2.4)), wn(q / 36.0 + vec2(8.6, 13.1))) - .5) * .35;
+  float mid = sin(3.14159 * fract(p.y / 32.0)); /* 층과 층 사이(절벽 면 가운데)만 울퉁불퉁: 땅 높이(32의 배수)에선 0이라 땅과 벌어지지 않아요 */
+  d += (vec2(wn(p.xz / 26.0 + p.y / 23.0 + 1.7), wn(p.xz / 26.0 - p.y / 19.0 + vec2(6.3, 2.2))) - .5) * 1.3 * mid;
+  return vec3(p.x + d.x * 2.0 * uWarp, p.y, p.z + d.y * 2.0 * uWarp); }
+`;
+const VS_MESH = WARP_GLSL + `attribute vec3 aPos; attribute vec2 aUV; attribute vec3 aNrm;
 uniform mat4 uMVP; uniform vec3 uCam; varying vec2 vUV; varying vec3 vN, vWP; varying float vDist, vW;
-void main(){ gl_Position = uMVP * vec4(aPos, 1.0); vUV = aUV; vN = aNrm; vWP = aPos; vDist = distance(aPos.xz, uCam.xz); vW = gl_Position.w; }`;
+void main(){ gl_Position = uMVP * vec4(warp(aPos), 1.0); vUV = aUV; vN = aNrm; vWP = aPos; vDist = distance(aPos.xz, uCam.xz); vW = gl_Position.w; }`;
 const FS_COMMON = `precision mediump float;
 uniform vec3 uFogCol, uTint; uniform vec2 uFog; uniform vec3 uSun; uniform vec4 uCut; uniform float uCutOn, uCutGap;
 vec3 toon(vec3 c, vec3 n){ float nl = dot(normalize(n), uSun); float band = nl > .3 ? 1.0 : (nl > -.15 ? .84 : .7);
@@ -101,10 +113,14 @@ bool cut(float w){ if (uCutOn < .5) return false; float k = mod(floor(gl_FragCoo
   if (w < 46.0) return true; if (w < 100.0 && k < 1.0) return true;
   float d = length(vec2((gl_FragCoord.x - uCut.x) * 1.8, gl_FragCoord.y - uCut.y)); /* 세로로 긴 타원(캐릭터 둘레만) */ return w < uCut.w - uCutGap && d < uCut.z && (k < 1.0 || d < uCut.z * .55); }`;
 const FS_MESH = FS_COMMON + `
-uniform sampler2D uTex, uMat, uMatTex, uNoise; uniform vec4 uColor; uniform float uUseTex, uMode, uAO, uGround, uCutG, uCutY; uniform vec2 uMapSize; varying vec2 vUV; varying vec3 vN, vWP; varying float vDist, vW;
+uniform sampler2D uTex, uMat, uMatTex, uNoise; uniform vec4 uColor; uniform float uOrg, uUseTex, uMode, uAO, uGround, uCutG, uCutY; uniform vec2 uMapSize; varying vec2 vUV; varying vec3 vN, vWP; varying float vDist, vW;
+vec2 snz(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); /* 부드러운 잡음(가장 가까운 점 그림을 네 점 섞어) */
+  return mix(mix(texture2D(uNoise, (i + .5) / 128.0).rg, texture2D(uNoise, (i + vec2(1.5, .5)) / 128.0).rg, f.x), mix(texture2D(uNoise, (i + vec2(.5, 1.5)) / 128.0).rg, texture2D(uNoise, (i + 1.5) / 128.0).rg, f.x), f.y); }
 vec4 groundColor(){ // 칸마다 재질: 경계는 잡음으로 ±0.45칸 흔들어요(2픽셀 단위 → 도트 느낌)
   vec2 px = floor(vWP.xz); vec2 j = (texture2D(uNoise, floor(px / 2.0) / 128.0).rg - .5) * .9;
+  if (uOrg > .5) j = (texture2D(uNoise, floor(px / 3.0) / 128.0).rg - .5) * 1.6 + (snz(px / 12.0 + 37.0) - .5) * 2.2; /* v0.99 독도: 재질 경계가 크게 굽이쳐요(네모 칸 티 안 나게) */
   vec2 cell = floor(px / 32.0 + j); float id = floor(texture2D(uMat, (cell + .5) / uMapSize).r * 255.0 + .5);
+  if (id < .5 && uOrg > .5) id = floor(texture2D(uMat, (floor(px / 32.0) + .5) / uMapSize).r * 255.0 + .5); /* v0.99 물가: 옆 물 칸(재질 없음)을 빌리지 않아요 */
   if (id < .5) return texture2D(uTex, vUV);
   float sl = id - 1.0; vec2 f = clamp(fract(vWP.xz / 128.0), .5 / 128.0, 1.0 - .5 / 128.0); /* v0.97 칸 안 위치를 소수까지(부드럽게) · 옆 칸 그림이 섞이지 않게 반 점 안쪽 */
   return texture2D(uMatTex, (vec2(mod(sl, 4.0), floor(sl / 4.0)) + f) * vec2(.25, .25)); } // 재질 그림 4×4칸
@@ -114,14 +130,14 @@ void main(){
   vec4 c = uGround > .5 ? groundColor() : uUseTex > .5 ? texture2D(uTex, vUV) : uColor; if (c.a < .5) discard; if (cut(vW) && (uCutG < .5 || vWP.y > uCutY)) discard; /* 땅은 내 발보다 높은 곳(앞 언덕)만 비워요 */
   vec3 col = toon(c.rgb, vN); if (uAO > .5) col *= mix(1.0, .74, smoothstep(.62, 1.0, vUV.y)); // 벽 밑동은 조금 어둡게
   gl_FragColor = vec4(air(col, vDist), 1.0); }`;
-const VS_SPRITE = `attribute vec3 aFoot; attribute vec2 aOff; attribute vec2 aUV; attribute vec3 aAxis;
+const VS_SPRITE = WARP_GLSL + `attribute vec3 aFoot; attribute vec2 aOff; attribute vec2 aUV; attribute vec3 aAxis;
 uniform mat4 uMVP; uniform vec3 uRight; uniform vec2 uFwd; uniform float uTilt; uniform vec3 uCam; uniform float uTime; varying vec2 vUV; varying float vDist, vW;
 void main(){
   bool fixedAxis = !(aAxis.x == 0.0 && aAxis.y == 0.0);
   vec3 r = fixedAxis ? vec3(aAxis.x, 0.0, aAxis.y) : uRight;
   vec3 up = fixedAxis ? vec3(0.0, 1.0, 0.0) : vec3(uFwd.x * sin(uTilt), cos(uTilt), uFwd.y * sin(uTilt)); // HD-2D: 위쪽을 카메라 반대쪽으로 눕혀 카메라를 마주 봐요(v0.79 고침: 예전엔 거꾸로 눕어 납작했어요)
   float sw = aAxis.z * sin(uTime * 1.3 + aFoot.x * .045 + aFoot.z * .03) * 3.0 * clamp(aOff.y / 64.0, 0.0, 1.0);    // 바람: 위로 갈수록 더 흔들려요
-  vec3 p = aFoot + r * (aOff.x + sw) + up * aOff.y;
+  vec3 p = warp(aFoot) + r * (aOff.x + sw) + up * aOff.y;
   gl_Position = uMVP * vec4(p, 1.0); vUV = aUV; vDist = distance(aFoot.xz, uCam.xz); vW = gl_Position.w; }`;
 // v0.97 걸을 때 지지직거림(그림 판이 화면 픽셀과 딱 맞지 않을 때 가장 가까운 점만 고르면 한 칸씩 튀어요):
 //   ‘또렷한 쌍선형’ — 그림 한 점의 안쪽은 그 색 그대로, 점과 점 사이 경계만 화면 1px 폭으로 부드럽게 섞어요(도트는 또렷, 깜빡임은 없게).
@@ -140,9 +156,9 @@ void main(){ vec4 c = sample(); if (uGlow > 0.0) { gl_FragColor = vec4(c.rgb * c
   if (c.a < .5) discard; if (cut(vW)) discard; gl_FragColor = vec4(air(c.rgb, vDist), 1.0); }`;
 const FS_SPRITE = FS_COMMON + FS_SPRITE_BODY;
 // GLB 모델: 정점마다 색·재질. 재질 1~4는 팩 표면 무늬를 세계 좌표로(1무늬 픽셀 = 지도 1픽셀, 거울 반복), 0은 단색 + 도트 잡음
-const VS_MODEL = `attribute vec3 aPos, aNrm, aCol; attribute float aCls;
+const VS_MODEL = WARP_GLSL + `attribute vec3 aPos, aNrm, aCol; attribute float aCls;
 uniform mat4 uMVP; uniform vec3 uCam; varying vec3 vWP, vN, vCol; varying float vCls, vDist, vW;
-void main(){ gl_Position = uMVP * vec4(aPos, 1.0); vWP = aPos; vN = aNrm; vCol = aCol; vCls = aCls; vDist = distance(aPos.xz, uCam.xz); vW = gl_Position.w; }`;
+void main(){ gl_Position = uMVP * vec4(warp(aPos), 1.0); vWP = aPos; vN = aNrm; vCol = aCol; vCls = aCls; vDist = distance(aPos.xz, uCam.xz); vW = gl_Position.w; }`;
 const FS_MODEL = FS_COMMON + `
 uniform sampler2D uSurf; uniform float uSurfOn; varying vec3 vWP, vN, vCol; varying float vCls, vDist, vW;
 vec3 surf(float cls){ vec3 a = abs(vN); vec3 p = floor(vWP);
@@ -156,8 +172,8 @@ void main(){
   else c *= .93 + hsh * .12;
   gl_FragColor = vec4(air(toon(c, vN), vDist), 1.0); }`;
 // 바다: 깊은 물·얕은 물 그림 두 겹이 서로 다른 쪽으로 천천히 흘러요. vK.x 얕음(0~1) · vK.y 물가(거품)
-const VS_WATER = `attribute vec3 aPos; attribute vec2 aUV; uniform mat4 uMVP; uniform vec3 uCam; varying vec2 vK, vP; varying float vDist;
-void main(){ gl_Position = uMVP * vec4(aPos, 1.0); vK = aUV; vP = aPos.xz; vDist = distance(aPos.xz, uCam.xz); }`;
+const VS_WATER = WARP_GLSL + `attribute vec3 aPos; attribute vec2 aUV; uniform mat4 uMVP; uniform vec3 uCam; varying vec2 vK, vP; varying float vDist;
+void main(){ gl_Position = uMVP * vec4(warp(aPos), 1.0); vK = aUV; vP = aPos.xz; vDist = distance(aPos.xz, uCam.xz); }`;
 const FS_WATER = `precision mediump float;
 uniform sampler2D uDeep, uShal, uFoam; uniform float uTime, uFx, uLight, uGlit; uniform vec3 uSun, uFogCol, uTint, uEye, uGlitCol; uniform vec2 uFog; varying vec2 vK, vP; varying float vDist;
 void main(){
@@ -186,7 +202,7 @@ const FS_MOTE = `precision mediump float; uniform float uLight; varying float vA
 void main(){ vec2 d = gl_PointCoord - .5; float a = (1.0 - smoothstep(.15, .5, length(d))) * vA * uLight; gl_FragColor = vec4(1.0, .93, .72, a); }`;
 // 화면 합성: 틸트 시프트 · 블룸 · 색감 · 빛줄기 · 비네트를 한 번에
 const VS_POST = `attribute vec2 aP; varying vec2 vUV; void main(){ vUV = aP * .5 + .5; gl_Position = vec4(aP, 0.0, 1.0); }`;
-const FS_POST = `precision mediump float; uniform sampler2D uScene, uSmall; uniform vec2 uTexel; uniform float uFocus, uTime, uLight, uDof; varying vec2 vUV;
+const FS_POST = `precision mediump float; uniform sampler2D uScene, uSmall; uniform vec2 uTexel; uniform float uGrade, uFocus, uTime, uLight, uDof; varying vec2 vUV;
 void main(){
   vec4 s = texture2D(uScene, vUV);
   vec2 o = uTexel; vec4 b = texture2D(uSmall, vUV) * .36 + (texture2D(uSmall, vUV + vec2(o.x, 0.0)) + texture2D(uSmall, vUV - vec2(o.x, 0.0)) + texture2D(uSmall, vUV + vec2(0.0, o.y)) + texture2D(uSmall, vUV - vec2(0.0, o.y))) * .16;
@@ -197,6 +213,9 @@ void main(){
   float sh = pow(.5 + .5 * sin((vUV.x * 1.2 - vUV.y * .8) * 8.0 + uTime * .15), 10.0);   // 빛줄기(비스듬한 띠)
   c += vec3(1.0, .92, .72) * sh * .05 * uLight * vUV.y;
   c *= mix(.7, 1.0, smoothstep(.9, .3, length((vUV - .5) * vec2(1.15, 1.0))));         // 비네트
+  if (uGrade > .5) { /* v0.99 독도 색 맞추기: 그림마다 다른 채도·대비를 한 톤으로(눈이 편하게) — 채도 조금 낮추고, 아주 밝은 곳·어두운 곳을 가운데로, 바다 안개빛 */
+    float l = dot(c, vec3(.299, .587, .114)); c = mix(vec3(l), c, .8);
+    c = c * .9 + .045; c = mix(c, c * vec3(1.02, .99, .96) + vec3(.0, .006, .02), .6); c.g -= max(c.g - max(c.r, c.b), 0.0) * .18; }
   gl_FragColor = vec4(c, max(s.a, b.a * dof)); }`;
 const VS_COPY = VS_POST, FS_COPY = `precision mediump float; uniform sampler2D uScene; varying vec2 vUV; void main(){ gl_FragColor = texture2D(uScene, vUV); }`;
 // v0.97 화면 효과용 작은 그림(1/4)을 만들 때 4×4칸을 고르게 섞어요. 예전엔 한 점만 골라 작게 줄여서, 밝은 꽃·잎 점이 카메라가 움직일 때마다
@@ -204,6 +223,7 @@ const VS_COPY = VS_POST, FS_COPY = `precision mediump float; uniform sampler2D u
 const FS_DOWN = `precision mediump float; uniform sampler2D uScene; uniform vec2 uSrc; varying vec2 vUV;
 void main(){ vec2 t = uSrc; gl_FragColor = (texture2D(uScene, vUV + vec2(-t.x, -t.y)) + texture2D(uScene, vUV + vec2(t.x, -t.y)) + texture2D(uScene, vUV + vec2(-t.x, t.y)) + texture2D(uScene, vUV + vec2(t.x, t.y))) * .25; }`;
 
+export const ORGANIC = { on: true, amp: 12, grade: true }; // v0.99 시안: 바위섬 휘기(켜기·세기)
 function hex(c) { const n = parseInt(String(c).replace('#', '').slice(0, 6), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
 const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 function rowsToMat(r0, r1, r2, r3) { const m = new Float32Array(16); for (let c = 0; c < 4; c++) { m[c * 4] = r0[c]; m[c * 4 + 1] = r1[c]; m[c * 4 + 2] = r2[c]; m[c * 4 + 3] = r3[c]; } return m; }
@@ -272,7 +292,10 @@ export function createGL(canvas) {
     return t;
   }
   function upload(arr, buf = null) { const b = buf || gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), buf ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); return b; }
-  class Batch { constructor() { this.v = []; } quad(p, uv, n) { for (const i of [0, 1, 2, 0, 2, 3]) this.v.push(p[i][0], p[i][1], p[i][2], uv[i][0], uv[i][1], n[0], n[1], n[2]); } poly(p, uv, n) { for (let i = 1; i < p.length - 1; i++) for (const k of [0, i, i + 1]) this.v.push(p[k][0], p[k][1], p[k][2], uv[k][0], uv[k][1], n[0], n[1], n[2]); } }
+  class Batch { constructor() { this.v = []; }
+    sub(p, uv, n, nx, ny) { if (nx * ny === 1) return this.quad(p, uv, n); const L = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), at = (arr, s, t) => L(L(arr[0], arr[1], s), L(arr[3], arr[2], s), t);
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const c = [[i / nx, j / ny], [(i + 1) / nx, j / ny], [(i + 1) / nx, (j + 1) / ny], [i / nx, (j + 1) / ny]]; this.quad(c.map(([a, b]) => at(p, a, b)), c.map(([a, b]) => at(uv, a, b)), n); } }
+    quad(p, uv, n) { for (const i of [0, 1, 2, 0, 2, 3]) this.v.push(p[i][0], p[i][1], p[i][2], uv[i][0], uv[i][1], n[0], n[1], n[2]); } poly(p, uv, n) { for (let i = 1; i < p.length - 1; i++) for (const k of [0, i, i + 1]) this.v.push(p[k][0], p[k][1], p[k][2], uv[k][0], uv[k][1], n[0], n[1], n[2]); } }
 
   // ── 땅 높이 ──
   const ROOM_WALL = 48;
@@ -333,6 +356,7 @@ export function createGL(canvas) {
     return { id: map.id, tag: assetTintTag(), hd2d: true, uw: true, meshes, missing, gw, gh, statics: { buf: null, n: 0, atlas: null, flat: { n: 0 }, blobs: { n: 0 } }, casters: [], shade: null, sunKey: '', water: null, cards: cardBuffer(cards, map), lamps: [],
       models: null, hideStatic: new Set(), hideLandmarks: new Set(), interior: false, pier: false, doorMats: 0, rockCaps: 0, landmarks: {} };
   }
+  function organicOn(map) { return ORGANIC.on && map.kind !== 'room' && !map.diving && map.def?.island !== '울릉도'; }
   function buildScene(map, ground, o) {
     if (map.diving && o.hd2d && map.kind !== 'room') return buildUnderwater(map, ground);
     const W = map[0].length, H = map.length, gw = W * T, gh = H * T, top = new Batch(), sea = new Batch(), wet = new Batch(), casters = []; let scene_caps = 0;
@@ -344,6 +368,7 @@ export function createGL(canvas) {
     const waterImgs = [HD2D_TEXTURES.sea_deep, HD2D_TEXTURES.sea_shallow, HD2D_TEXTURES.foam].map(k => assetImage(k)), useWater = !map.diving && map.kind !== 'room' && waterImgs.every(Boolean);
     const outdoor = map.kind !== 'room' && !map.diving; let missing = (card && !atlasImg) || (map.kind !== 'room' && !rockImg) || (map.kind !== 'room' && !assetImage(cliffSet.face)) || (outdoor && !useWater) || (card && !storyImg) || (room && !interImg) || (room && !assetImage(FURN_ATLAS.key)) ? 1 : 0; // 그림이 아직 안 왔으면 조금 뒤 다시 만들어요
     const isWater = (x, y) => map[y]?.[x] === undefined || map[y][x] === 0;
+    const SD = organicOn(map) ? 2 : 1; // v0.99 휘어지는 바위섬: 땅·물·벽을 반 칸씩 쪼개 매끈하게 굽어요
     // v0.82 동도 선착장 GLB 자리(지도 # 칸): 땅 윗면·물가 벽을 빼서 겹쳐 깜빡이지 않게
     const pier = o.hd2d && map.id === 'route0' && glbModel('dongdo_pier') ? new Set() : null;
     if (pier) for (let y = 15; y <= 28; y++) for (let x = 0; x <= 20; x++) if (map[y]?.[x] === TC.DOCK) pier.add(`${x},${y}`);
@@ -356,8 +381,8 @@ export function createGL(canvas) {
       if (pier?.has(`${x},${y}`)) continue;
       if (interImg && [TC.FLOOR, TC.STONE, TC.WALL].includes(map[y][x])) { const [u0, v0, u1, v1] = iuv(IR[`${ikind}_${map[y][x] === TC.WALL ? 'walltop' : 'floor'}`], 0, 0, 32, 32), h = c.nw;
         interFloor.quad([[X0, h, Z0], [X1, h, Z0], [X1, h, Z1], [X0, h, Z1]], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], [0, 1, 0]); continue; }
-      const kk = `${x},${y}`; if (rockImg && !room && map.cliff?.rim.has(kk) && !map.cliff.face.has(kk) && !map.cliff.stairs.has(kk) && map.solid.has(kk)) { rimTop.quad([[X0, c.nw, Z0], [X1, c.ne, Z0], [X1, c.se, Z1], [X0, c.sw, Z1]], [[X0 / TS, Z0 / TS], [X1 / TS, Z0 / TS], [X1 / TS, Z1 / TS], [X0 / TS, Z1 / TS]], [0, 1, 0]); continue; } // v0.84 절벽 끝 비탈은 바위(풀·눈 길처럼 보이지 않게)
-      top.quad([[X0, c.nw, Z0], [X1, c.ne, Z0], [X1, c.se, Z1], [X0, c.sw, Z1]], [[X0 / gw, Z0 / gh], [X1 / gw, Z0 / gh], [X1 / gw, Z1 / gh], [X0 / gw, Z1 / gh]], [0, 1, 0]);
+      const kk = `${x},${y}`; if (rockImg && !room && map.cliff?.rim.has(kk) && !map.cliff.face.has(kk) && !map.cliff.stairs.has(kk) && map.solid.has(kk)) { rimTop.sub([[X0, c.nw, Z0], [X1, c.ne, Z0], [X1, c.se, Z1], [X0, c.sw, Z1]], [[X0 / TS, Z0 / TS], [X1 / TS, Z0 / TS], [X1 / TS, Z1 / TS], [X0 / TS, Z1 / TS]], [0, 1, 0], SD, SD); continue; } // v0.84 절벽 끝 비탈은 바위(풀·눈 길처럼 보이지 않게)
+      top.sub([[X0, c.nw, Z0], [X1, c.ne, Z0], [X1, c.se, Z1], [X0, c.sw, Z1]], [[X0 / gw, Z0 / gh], [X1 / gw, Z0 / gh], [X1 / gw, Z1 / gh], [X0 / gw, Z1 / gh]], [0, 1, 0], SD, SD);
     }
     const B = 6000;
     if (useWater) { // 물 칸마다 물낯. 꼭짓점마다 얕음(둘레 네 칸 중 얕은 물·땅 비율)·물가(둘레에 땅이 있으면 1)
@@ -365,21 +390,21 @@ export function createGL(canvas) {
       const K = (cx, cy) => { const t = [[cx - 1, cy - 1], [cx, cy - 1], [cx - 1, cy], [cx, cy]]; return [t.filter(([a, b]) => shallowAt(a, b)).length / 4, t.some(([a, b]) => landAt(a, b)) ? 1 : 0]; };
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         if (!isWater(x, y)) continue; const X0 = x * T, X1 = X0 + T, Z0 = y * T, Z1 = Z0 + T;
-        wet.quad([[X0, SURF, Z0], [X1, SURF, Z0], [X1, SURF, Z1], [X0, SURF, Z1]], [K(x, y), K(x + 1, y), K(x + 1, y + 1), K(x, y + 1)], [0, 1, 0]);
+        wet.sub([[X0, SURF, Z0], [X1, SURF, Z0], [X1, SURF, Z1], [X0, SURF, Z1]], [K(x, y), K(x + 1, y), K(x + 1, y + 1), K(x, y + 1)], [0, 1, 0], SD, SD);
       }
       for (const [x0, z0, x1, z1] of [[-B, -B, gw + B, 0], [-B, gh, gw + B, gh + B], [-B, 0, 0, gh], [gw, 0, gw + B, gh]]) wet.quad([[x0, SURF, z0], [x1, SURF, z0], [x1, SURF, z1], [x0, SURF, z1]], [[0, 0], [0, 0], [0, 0], [0, 0]], [0, 1, 0]);
     } else sea.quad([[-B, WATER - 1, -B], [gw + B, WATER - 1, -B], [gw + B, WATER - 1, gh + B], [-B, WATER - 1, gh + B]], [[0, 0], [1, 0], [1, 1], [0, 1]], [0, 1, 0]);
     const groups = new Map(), add = (tex, f) => { if (!groups.has(tex)) groups.set(tex, new Batch()); f(groups.get(tex)); };
     const img = assetImage(V2_TERRAIN.key), ctex = img ? cliffTextures(img) : null, stex = shoreTextures();
-    const wall = (b, x0, y0, x1, y1, z0, z1, n, v0 = 0, v1 = 1) => b.quad([[x0, z0, y0], [x1, z0, y1], [x1, z1, y1], [x0, z1, y0]], [[0, v1], [1, v1], [1, v0], [0, v0]], [n[0], 0, n[1]]);
+    const wall = (b, x0, y0, x1, y1, z0, z1, n, v0 = 0, v1 = 1) => b.sub([[x0, z0, y0], [x1, z0, y1], [x1, z1, y1], [x0, z1, y0]], [[0, v1], [1, v1], [1, v0], [0, v0]], [n[0], 0, n[1]], SD, 1);
     // 에셋팩 바위: 세계 좌표로 이어 붙여요(64픽셀 그림 = 지도 64픽셀)
-    const rockWall = (b, x0, y0, x1, y1, z0, z1, n) => { const u0 = (x0 + y0) / FS, u1 = (x1 + y1) / FS; b.quad([[x0, z0, y0], [x1, z0, y1], [x1, z1, y1], [x0, z1, y0]], [[u0, -z0 / FS], [u1, -z0 / FS], [u1, -z1 / FS], [u0, -z1 / FS]], [n[0], 0, n[1]]); };
+    const rockWall = (b, x0, y0, x1, y1, z0, z1, n) => { const u0 = (x0 + y0) / FS, u1 = (x1 + y1) / FS; b.sub([[x0, z0, y0], [x1, z0, y1], [x1, z1, y1], [x0, z1, y0]], [[u0, -z0 / FS], [u1, -z0 / FS], [u1, -z1 / FS], [u0, -z1 / FS]], [n[0], 0, n[1]], SD, SD); };
     const rockOr = (tex, f) => faceImg && tex !== ctex?.ladder ? add(faceImg, b => f(b, true)) : add(tex, b => f(b, false));
     if (ctex) for (const w of cliffWalls(map)) {
       rockOr(w.ladder ? ctex.ladder : w.top === false ? ctex.rock : ctex.plain, (b, r) => (r ? rockWall : wall)(b, w.x0, w.y0, w.x1, w.y1, w.lift0, w.lift0 + LEVEL_H, w.n));
       if (w.top) { const tx = Math.floor((w.x0 + w.x1) / 2 / T + w.n[0] * .5), ty = Math.floor((w.y0 + w.y1) / 2 / T + w.n[1] * .5), fl = Math.max(0, lv(map, tx, ty)); casters.push([w.x0, w.y0, w.x1, w.y1, w.n[0], w.n[1], w.lift0 + LEVEL_H - fl, fl]); }
     }
-    for (const w of shoreWalls(map)) if (!pier || !pier.has(`${Math.floor((w.x0 + w.x1) / 2 / T - w.n[0] * .5)},${Math.floor((w.y0 + w.y1) / 2 / T - w.n[1] * .5)}`)) add(w.sand ? stex.sand : stex.soil, b => wall(b, w.x0, w.y0, w.x1, w.y1, WATER, 0, w.n, 0, .12));
+    for (const w of shoreWalls(map)) if (!pier || !pier.has(`${Math.floor((w.x0 + w.x1) / 2 / T - w.n[0] * .5)},${Math.floor((w.y0 + w.y1) / 2 / T - w.n[1] * .5)}`)) { if (SD > 1 && faceImg) add(faceImg, b => rockWall(b, w.x0, w.y0, w.x1, w.y1, WATER - 4, 0, w.n)); else add(w.sand ? stex.sand : stex.soil, b => wall(b, w.x0, w.y0, w.x1, w.y1, WATER, 0, w.n, 0, .12)); } // v0.99 독도 물가는 모래띠 대신 바위
     if (ctex) for (let i = 0; i < W; i++) for (const [y, n] of [[0, [0, -1]], [H - 1, [0, 1]]]) { const h = lv(map, i, y); if (h <= 0) continue; const z = n[1] < 0 ? 0 : gh; for (let s = 0; s < h; s += LEVEL_H) rockOr(ctex.rock, (b, r) => (r ? rockWall : wall)(b, i * T, z, (i + 1) * T, z, s, Math.min(h, s + LEVEL_H), n)); }
     if (ctex) for (let j = 0; j < H; j++) for (const [x, n] of [[0, [-1, 0]], [W - 1, [1, 0]]]) { const h = lv(map, x, j); if (h <= 0) continue; const X = n[0] < 0 ? 0 : gw; for (let s = 0; s < h; s += LEVEL_H) rockOr(ctex.rock, (b, r) => (r ? rockWall : wall)(b, X, j * T, X, (j + 1) * T, s, Math.min(h, s + LEVEL_H), n)); }
     if (map.kind === 'room') for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { // 건물 안 벽: 낮은 이웃 쪽으로 세운 면(그 칸의 땅 그림을 그대로 붙여요)
@@ -565,6 +590,14 @@ export function createGL(canvas) {
     return out;
   }
   // 칸마다 땅 재질 번호(0 = 예전 땅 그림). 울릉도 마을 길은 돌길, 들길은 흙길, 독도 길은 잔자갈, 독도 물가는 해변 자갈
+  // v0.99 독도 땅: 절벽 끝·물가·높은 곳은 바위, 나머지는 바위 사이 풀(큰 무늬로 풀밭이 군데군데)
+  const vnoise = (x, y, f, seed) => { const X = x / f, Y = y / f, i = Math.floor(X), j = Math.floor(Y), fx = X - i, fy = Y - j, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const h = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); };
+    return (h(i, j) * (1 - sx) + h(i + 1, j) * sx) * (1 - sy) + (h(i, j + 1) * (1 - sx) + h(i + 1, j + 1) * sx) * sy; };
+  function dokdoRock(map, x, y, tall) { const c = map.cliff, near = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
+    const edge = near.some(([a, b]) => { const k = `${x + a},${y + b}`; return map[y + b]?.[x + a] === 0 || c?.face?.has(k) || (c?.rim?.has(k) && map.solid.has(k)); });
+    const lvl = c?.base?.get(`${x},${y}`) || 0; return (edge && vnoise(x, y, 2, 3) > (tall ? .55 : .3)) || vnoise(x, y, 5, 1) + lvl * .06 > (tall ? .82 : .7); }
+  function dokdoMix(x, y, tall) { return vnoise(x, y, 4, 2) > (tall ? .6 : .42); }
   function materialMap(map) {
     if (map.kind === 'room' || !assetImage(HD2D_GROUND.key) || !assetImage(HD2D_GROUND.noise)) return null;
     const W = map[0].length, H = map.length, S = HD2D_GROUND.slots, dokdo = map.def?.island !== '울릉도', town = map.kind === 'town';
@@ -575,6 +608,7 @@ export function createGL(canvas) {
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const k = `${x},${y}`, v = map[y][x]; let id = 0;
       if (peb.has(k)) id = S.pebbles; else if (stairs.has(k)) id = S.steps;
+      else if (!keep.has(k) && dokdo && ORGANIC.on && S.tuff && (v === TC.GRASS || v === TC.TALL)) id = dokdoRock(map, x, y, v === TC.TALL) ? S.tuff : dokdoMix(x, y, v === TC.TALL) ? S.rockgrass : v === TC.TALL ? S.tall : S.grass; // v0.99 독도: 바위가 드러난 땅
       else if (!keep.has(k)) id = v === TC.GRASS ? S.grass : v === TC.TALL ? S.tall : v === TC.PATH ? (dokdo ? S.gravel : town ? S.cobble : S.dirt) : v === TC.SAND ? (dokdo ? S.pebbles : S.sand) : v === TC.DOCK ? S.concrete : v === TC.BUILDING ? (dokdo ? S.gravel : S.cobble) : 0; // 건물 칸 밑(그림 판 옆으로 보이는 자리)도 길과 같게
       d.data[(y * W + x) * 4] = id; d.data[(y * W + x) * 4 + 3] = 255;
     }
@@ -755,9 +789,9 @@ export function createGL(canvas) {
   //      tint(빛 색), night(0..1, 가로등), quality(0 낮음 · 1 보통 · 2 높음) }
   function render(o) {
     const t0 = performance.now(), { map, view: V } = o, sun = o.sun, fbw = canvas.width, fbh = canvas.height, q = o.quality ?? 1, hd2d = !!V.hd && hd2dMap(map);
-    if (!scene || scene.id !== map.id || scene.tag !== assetTintTag() || scene.want !== hd2d || scene.dive !== !!map.diving || (scene.missing && frames % 30 === 0)) {
+    if (!scene || scene.id !== map.id || scene.tag !== assetTintTag() || scene.want !== hd2d || scene.dive !== !!map.diving || scene.org !== organicOn(map) || (scene.missing && frames % 30 === 0)) {
       if (scene) { if (scene.models) gl.deleteBuffer(scene.models.buf); for (const m of scene.meshes) { gl.deleteBuffer(m.buf); if (m.mat) { const t = texOf.get(m.mat.canvas); if (t) { gl.deleteTexture(t); texOf.delete(m.mat.canvas); } } } if (scene.shade) gl.deleteBuffer(scene.shade.buf); if (scene.water) gl.deleteBuffer(scene.water.buf); gl.deleteBuffer(scene.cards.buf); if (scene.cards.uw) gl.deleteBuffer(scene.cards.uw.buf); if (scene.cards.region) gl.deleteBuffer(scene.cards.region.buf); gl.deleteBuffer(scene.cards.story.buf); }
-      scene = buildScene(map, o.ground, { hd2d }); scene.want = hd2d; scene.dive = !!map.diving; groundAtMs = o.now;
+      scene = buildScene(map, o.ground, { hd2d }); scene.want = hd2d; scene.dive = !!map.diving; scene.org = organicOn(map); groundAtMs = o.now;
     }
     if (scene.sunKey !== sun.join()) { if (scene.shade) gl.deleteBuffer(scene.shade.buf); scene.shade = buildShade(scene.casters, sun); scene.sunKey = sun.join(); }
     if (o.groundVer !== undefined ? o.groundVer !== groundVer : o.now - groundAtMs > 220) { texture(o.ground, true); groundAtMs = o.now; groundVer = o.groundVer; } else texture(o.ground); // 땅 그림이 바뀐 때만 올려요
@@ -797,7 +831,7 @@ export function createGL(canvas) {
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); disableAll();
     const fogCol = hex(o.fogColor), fog = V.fp ? [2400, 12000] : map.diving ? [520, 2100] : V.hd ? [950, 3400] : [520, 2300], camPos = V.eye;
     const tint = o.tint || [1, 1, 1];
-    const common = (P) => { gl.uniformMatrix4fv(P.u.uMVP, false, V.M); gl.uniform3fv(P.u.uCam, camPos); gl.uniform3fv(P.u.uFogCol, fogCol); gl.uniform2fv(P.u.uFog, fog); if (P.u.uSun) gl.uniform3fv(P.u.uSun, sun); if (P.u.uCut) gl.uniform4fv(P.u.uCut, cutU); if (P.u.uCutGap) gl.uniform1f(P.u.uCutGap, P === mesh ? 0 : 16); /* 땅·벽·바위 턱은 바로 앞 것도 비워요 */ if (P.u.uTex) gl.uniform1i(P.u.uTex, 0); if (P.u.uTint) gl.uniform3fv(P.u.uTint, tint); };
+    const common = (P) => { if (P.u.uWarp) gl.uniform1f(P.u.uWarp, organicOn(map) ? ORGANIC.amp : 0); if (P.u.uOrg) gl.uniform1f(P.u.uOrg, organicOn(map) ? 1 : 0); gl.uniformMatrix4fv(P.u.uMVP, false, V.M); gl.uniform3fv(P.u.uCam, camPos); gl.uniform3fv(P.u.uFogCol, fogCol); gl.uniform2fv(P.u.uFog, fog); if (P.u.uSun) gl.uniform3fv(P.u.uSun, sun); if (P.u.uCut) gl.uniform4fv(P.u.uCut, cutU); if (P.u.uCutGap) gl.uniform1f(P.u.uCutGap, P === mesh ? 0 : 16); /* 땅·벽·바위 턱은 바로 앞 것도 비워요 */ if (P.u.uTex) gl.uniform1i(P.u.uTex, 0); if (P.u.uTint) gl.uniform3fv(P.u.uTint, tint); };
     let draws = 0; gl.activeTexture(gl.TEXTURE0);
     gl.useProgram(mesh.p); common(mesh); gl.uniform1f(mesh.u.uMode, 0);
     for (const m of scene.meshes) {
@@ -869,7 +903,7 @@ export function createGL(canvas) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, fbw, fbh); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(post.p); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, fbo.b.tex); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fbo.a.tex);
       gl.uniform1i(post.u.uScene, 0); gl.uniform1i(post.u.uSmall, 1); gl.uniform2fv(post.u.uTexel, [1 / fbo.b.W, 1 / fbo.b.H]);
-      gl.uniform1f(post.u.uFocus, cutU[3] ? cutU[1] / fbh : .45); gl.uniform1f(post.u.uTime, o.now / 1000); gl.uniform1f(post.u.uLight, o.light); gl.uniform1f(post.u.uDof, V.hd ? 1 : .55);
+      gl.uniform1f(post.u.uFocus, cutU[3] ? cutU[1] / fbh : .45); gl.uniform1f(post.u.uTime, o.now / 1000); gl.uniform1f(post.u.uLight, o.light); gl.uniform1f(post.u.uDof, V.hd ? 1 : .55); gl.uniform1f(post.u.uGrade, ORGANIC.grade && organicOn(map) ? 1 : 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf); gl.enableVertexAttribArray(post.a.aP); gl.vertexAttribPointer(post.a.aP, 2, gl.FLOAT, false, 8, 0); gl.drawArrays(gl.TRIANGLES, 0, 6); draws += 2; disableAll();
     }
     frames++; Object.assign(info, { frames, meshes: scene.meshes.length, statics: scene.statics.n / 6, dynamic: dyn.n / 6, draws, post: usePost, shadows: q >= 1 ? scene.shade.n / 6 : 0, cards: scene.cards.count, cardKeys: scene.cards.keys, water: !!scene.water, quality: q, lamps: scene.lamps, hd2d: scene.hd2d, models: scene.models ? scene.models.n / 3 : 0, glbLandmarks: [...scene.hideLandmarks], interior: scene.interior, pier: scene.pier, doorMats: scene.doorMats || 0, uwCards: scene.cards.uw?.n ? scene.cards.uw.n / 6 : 0, rockCaps: scene.rockCaps || 0, storyCards: scene.cards.story.n / 6, playerDrawn: !!player, dynCap: dyn.A.h, ms: Math.round((performance.now() - t0) * 10) / 10 });

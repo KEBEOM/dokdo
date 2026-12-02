@@ -19,7 +19,7 @@ for (const [k, [x, y, w, h]] of [...Object.entries(HD2D_ATLAS.frames), ...Object
 }
 assert.ok(Object.keys(HD2D_ATLAS.frames).length >= 60 && Object.keys(HD2D_META).length === Object.keys(HD2D_ATLAS.frames).length);
 for (const k of Object.values(HD2D_TEXTURES)) { const d = png(k); assert.ok([64, 128, 256].includes(d.w) && d.w === d.h, `${k} is a power-of-two square (repeats in WebGL)`); }
-assert.deepEqual(Object.values(HD2D_GROUND.slots).sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 'ten ground materials'); assert.equal(HD2D_GROUND.cols * HD2D_GROUND.rows, 16);
+assert.deepEqual(Object.values(HD2D_GROUND.slots).sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 'twelve ground materials (v0.99 독도 응회암·바위 사이 풀)'); assert.equal(HD2D_GROUND.cols * HD2D_GROUND.rows, 16);
 for (const sp of ['pine', 'broad', 'camellia']) assert.ok(Object.keys(HD2D_TREES.frames).some(k => k.startsWith(sp)), sp);
 for (const k of ['fl_hydrangea', 'fl_wild', 'fl_grass']) assert.ok(HD2D_ATLAS.frames[k], k);
 // 계절 색: 나무·땅 재질도 바뀌어요
