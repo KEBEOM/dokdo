@@ -42,7 +42,7 @@ import { OPENING, GUIDE, LEGEND, arrivalScene, VILLAIN_TALES, BOSS_REVEAL, BOSS_
 import { createBattleUI } from './battle-ui.js';
 import { josa } from './text.js';
 
-const VERSION = '0.99';
+const VERSION = '1.00';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -144,7 +144,7 @@ function exitLabels() {
   }
   for (const dir of ['prev', 'next']) {
     const tiles = [...map.exits].filter(([, d]) => d === dir).map(([k]) => k.split(',').map(Number)); if (!tiles.length) continue;
-    const target = getMapDef(dir === 'next' ? nextMapId(map.id) : prevMapId(map.id)), locked = dir === 'next' && map.kind === 'town' && !state.badges.includes(state.zone);
+    const target = getMapDef(dir === 'next' ? nextMapId(map.id) : prevMapId(map.id)), locked = false; // v0.98 막힌 길 없음
     const x = tiles[0][0] + (dir === 'next' ? -1.2 : 1.6), y = Math.min(...tiles.map(t => t[1]));
     const boat = crossesSea(map.id, target.id), label = boat ? boatLabel(map.id, target.id) : target.name;
     out.push({ name: dir === 'next' ? `${label} →${locked ? ' (인증 후)' : ''}` : `← ${label}`, x: x * TILE + 16, y: y * TILE - 10, exit: true, locked });

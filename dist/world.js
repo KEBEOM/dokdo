@@ -1,3 +1,4 @@
+import { dsTerrain, dsActor } from './ds.js';
 import { ZONES, EXTRA_NPCS, getSpecies, keeperName } from './data.js';
 import { drawHuman, drawMonster, drawMonsterField, facing } from './sprites.js';
 import { drawScenery, drawIslandArt } from './scenery.js';
@@ -93,7 +94,7 @@ export function npcs(ref = 0, progress = {}, flags = {}) {
     if (o.type === 'trash' && used) continue;
     list.push({ ...o, id: o.type, kind: o.type, flag, used, objectKey: o.key });
   }
-  return list.filter(n => !n.hidden).map(n => ({
+  return list.filter(n => !n.hidden && !String(n.actor || '').startsWith('villain')).map(n => ({
     ...n,
     uid: `${map.id}:${n.objectKey ? 'obj' + n.objectKey : n.id}:${n.actor || n.name}`,
     actor: n.actor || actors[n.id] || null
@@ -196,7 +197,7 @@ export function drawWorld(ctx, map, state, view, time, target = null, motion = {
   ctx.clearRect(0, 0, width, height); ctx.fillStyle = room ? '#0e1418' : seasonColor(z.color); ctx.fillRect(0, 0, width, height);
   ctx.save(); ctx.translate(-camX, -camY);
   if (room) drawInterior(ctx, map, time, { x: camX, y: camY, width, height });
-  else { drawTerrain(ctx, map, time, { x: camX, y: camY, width, height, seabed: viewport.seabed || false }); for (const g of map.ground || []) drawGround(ctx, g, time); }
+  else if (viewport.seabed || !dsTerrain(ctx, map, time, { x: camX, y: camY, width, height })) { drawTerrain(ctx, map, time, { x: camX, y: camY, width, height, seabed: viewport.seabed || false }); for (const g of map.ground || []) drawGround(ctx, g, time); } // v1.00 DS 포켓몬풍 땅(ds.js)
   if (target) { ctx.fillStyle = '#fff1b440'; ctx.fillRect(target.x * 32, target.y * 32, 32, 32); ctx.strokeStyle = '#f6d37d'; ctx.lineWidth = 2; ctx.strokeRect(target.x * 32 + 3, target.y * 32 + 3, 26, 26); }
   if (viewport.actors !== false) drawActors(ctx, state, view, time, motion, people, map);
   if (viewport.labels) for (const n of people) if (n.actor) drawNPCNameplate(ctx, n.name, (n.drawX ?? n.x) * 32 + 16, (n.drawY ?? n.y) * 32 + 35, camX, camY);
@@ -294,12 +295,13 @@ export function drawActors(ctx, state, view, time, motion = { walking: false, di
 // env: { map, state, time, motion, wanted, seen }
 export function paintActor(ctx, n, env) {
   const { map, state, time, motion, wanted, seen } = env;
+  if (map?.kind !== 'room' && !map?.diving && dsActor(ctx, n, env)) { if (!n.player && wanted && n.id === wanted) marker(ctx, n.x, n.y, time); return; } // v1.00 DS 포켓몬풍 그림(ds.js)
   if (n.scenery) { drawDecor(ctx, n, map, time); return; }
   const fx = n.x * 32 + (32 - CHARACTER_SIZE) / 2, fy = n.y * 32 + 28 - CHARACTER_SIZE;
   if (n.furniture) drawFurniture(ctx, n.furniture, n.x, n.y, time, { open: n.used, glow: n.kind === 'rest', map });
   else if (n.kind === 'board') drawIslandArt(ctx, 'record-board', n.x * 32 - 8, n.y * 32 - 16, 48, 54);
   else if (n.kind === 'wild' || n.kind === 'friend') { // 걸어 다니는 우산몬: 가는 쪽을 보고, 걸을 때 통통 튀어요 (사나워진 우산몬만 검은 기운)
-    if (n.kind === 'wild') darkWisps(ctx, n.x, n.y, time);
+    // v0.98 결투가 없어져서 검은 기운도 없어요
     const f = facing(n.species), nd = seen(n.dir), flip = (nd === 'right' && f === 'left') || (nd === 'left' && f === 'right'), hop = n.walking ? Math.abs(Math.sin(time / 70)) * 3 : 0;
     if (map?.diving && SURFACE_BIRDS.has(Number(n.species))) return; // v0.72 물 위의 새는 잠수했을 때 안 보여요(머리 위 물낯에 떠 있어요)
     const swim = map?.[Math.round(n.y)]?.[Math.round(n.x)] === 0 && (!map.diving || SURFACE_BIRDS.has(Number(n.species))); // v0.70 물속 우산몬: 물결 위로 몸 위쪽만 보이고 둥실 떠요(v0.71 잠수하면 온몸이 보여요)
