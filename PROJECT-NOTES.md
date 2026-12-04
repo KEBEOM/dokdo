@@ -1,5 +1,13 @@
 # 독도 탐험대
 
+> **v2.02 맵 에셋 팩 v2.1 추가분 적용** (요청서: asset-prompts/v2.1-추가요청.md)
+> - 가져오기: `node scripts/import-v2-assets.mjs <dokdo-map-assets-v2.1 폴더>`(통합 아틀라스 world.png·불투명 연결판은 게임이 안 써서 빼요).
+> - 건물 안: 건물마다 바닥(집 마루·2층 장판 / 연구소 타일 / 쉼터 마루) a–d 변형, 윗벽 두 칸(벽면 위·걸레받이), 방 테두리 wall-floor 47변형, 깔개 rug-floor, 창문·실내 계단·발판, 연구소 책상은 컴퓨터 책상.
+> - 바닷속: 물속 모래·자갈·암반·해조류 타일 + seabed-rock-sand 47변형(섬 가까이 2칸 암반), 섬 밑은 그늘진 암반. 땅 타일에 파란색 덧칠은 없앴고 화면 물빛도 옅게.
+> - 바다: 땅에서 4칸 넘게 떨어진 곳은 deep-water 47변형으로 깊은 물.
+> - 배 장면: story-sea-horizon(하늘·수평선) + 아래로 깊은 물 타일. 넓은 화면은 좌우 거울로 이어요.
+> - 팩 확인: 기존 144종 메타데이터·PNG 해시 동일, base 앞 11칸 픽셀 동일(직접 비교). 몽땅랜드(선택)는 팩에 없음.
+
 > **v2.01 그림은 받은 맵 에셋 팩(v2)과 우산몬 그림만** (사용자 요청: 예전 에셋은 모두 지우고 준 팩만 사용, 우산몬은 제외)
 > - 지운 그림: `dist/assets/characters/`(옛 탐험대원·박사·주민·몽땅랜드 그림), `dist/assets/scenery/`의 v2 밖 그림 전부(HD-2D·옛 타일·컷신·가구·바닷속·DS 팩), `art/tileset-v2`, `asset-prompts/received`.
 > - 남긴 그림: `dist/assets/scenery/v2`(팩), `dist/assets/monsters`(우산몬), `dist/assets/photos`(도감 실제 생물 사진).

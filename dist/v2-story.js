@@ -15,11 +15,15 @@ export function createStoryPlayer(root, { onBlip } = {}) {
   function resize() { const r = root.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, k = Math.max(1, Math.round(Math.min(r.width / 360, r.height / 260) * dpr)) / dpr; cv.width = Math.ceil(r.width / k); cv.height = Math.ceil(r.height / k); cv.style.width = cv.width * k + 'px'; cv.style.height = cv.height * k + 'px'; g.imageSmoothingEnabled = false; }
   function draw(t) {
     const s = v2Shown(), base = s && assetImage(V2.base.files[s]); if (!base) return;
-    const W = cv.width, H = cv.height, names = V2.base.names, sea = scene?.bg !== 'grass';
-    const tileName = (x, y) => sea ? (y > H * .35 ? 'water' : 'water-deep') : 'grass';
-    const off = Math.floor(t / 90) % T; // 배가 앞으로 가는 것처럼 물결 칸이 뒤로 흘러요
-    for (let y = 0; y < H; y += T) for (let x = -T; x < W + T; x += T) { const i = names.indexOf(tileName(x, y)); g.drawImage(base, i * T, 0, T, T, x + (sea ? off : 0), y, T, T); }
-    const boat = scene?.boat || (scene?.caption?.includes('작은 배') ? 'boat-fishing-blue' : 'boat-ferry'), bob = Math.round(Math.sin(t / 420) * 2), cx = Math.round(W / 2), by = Math.round(H * .62) + bob;
+    const W = cv.width, H = cv.height, names = V2.base.names, sea = scene?.bg !== 'grass', bd = V2.assets['story-sea-horizon'], sky = sea && bd && assetImage(bd.files[s]);
+    if (sky) { // v2.02(팩 v2.1): 하늘·수평선 배경 — 아래쪽 바다는 water-deep 타일과 같은 무늬라 그 밑으로 타일을 이어 깔아요
+      const top = Math.min(0, Math.round(H * .4) - 184); // 수평선(배경 y≈184)을 화면 40% 높이에
+      if (top > 0) { g.drawImage(sky, 0, 0, 512, 1, 0, 0, W, top); }
+      for (let x = 0, i = 0; x < W; x += 512, i++) { if (i % 2) { g.save(); g.translate(x + 512, top); g.scale(-1, 1); g.drawImage(sky, 0, 0); g.restore(); } else g.drawImage(sky, x, top); } // 넓은 화면은 거울로 이어서 구름이 잘리지 않게
+      const wi = names.indexOf('water-deep');
+      for (let y = top + 288; y < H; y += T) for (let x = 0; x < W; x += T) g.drawImage(base, wi * T, 0, T, T, x, y, T, T);
+    } else for (let y = 0; y < H; y += T) for (let x = 0; x < W; x += T) { const i = names.indexOf(sea ? 'water-deep' : 'grass'); g.drawImage(base, i * T, 0, T, T, x, y, T, T); }
+    const boat = scene?.boat || (scene?.caption?.includes('작은 배') ? 'boat-fishing-blue' : 'boat-ferry'), bob = Math.round(Math.sin(t / 420) * 2), cx = Math.round(W / 2), by = Math.round(H * .66) + bob;
     if (sea) v2Draw(g, boat, cx, by);
     const cast = scene?.cast || [];
     cast.forEach((c, i) => { const id = c.who === 'player' ? (vars.avatar === 'boy' ? 'explorer-boy' : 'explorer-girl') : /professor/.test(c.who || '') ? 'professor' : 'guide';

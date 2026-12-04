@@ -17,7 +17,7 @@ const DIRS = ['down', 'left', 'right', 'up'];
 
 // ── 계절: 다 불러 둔 계절만 보여 줘요 ──
 const seasonKeys = s => {
-  const out = [V2.base.files[s], V2.cliffWall.files[s], V2.world.files[s], V2.underwater.files[s]];
+  const out = [V2.base.files[s], V2.cliffWall.files[s], V2.underwater.files[s]];
   for (const f of Object.values(V2.autotiles)) out.push(f.overlay[s]);
   for (const a of Object.values(A)) { if (a.files?.[s]) out.push(a.files[s]); if (a.closed?.[s]) out.push(a.closed[s]); }
   return out;
@@ -64,6 +64,13 @@ function paintTerrain(map, s) {
   const town = map.def?.island === '울릉도' && map.kind === 'town', linkAt = (x, y) => map.links?.some(l => l.tiles.has(k(x, y)));
   // 1. 바다
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) baseTile('water', x, y);
+  { // v2.02(팩 v2.1 deep-water): 땅에서 4칸 넘게 떨어진 바다는 깊은 물, 경계는 47변형
+    const dist = Array.from({ length: H }, () => new Array(W).fill(1e9)), q = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (land(x, y)) { dist[y][x] = 0; q.push([x, y]); }
+    for (let h = 0; h < q.length; h++) { const [x, y] = q[h]; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const a = x + i, b = y + j; if (inb(a, b) && dist[b][a] > dist[y][x] + 1) { dist[b][a] = dist[y][x] + 1; q.push([a, b]); } } }
+    const deep = (x, y) => !inb(x, y) || dist[y][x] >= 4;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (deep(x, y)) over('deep-water', x, y, deep);
+  }
   // 2. 해안(땅 전체가 모래 바닥, 물가 모양은 47변형)
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (land(x, y)) over('shore-water', x, y, (a, b) => !inb(a, b) ? true : land(a, b));
   // 3. 바위(맨바위·절벽 칸·높은 땅 가장자리)
@@ -101,23 +108,57 @@ export function v2Terrain(ctx, map, view) {
   return true;
 }
 
-// ── 건물 안(v2.01): 바닥 = 나무(돌바닥 칸은 자갈), 깔개 = 모래색 바닥, 벽 = 돌, 문간 = 흙, 층계 칸 = 돌. 가구는 v2-draw.js(실내 소품)
-const ROOM_TILE = { 9: 'stone', 10: 'wood', 11: 'gravel', 12: 'sand', 13: 'dirt', 14: 'stone', 15: 'stone' };
+// ── 건물 안(v2.02, 팩 v2.1): 재질별 바닥 a–d 변형 · 벽면 두 칸(위·걸레받이) · 방 테두리 = wall-floor 47변형 · 깔개 = rug-floor 47변형
+//    문간 = 현관 바닥 + 발판, 층계 칸 = 실내 계단(위·아래). 가구는 v2-draw.js(실내 소품)
+const ROOM_STYLE = { home: ['floor-wood', 'floor-linoleum', 'home'], lab: ['floor-tile', 'floor-tile', 'office'], shop: ['floor-wood', 'floor-linoleum', 'shop'], gym: ['floor-tile', 'floor-tile', 'office'] };
+const vhash = (x, y, salt = 0) => (Math.imul(x * 374761393 + y * 668265263 + salt * 2246822519, 3266489917) >>> 0) / 4294967296;
+const variant = (name, x, y) => { const g = V2.base.variants?.[name]; return g ? g[Math.floor(vhash(x, y, name.length) * g.length)] : (V2.base.aliases?.[name] || name); };
 function paintRoom(map, s) {
   const H = map.length, W = map[0].length, c = document.createElement('canvas'); c.width = W * T; c.height = H * T;
-  const ctx = c.getContext('2d'), base = img(V2.base.files[s]), names = V2.base.names;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const n = ROOM_TILE[map[y][x]]; if (!n) continue; const i = names.indexOf(n); blit(ctx, base, i * T, 0, T, T, x * T, y * T); }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (map[y][x] === 9 && map[y + 1]?.[x] !== 9 && map[y + 1]?.[x] !== 8 && map[y + 1]?.[x] !== undefined) { ctx.fillStyle = 'rgba(20,16,12,.28)'; ctx.fillRect(x * T, (y + 1) * T, T, 4); } // 벽 밑 그늘 한 줄
+  const ctx = c.getContext('2d'), base = img(V2.base.files[s]), names = V2.base.names; ctx.imageSmoothingEnabled = false;
+  const at = (x, y) => (y >= 0 && y < H && x >= 0 && x < W) ? map[y][x] : 8;
+  const tile = (name, x, y) => { const i = names.indexOf(variant(name, x, y)); if (i >= 0) blit(ctx, base, i * T, 0, T, T, x * T, y * T); };
+  const over = (fam, x, y, same) => { const f = V2.autotiles[fam], im = img(f.overlay[s]), i = f.raw[maskOf(x, y, same)]; blit(ctx, im, (i % f.columns) * T, Math.floor(i / f.columns) * T, T, T, x * T, y * T); };
+  const kind = /^town\d\/([a-z]+)/.exec(map.id || '')?.[1] || 'home', st = ROOM_STYLE[kind] || ROOM_STYLE.home;
+  const floorName = (map.id || '').endsWith('/1') ? st[0] : st[1], wall = st[2];
+  // 방 칸(바닥·깔개·문·층계)의 테두리 상자
+  let x0 = W, x1 = -1, y0 = H, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(x, y) !== 8) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (x1 < 0) return c;
+  // 윗벽: 맨 윗줄(#)은 걸레받이 칸, 그 위 한 칸은 벽 윗부분, 또 그 위는 벽 두께(cap)
+  const faceLower = (x, y) => y === y0 && x > x0 && x < x1, faceUpper = (x, y) => y === y0 - 1 && x > x0 && x < x1;
+  const cap = (x, y) => { if (faceLower(x, y) || faceUpper(x, y)) return false; if (y >= y0 - 2 && y <= y1 && x >= x0 && x <= x1) { const v = at(x, y); return y < y0 || v === 9 || v === 8; } return false; };
+  // 1. 바닥(벽 칸 밑까지 깔아 두면 테두리 안쪽 가장자리가 바닥과 이어져요)
+  for (let y = y0 - 2; y <= y1; y++) for (let x = x0; x <= x1; x++) { const v = at(x, y); tile(v === 11 || v === 13 ? 'floor-entry' : floorName, x, y); }
+  // 2. 깔개
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (at(x, y) === 12) over('rug-floor', x, y, (a, b) => at(a, b) === 12);
+  // 3. 벽면(위·걸레받이) — 가로로 이어 붙여요
+  for (let x = x0 + 1; x < x1; x++) { tile(`wall-${wall}-upper`, x, y0 - 1); tile(`wall-${wall}-lower`, x, y0); }
+  // 4. 방 테두리(벽 두께) — 바깥(빈 곳)도 같은 벽으로 보고 이어요
+  const capOrOut = (a, b) => cap(a, b) || a < x0 || a > x1 || b < y0 - 2 || b > y1;
+  for (let y = y0 - 2; y <= y1; y++) for (let x = x0; x <= x1; x++) if (cap(x, y)) over('wall-floor', x, y, capOrOut);
+  // 5. 문간 발판 · 층계
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const v = at(x, y);
+    if (v === 13) v2Draw(ctx, 'interior-props-doormat', x * T + 16, y * T + 31, { season: s });
+    else if (v === 14) v2Draw(ctx, 'interior-stairs-up', x * T + 16, (y + 1) * T - 2, { season: s });
+    else if (v === 15) v2Draw(ctx, 'interior-stairs-down', x * T + 16, y * T + 31, { season: s });
+  }
   return c;
 }
 export function v2Room(ctx, map, view) { return v2Cached(ctx, map, view, 'room', paintRoom); }
 // ── 바닷속(v2.01): 바닥은 깊이에 따라 모래·자갈·바위 + 물빛, 섬 밑동은 underwater_edge_tiles(손으로 놓는 조각), 바위·바다숲·조개는 underwater 소품 ──
 function paintSeabed(map, s, layout) {
   const H = map.length, W = map[0].length, c = document.createElement('canvas'); c.width = W * T; c.height = H * T;
-  const ctx = c.getContext('2d'), base = img(V2.base.files[s]), names = V2.base.names, uw = img(V2.underwater.files[s]);
-  const depth = (x, y) => { let d = 9; for (let r = 1; r <= 6 && d === 9; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (map[y + j]?.[x + i] !== undefined && map[y + j][x + i] !== 0) d = Math.min(d, r); return d; };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (map[y][x] !== 0) continue; const d = depth(x, y), n = d <= 1 ? 'sand' : d <= 3 ? 'gravel' : 'rock'; blit(ctx, base, names.indexOf(n) * T, 0, T, T, x * T, y * T); }
-  ctx.fillStyle = 'rgba(16,96,118,.42)'; ctx.fillRect(0, 0, c.width, c.height); // 물빛
+  const ctx = c.getContext('2d'), base = img(V2.base.files[s]), names = V2.base.names, uw = img(V2.underwater.files[s]); ctx.imageSmoothingEnabled = false;
+  const tile = (name, x, y) => { const i = names.indexOf(variant(name, x, y)); if (i >= 0) blit(ctx, base, i * T, 0, T, T, x * T, y * T); };
+  // v2.02(팩 v2.1): 물속 바닥 타일을 그대로 — 섬 가까이(2칸)는 현무암 암반(가운데는 해조류), 그 밖은 모래(바위 옆 자갈)
+  const sea = (x, y) => map[y]?.[x] === 0, near = (x, y, r) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const v = map[y + j]?.[x + i]; if (v !== undefined && v !== 0) return true; } return false; };
+  const rockAt = (x, y) => x < 0 || y < 0 || x >= W || y >= H || !sea(x, y) || near(x, y, 2) || layout.solid?.has?.(`${x},${y}`);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (sea(x, y)) tile(near(x, y, 3) && vhash(x, y, 7) < .35 ? 'seabed-gravel' : 'seabed-sand', x, y);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!sea(x, y)) { tile('seabed-rock', x, y); ctx.fillStyle = 'rgba(6,20,30,.35)'; ctx.fillRect(x * T, y * T, T, T); } // 섬 밑동(물 위 땅 아래)은 그늘진 암반
+  const f = V2.autotiles['seabed-rock-sand'], im = img(f.overlay[s]);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (sea(x, y) && rockAt(x, y)) { const m = maskOf(x, y, rockAt), i = f.raw[m]; blit(ctx, im, (i % f.columns) * T, Math.floor(i / f.columns) * T, T, T, x * T, y * T); if (m === 255 && vhash(x, y, 3) < .3) tile('seabed-algae', x, y); }
   const hash = (x, y) => (Math.imul(x * 73 + y * 151, 2654435761) >>> 0) % V2.underwater.count;
   for (let y = 1; y < H; y++) for (let x = 0; x < W; x++) if (map[y][x] === 0 && map[y - 1][x] !== 0) blit(ctx, uw, hash(x, y) * T, 0, T, T, x * T, y * T); // 섬 밑동
   const sorted = [...layout.items].sort((a, b) => a.y - b.y);

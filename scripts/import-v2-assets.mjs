@@ -1,4 +1,4 @@
-// 맵 에셋 인계 팩 v2 → 게임으로 가져오기
+// 맵 에셋 인계 팩 v2(·v2.1) → 게임으로 가져오기 (통합 아틀라스 world.png는 게임이 안 써서 가져오지 않아요)
 //   node scripts/import-v2-assets.mjs <압축 푼 dokdo-map-assets-v2 폴더>
 // 실제로 쓰는 정규화 PNG(tiles·terrain·characters·buildings·props·portraits)만 dist/assets/scenery/v2/ 로 복사하고,
 // manifest.json·tile-index.json의 필요한 부분을 dist/v2-data.js 로 만들어요(source-art·previews-4x·검수실은 쓰지 않아요).
@@ -22,19 +22,18 @@ for (const [id, a] of Object.entries(man.assets)) {
   assets[id] = e;
 }
 const autotiles = Object.fromEntries(Object.entries(man.autotiles).map(([id, a]) => [id, {
-  files: seasonKeys(a.season_files), overlay: seasonKeys(a.season_overlay_files), columns: a.columns, foreground: a.foreground, background: a.background, raw: a.raw_mask_to_index }]));
+  overlay: seasonKeys(a.season_overlay_files), /* v2.01 불투명판(season_files)은 게임이 안 써서 가져오지 않아요 */ columns: a.columns, foreground: a.foreground, background: a.background, raw: a.raw_mask_to_index }]));
 const data = {
   schema: man.schema, tile: man.tile_size, seasons: man.seasons, bits: man.autotile_bits,
-  base: { names: man.base_tiles.names, columns: man.base_tiles.columns, files: seasonKeys(man.base_tiles.season_files) },
+  base: { names: man.base_tiles.names, columns: man.base_tiles.columns, files: seasonKeys(man.base_tiles.season_files), aliases: man.base_tiles.aliases || {}, variants: man.base_tiles.variant_groups || {} }, // v2.1: 재질 이름 → a–d 변형
   cliffWall: { frames: man.cliff_wall_tiles.frames, files: seasonKeys(man.cliff_wall_tiles.season_files) },
   underwater: { files: seasonKeys(man.underwater_edge_tiles.season_files), count: man.underwater_edge_tiles.tile_count },
-  world: { columns: man.world_atlas.columns, count: man.world_atlas.tile_count, files: seasonKeys(man.world_atlas.season_files) },
   families: [...new Set(tiles.map(t => t.family))].map(f => { const l = tiles.filter(t => t.family === f); return { family: f, first: l[0].id, count: l.length }; }),
   autotiles, assets,
 };
 // 오프라인 한 파일 만들기가 그림을 찾을 수 있게 "key": "…" 모양으로도 남겨요
 const keys = [...new Set(JSON.stringify(data).match(/scenery\/v2\/[A-Za-z0-9_./-]+/g))];
-const js = `// v2.00 맵 에셋 인계 팩 v2(dokdo-assets/2.0)에서 만든 자료 — scripts/import-v2-assets.mjs 로 다시 만들어요. 손으로 고치지 마세요.\n` +
+const js = `// v2 맵 에셋 인계 팩(dokdo-assets/2.0, v2.1 추가분 포함)에서 만든 자료 — scripts/import-v2-assets.mjs 로 다시 만들어요. 손으로 고치지 마세요.\n` +
   `export const V2 = ${JSON.stringify(data)};\n` +
   `export const V2_KEYS = ${JSON.stringify(keys.map(k => ({ key: k })))};\n`;
 fs.writeFileSync(path.join(root, 'dist/v2-data.js'), js);

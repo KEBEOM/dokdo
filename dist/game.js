@@ -39,7 +39,7 @@ import { MAPS, getMapDef, townId, nextMapId, prevMapId } from './maps.js';
 import { OPENING, GUIDE, LEGEND, arrivalScene, VILLAIN_TALES, BOSS_REVEAL, BOSS_FALL, TREE_JOINS, EPILOGUE, FERRY, FERRY_AGAIN, ISLAND_BOAT } from './story.js';
 import { josa } from './text.js';
 
-const VERSION = '2.01';
+const VERSION = '2.02';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -822,8 +822,8 @@ window.addEventListener('keydown', e => { if (false && e.code === 'KeyV' && !fp 
 function paintUnderwater(g, K, now) {
   const t = now / 1000, w = sceneWidth, h = sceneHeight;
   g.save(); g.setTransform(K, 0, 0, K, 0, 0);
-  const hd = hdOn(); g.fillStyle = hd ? 'rgba(14,92,138,.2)' : 'rgba(14,92,138,.36)'; g.fillRect(0, 0, w, h); // v0.87 HD-2D 바닷속은 조금 더 밝고 멀리 보여요(안개는 WebGL이)
-  if (lamp) { const r0 = (hd ? 5 : 3) * TILE, r1 = (hd ? 15 : 9) * TILE, gr = g.createRadialGradient(lamp.x, lamp.y, r0, lamp.x, lamp.y, r1); gr.addColorStop(0, 'rgba(8,46,74,0)'); gr.addColorStop(1, hd ? 'rgba(8,46,74,.55)' : 'rgba(8,46,74,.9)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); } // 2D: 물속에선 멀리 안 보여요
+  const hd = hdOn(); g.fillStyle = 'rgba(14,92,138,.12)'; /* v2.02 바닷속 바닥 타일(팩 v2.1)에 이미 물빛이 있어서 덧칠은 옅게 */ g.fillRect(0, 0, w, h); // v0.87 HD-2D 바닷속은 조금 더 밝고 멀리 보여요(안개는 WebGL이)
+  if (lamp) { const r0 = 5 * TILE, r1 = 13 * TILE, gr = g.createRadialGradient(lamp.x, lamp.y, r0, lamp.x, lamp.y, r1); gr.addColorStop(0, 'rgba(8,46,74,0)'); gr.addColorStop(1, 'rgba(8,46,74,.72)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); } // 2D: 물속에선 멀리 안 보여요
   for (let i = 0; i < 5; i++) { const x = ((i * 211 + t * 14) % (w + 200)) - 100, gr = g.createLinearGradient(x, 0, x + 60, h); gr.addColorStop(0, 'rgba(210,245,255,.16)'); gr.addColorStop(1, 'rgba(210,245,255,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 34, 0); g.lineTo(x + 110, h); g.lineTo(x + 50, h); g.closePath(); g.fill(); } // 빛줄기
   g.fillStyle = 'rgba(220,250,255,.09)'; // 일렁이는 빛무늬
   for (let i = 0; i < 46; i++) { const cx = ((i * 97) % w) + Math.sin(t * 1.3 + i) * 12, cy = ((i * 53) % h) + Math.cos(t * 1.1 + i * 1.7) * 9, r = 10 + (i % 5) * 4; g.beginPath(); g.ellipse(cx, cy, r, r * .45, Math.sin(t + i) * .5, 0, Math.PI * 2); g.fill(); }

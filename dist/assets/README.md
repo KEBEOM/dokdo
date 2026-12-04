@@ -2,7 +2,7 @@
 
 게임은 아래 세 폴더의 그림만 써요. 그림을 바꾼 뒤에는 `node scripts/build-offline.mjs`로 한 파일짜리 게임을 다시 만드세요.
 
-## 맵 에셋 팩 v2 — `scenery/v2/`
+## 맵 에셋 팩 v2(+v2.1 추가분) — `scenery/v2/`
 - 받은 `dokdo-map-assets-v2` 팩을 `node scripts/import-v2-assets.mjs <팩 폴더>`로 가져와요(그림 + `dist/v2-data.js`).
 - 땅·절벽·계단·건물·문·사람·초상화·실내 소품·바닷속 소품·배, 네 계절. 이 밖의 그림(옛 HD-2D·옛 인물·옛 타일)은 v2.01에서 모두 지웠어요.
 
