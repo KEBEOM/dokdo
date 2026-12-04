@@ -40,7 +40,7 @@ assert.ok(!(await G(() => window.__dokdo.npcs().some(n => ['enemy', 'boss', 'boa
 
 // ── 2. 걷기, 막힌 길 없음 ──
 const p0 = await G(() => ({ x: window.__dokdo.state.x, y: window.__dokdo.state.y }));
-for (const k of ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown']) { await page.keyboard.down(k); await page.waitForTimeout(350); await page.keyboard.up(k); }
+await page.keyboard.down('ArrowLeft'); await page.waitForTimeout(450); await page.keyboard.up('ArrowLeft');
 await page.waitForTimeout(300);
 assert.notDeepEqual(await G(() => ({ x: window.__dokdo.state.x, y: window.__dokdo.state.y })), p0, '방향키로 걸어요');
 assert.equal(await G(() => window.__dokdo.startBattle('trainer', null, {})), undefined); assert.equal((await st()).battle, false, '결투는 열리지 않아요');
@@ -68,7 +68,7 @@ if (await G(() => !document.querySelector('#fpBtn').classList.contains('hidden')
 
 // ── 5. 명소 도장 + 기념사진 ──
 await G(() => window.__dokdo.changeMap('town1', 'a', { instant: true })); await talkAll();
-assert.equal(await G(() => window.__dokdo.map.buildings.length), 0, '독도엔 창작 건물이 없어요');
+assert.deepEqual(await G(() => window.__dokdo.map.buildings.map(b => b.v2?.id).sort()), ['dokdo-lighthouse', 'guard-barracks'], '동도엔 실제 시설(등대·경비대 숙소)만');
 await G(() => { const d = window.__dokdo; d.interact(d.npcs().find(n => n.name === '독도 등대')); }); await talkAll(); await page.waitForTimeout(400);
 const stamp = await G(() => window.__dokdo.state.tourStamps?.['town1:0']); assert.ok(stamp, '도장'); 
 s = await st(); assert.equal(s.stamps, 1);

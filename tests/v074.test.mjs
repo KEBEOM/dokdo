@@ -1,4 +1,5 @@
 // v0.74: 실사 사진 참고 — 여러 층 절벽, 큰 도동항(촘촘한 시가지·터미널·소파블록·보행교), 동도·서도는 배로만, 지도마다 다른 크기
+import './legacy-mode.mjs'; // v2.00: 예전 그림 경로 검사(?old)
 import assert from 'node:assert/strict';
 const { createMap, blocked, pathfind, buildingArt, npcs } = await import('../dist/world.js');
 const { MAPS, MAP_W, MAP_H } = await import('../dist/maps.js');

@@ -38,7 +38,8 @@ for (const def of ROOM_DEFS) {
 for (const def of MAPS.filter(m => m.kind === 'town')) {
   const town = createMap(def.id), people = npcs(town, {}, {}), s = town.spawns.a;
   for (const b of town.buildings) {
-    const cols = b.w % 2 ? [b.x + Math.floor(b.w / 2)] : [b.x + b.w / 2 - 1, b.x + b.w / 2];
+    if (b.enterable === false) continue; // v2.00 독도 시설(등대·경비대 숙소·주민숙소)은 관계자 시설이라 들어가지 않아요
+    const cols = b.portalCol !== undefined ? [b.portalCol] : b.w % 2 ? [b.x + Math.floor(b.w / 2)] : [b.x + b.w / 2 - 1, b.x + b.w / 2];
     const fronts = cols.map(x => ({ x, y: b.y + b.h })).filter(p => !blocked(town, p.x, p.y, people));
     assert.ok(fronts.length, `${def.id}: the ${b.kind} door has a free step in front`);
     assert.ok(fronts.some(f => (f.x === s.x && f.y === s.y) || pathfind(town, s.x, s.y, f.x, f.y, people).length), `${def.id}: the ${b.kind} door can be reached`);

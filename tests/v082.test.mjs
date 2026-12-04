@@ -1,4 +1,5 @@
 // v0.82 「독도 탐험대 v0.81 에셋 팩」: 이야기 건물 12 · 식물 10 · 실내 재질 20 · 바위 지명 4 · 동도 선착장
+import './legacy-mode.mjs'; // v2.00: 예전 그림 경로 검사(?old)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const dist = new URL('../dist/', import.meta.url);

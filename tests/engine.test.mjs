@@ -27,12 +27,13 @@ test('every map: people on land, arrivals free, everyone and every exit reachabl
     assert.ok(map.length>=H&&map[0].length>=W);assert.ok(map.every(r=>r.length===map[0].length)); // v0.74 지도마다 크기가 달라도 돼요
     for(const key of ['a','z']){const p=map.spawns[key];assert.ok(!blocked(map,p.x,p.y,people),`${def.id}: arrival ${key} is blocked`);}
     assert.equal(new Set(people.map(n=>`${n.x},${n.y}`)).size,people.length,'nobody overlaps');
-    for(const n of people)assert.ok(!blocked(map,n.x,n.y,[],true),`${def.id}: ${n.name} must stand on land`);
+    for(const n of people)assert.ok(!blocked(map,n.x,n.y,[],true)||(n.kind==="landmark"&&map.buildings.some(b=>b.v2&&b.name===n.name)),`${def.id}: ${n.name} must stand on land`); // v2.00 등대·주민숙소 명소는 건물 문 칸에서 살펴봐요
     const s=map.spawns.a;
     for(const n of people){
       const paths=sides.map(([dx,dy])=>pathfind(map,s.x,s.y,n.x+dx,n.y+dy,people));
       assert.ok(paths.some(p=>p.length)||sides.some(([dx,dy])=>n.x+dx===s.x&&n.y+dy===s.y),`${def.id}: ${n.name} is unreachable`);
-      for(const p of paths){let last=[s.x,s.y];for(const [x,y] of p){assert.equal(Math.abs(x-last[0])+Math.abs(y-last[1]),1);assert.ok(!blocked(map,x,y,people));last=[x,y];}}
+      for(const p of paths){let last=[s.x,s.y];for(const [x,y,via] of p){if(via===undefined)assert.equal(Math.abs(x-last[0])+Math.abs(y-last[1]),1); // v2.00 계단·오르막은 착지에서 착지로 건너가요
+assert.ok(!blocked(map,x,y,people));last=[x,y];}}
     }
     for(const [k] of map.exits){const [x,y]=k.split(',').map(Number);assert.ok(pathfind(map,s.x,s.y,x,y,people).length,`${def.id}: exit ${k} unreachable`);}
     if(map[0][0]!==0)assert.deepEqual(pathfind(map,s.x,s.y,0,0,people),[]); // v0.71: 바다는 헤엄쳐 갈 수 있어요(나무·바위 구석은 여전히 못 가요)

@@ -1,4 +1,5 @@
 // v0.79 HD-2D 하나로 · 에셋팩 그림 판 · 땅 재질 · 나무
+import './legacy-mode.mjs'; // v2.00: 예전 그림 경로 검사(?old)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const dist = new URL('../dist/', import.meta.url);

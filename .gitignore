@@ -7,3 +7,4 @@ __pycache__/
 *.pyc
 screens/
 walk-stuck.png
+tests/shots-v2/

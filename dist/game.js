@@ -1,3 +1,5 @@
+import { V2ON, v2Season, v2Preload, v2Ready, v2Shown, linkFrom, linkPoint, linkLength, linkFacing, doorDone } from './v2.js';
+import { v2Disclaimer } from './v2-draw.js';
 import { PROPS_ATLAS } from './props-atlas.js';
 import { TERRAIN_ATLAS } from './terrain-atlas.js';
 // 독도 탐험대 v0.36 — screens, movement between maps, story cutscenes and turn-based quiz battles.
@@ -42,7 +44,7 @@ import { OPENING, GUIDE, LEGEND, arrivalScene, VILLAIN_TALES, BOSS_REVEAL, BOSS_
 import { createBattleUI } from './battle-ui.js';
 import { josa } from './text.js';
 
-const VERSION = '1.00';
+const VERSION = '2.00';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -70,6 +72,7 @@ let camera = { x: 0, y: 0 }, view = { x: state.x, y: state.y }, moving = null, p
 let walks = 0, lastEncounter = 0, walkDistance = 0, battle = null, dialogueState = null, modalReturn = null, avatarChoice = null;
 let lastTick = performance.now(), transition = false;
 const npcMotion = createNPCMotion(); let npcFocus = null;
+if (V2ON) v2Preload(currentSeason()); // v2.00 지금 계절부터 네 계절 그림을 미리 불러요
 const roamers = createRoamers(Math.random, () => ({ season: currentSeason(), night: isNight() })); // 길 위를 걸어 다니는 야생 우산몬 (roamers.js) · v0.69 계절·밤낮에 따라 달라요
 const keys = createDirectionInput(); // 방향키: 나중에 누른 방향 우선 · 짧게 친 방향 기억 (input.js)
 
@@ -116,7 +119,7 @@ const battleUI = createBattleUI($('#battleScreen'), { onBlip: () => sfx('blip'),
 const z = () => ZONES[state.zone];
 const progress = () => state.progress[state.zone];
 const name = m => getSpecies(m.id).name;
-const busy = () => !state.started || !$('#modal').classList.contains('hidden') || !!dialogueState || !!battle || cutscenes.active() || transition || !!fp;
+const busy = () => !!climb || !!doorWait || !state.started || !$('#modal').classList.contains('hidden') || !!dialogueState || !!battle || cutscenes.active() || transition || !!fp;
 function liveNPCs() { const base = npcs(map, progress(), state.flags); npcMotion.sync(map.id, base); return [...npcMotion.snapshot(base), ...roamers.snapshot(performance.now())]; }
 
 // The visible height of the browser window (iPad/iPhone Safari toolbars excluded), also for browsers without 100dvh.
@@ -128,7 +131,7 @@ function resizeScene() {
   const vz = VIEW_ZOOM[viewPick] || 1; sceneScale = worldScale(w, h, { dpr: Math.min(3, Math.max(1, window.devicePixelRatio || 1)), tile: TILE, mapW: W, mapH: H, rows: Math.round(13 * vz), cols: Math.round(16 * vz) });
   sceneWidth = Math.ceil(w / sceneScale); sceneHeight = Math.ceil(h / sceneScale);
   canvas.width = sceneWidth; canvas.height = sceneHeight; canvas.style.width = sceneWidth * sceneScale + 'px'; canvas.style.height = sceneHeight * sceneScale + 'px'; ctx.imageSmoothingEnabled = false;
-  actorPixelRatio = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+  actorPixelRatio = Math.min(3, Math.max(1, window.devicePixelRatio || 1)); // v2.00 땅과 같은 기기 픽셀 격자(사람 층이 따로 흐려지지 않게)
   actorCanvas.width = Math.ceil(w * actorPixelRatio); actorCanvas.height = Math.ceil(h * actorPixelRatio); actorCanvas.style.width = w + 'px'; actorCanvas.style.height = h + 'px';
   const gq = [.6, 1, Math.min(1.5, actorPixelRatio)][gfxQ] ?? 1; // HD-2D 그리는 해상도(품질 따라)
   glCanvas.width = Math.ceil(sceneWidth * sceneScale * gq); glCanvas.height = Math.ceil(sceneHeight * sceneScale * gq); glCanvas.style.width = canvas.style.width; glCanvas.style.height = canvas.style.height;
@@ -528,7 +531,7 @@ function interact(n) {
     if (swimmer?.ahead) { n = swimmer.n; } else {
     const sb = !busy() && seabedAhead(); if (sb) { lookSeabed(sb); return; } // v0.87 바닷속 관찰
     const b = !busy() && doorAhead();
-    if (b && !facingNPC()) { enterBuilding(b); return; }
+    if (b && !facingNPC()) { if (b.v2) openDoor(b); else enterBuilding(b); return; }
     if (map.diving) { if (!swimmer) return; n = swimmer.n; } // 잠수 중엔 바닷속 생물·우산몬만(물 위의 사람·안내판은 안 보여요)
     else { n = nearestNPC(); if (!n) return; } }
   }
@@ -562,7 +565,7 @@ function interact(n) {
     case 'wild': return startBattle('wild', n.species, { roamer: n.uid });
     case 'friend': return meetFriend(n);
     case 'sign': return talk(n.name, n.lines, () => setFlag(n.flag), '안내판 · 실제 지명 정보');
-    case 'landmark': return talk(n.name, [...n.lines, ...placeOrigin(n.name)], () => { setFlag(n.flag); tourStamp(n); }, LANDMARK_NOTE[n.name] || (n.view ? '해돋이·해넘이 보는 곳 · 게임 속 자리' : '실제 지명 · 지도 위 그림은 게임용'), null, hdOn() ? { label: n.view === 'sunrise' ? '🌅 해돋이 보기' : n.view === 'sunset' ? '🌇 해넘이 보기' : '👁 1인칭으로 보기', fn: () => startFirstPerson(n, n.view || 'look') } : null);
+    case 'landmark': return talk(n.name, [...n.lines, ...placeOrigin(n.name), ...(V2ON ? v2Disclaimer(n.name) : [])], () => { setFlag(n.flag); tourStamp(n); }, LANDMARK_NOTE[n.name] || (n.view ? '해돋이·해넘이 보는 곳 · 게임 속 자리' : '실제 지명 · 지도 위 그림은 게임용'), null, hdOn() ? { label: n.view === 'sunrise' ? '🌅 해돋이 보기' : n.view === 'sunset' ? '🌇 해넘이 보기' : '👁 1인칭으로 보기', fn: () => startFirstPerson(n, n.view || 'look') } : null);
     case 'person':
       if (n.give && !n.used) return talk(n.name, n.lines, () => { giveItems(n.give); setFlag(n.flag); }, '길에서 만난 사람 · 창작 대화', n.actor);
       return talk(n.name, n.used && n.after ? n.after : n.lines, () => setFlag(n.flag), '길에서 만난 사람 · 창작 대화', n.actor);
@@ -601,13 +604,42 @@ function enterBuilding(b) { sfx('door'); changeMap(roomId(state.zone, b.room || 
 function leaveBuilding() {
   const def = map.def, town = createMap(def.town), b = [...town.buildings, ...(town.structures || [])].find(b => (b.room || b.kind) === def.building);
   const front = b ? doorCols(b).map(x => ({ x, y: b.y + b.h })).find(p => !blocked(town, p.x, p.y)) : null;
-  sfx('door'); changeMap(def.town, front ? { ...front, dir: 'down' } : 'a');
+  sfx('door'); changeMap(def.town, front ? { ...front, dir: 'down' } : 'a').then(() => { const nb = [...map.buildings, ...(map.structures || [])].find(q => (q.room || q.kind) === def.building); closeDoorBehind(nb); });
 }
 function useStairs(s) {
   const def = map.def, floor = def.floor + (s.dir === 'up' ? 1 : -1), target = createMap(roomId(def.zone, def.building, floor));
   const land = target.stairs.find(t => t.dir === (s.dir === 'up' ? 'down' : 'up'))?.land || target.spawns.a;
   stairHold = true; sfx('stairs', s.dir === 'up'); changeMap(target.id, { ...land, dir: 'down' });
 }
+
+// ── v2.00 계단·오르막: 착지에서 계단 쪽으로 걸으면 모듈에 그려진 길(low_to_high_path)을 따라 올라가요 ──
+// 가로 모듈도 화면 y가 바뀌니 대각선으로 걸어요(수평으로 바위를 뚫고 가지 않게). 도는 동안엔 다른 입력을 받지 않아요.
+let climb = null;
+const CLIMB_SPEED = 32 / 300; // 픽셀/밀리초(한 칸 0.3초, 걷기보다 조금 느리게)
+function startClimb(hit, now) {
+  if (climb) return true; const l = hit.link; path = []; pathAction = null; settleMovement(); keys.clear();
+  climb = { l, up: hit.up, t0: now, dur: Math.max(500, linkLength(l) / CLIMB_SPEED), dist0: walkDistance }; state.dir = linkFacing(l, hit.up); sfx('stairs', hit.up); return true;
+}
+function climbFrame(now) {
+  if (!climb) return; const { l, up, t0, dur } = climb, t = Math.min(1, (now - t0) / dur), [wx, wy] = linkPoint(l, up, t);
+  view = { x: (wx - 16) / TILE, y: (wy - 28) / TILE }; walkDistance = climb.dist0 + t * linkLength(l); freeWalking = true; state.dir = linkFacing(l, up);
+  if (t >= 1) { const end = up ? l.hi : l.low; state.x = end.x; state.y = end.y; view = { x: end.x, y: end.y }; freePos = null; climb = null; stairHold = true; landed(); }
+}
+// ── v2.00 문: 다가가 위로 걸으면(또는 E) 열기 4장면(110ms) → 다 열리면 들어가요. 나올 때는 문 앞에 서고 닫기 4장면.
+let doorWait = null;
+function openDoor(b, now = performance.now()) {
+  if (doorWait || !b.v2) return false;
+  if (b.locked || b.enterable === false) { if (!openDoor.warned || now - openDoor.warned > 1500) { toast(`${b.name} — ${b.locked || '들어갈 수 없어요.'}`); openDoor.warned = now; sfx('bump'); } return true; }
+  path = []; pathAction = null; settleMovement(); keys.clear(); state.dir = 'up';
+  b.v2.door = { anim: 'open', t0: now }; doorWait = { b, t0: now }; sfx('door'); return true;
+}
+function doorFrame(now) {
+  for (const b of [...map.buildings, ...(map.structures || [])]) if (b.v2?.door?.anim === 'close' && doorDone(b, now)) b.v2.door = null;
+  if (!doorWait) return; const b = doorWait.b;
+  if (!doorDone(b, now)) return; // 문이 다 열리기 전에는 지나가지 못해요
+  b.v2.door = { open: true }; doorWait = null; enterBuilding(b);
+}
+function closeDoorBehind(b) { if (b?.v2) b.v2.door = { anim: 'close', t0: performance.now() }; }
 
 // ── walking, exits and encounters ──────────────────────────────────────────────
 function exitLocked() { return false; } // v0.98 자유 탐방: 막힌 길이 없어요
@@ -616,7 +648,8 @@ function move(dx, dy, now, keepDir = false) {
   if (moving || busy() || Math.abs(dx) + Math.abs(dy) !== 1) return false;
   const nx = state.x + dx, ny = state.y + dy; if (!keepDir) state.dir = dx < 0 ? 'left' : dx > 0 ? 'right' : dy < 0 ? 'up' : 'down';
   if (exitLocked(nx, ny)) { if (!move.warned || now - move.warned > 1500) { toast(lockedMessage()); move.warned = now; } return false; }
-  if (dy === -1 && !keepDir) { const b = buildingDoorAt(nx, ny); if (b) { enterBuilding(b); return true; } } // walking up into a door
+  if (dy === -1 && !keepDir) { const b = buildingDoorAt(nx, ny); if (b) { if (b.v2) return openDoor(b, now); enterBuilding(b); return true; } } // walking up into a door
+  { const hit = V2ON && linkFrom(map, state.x, state.y, dx, dy); if (hit) return startClimb(hit, now); } // v2.00 계단·오르막
   const wild = roamers.at(nx, ny); if (wild?.kind === 'friend') return false; if (wild) { path = []; pathAction = null; startBattle('wild', wild.species, { roamer: wild.uid }); return false; } // 걸어 다니는 우산몬과 부딪히면 결투
   if (blocked(map, nx, ny, liveNPCs()) || diveWall(nx, ny)) { if (!move.bumped || now - move.bumped > 380) { sfx('bump'); move.bumped = now; climbHint(nx, ny); } if (diveWall(nx, ny) && (!move.warned || now - move.warned > 2500)) { toast('물 밖으로 나가려면 먼저 ‘물 위로’(Q)로 올라와요.'); move.warned = now; } return false; }
   moving = { fromX: state.x, fromY: state.y, toX: nx, toY: ny, start: now }; return true;
@@ -843,7 +876,8 @@ function freeBlocked(ox, oy, nx, ny, vy, now) {
   for (const key of touchedTiles(nx, ny)) {
     if (was.has(key)) continue; const [tx, ty] = key.split(',').map(Number);
     if (exitLocked(tx, ty)) { if (!move.warned || now - move.warned > 1500) { toast(lockedMessage()); move.warned = now; } return true; }
-    if (vy < -.3 && tx === Math.round(nx)) { const b = buildingDoorAt(tx, ty); if (b) { enterBuilding(b); return true; } }
+    if (vy < -.3 && tx === Math.round(nx)) { const b = buildingDoorAt(tx, ty); if (b) { if (b.v2) openDoor(b, now); else enterBuilding(b); return true; } }
+    if (V2ON && map.links?.some(l => l.tiles.has(key))) { const dx = Math.sign(tx - state.x), dy = Math.sign(ty - state.y), hit = (dx && !dy) || (!dx && dy) ? linkFrom(map, state.x, state.y, dx, dy) : null; if (hit) { startClimb(hit, now); return true; } }
     const wild = roamers.at(tx, ty); if (wild?.kind === 'friend') return true;
     if (wild) { path = []; pathAction = null; startBattle('wild', wild.species, { roamer: wild.uid }); return true; }
     if (blocked(map, tx, ty, people) || diveWall(tx, ty)) return true;
@@ -877,6 +911,7 @@ function freeFrame(dt, now) {
     const my = moveYaw(), sn = Math.sin(my), cs = Math.cos(my);
     freeWalk(cs * ix - sn * iy, sn * ix + cs * iy, dt, now); return;
   }
+  if (path.length && path[0][2] !== undefined) { const p = freeXY(), [lx, ly] = [state.x, state.y]; if (Math.hypot(p.x - lx, p.y - ly) > .05) { const d = Math.hypot(lx - p.x, ly - p.y); freeWalk((lx - p.x) / d, (ly - p.y) / d, dt, now); return; } const l = map.links.find(q => q.id === path[0][2]); path.shift(); if (l) startClimb({ link: l, up: l.low.x === state.x && l.low.y === state.y }, now); return; }
   if (path.length) {
     const [tx, ty] = path[0], p = freeXY(), dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
     if (d <= Math.max(.04, dt / MOVE_DURATION)) {
@@ -947,8 +982,9 @@ function tapAt(e) {
   const b = map.kind === 'town' && enterable().find(b => tx >= b.x && tx < b.x + b.w && ty >= b.y - 1 && ty < b.y + b.h);
   if (b) { // tap a building: walk to its door and go in
     const f = doorFront(b, people), sx = moving?.toX ?? state.x, sy = moving?.toY ?? state.y;
-    if (sx === f.x && sy === f.y) { if (!moving) enterBuilding(b); else { path = []; pathAction = () => enterBuilding(b); } return; }
-    const p = pathfind(map, sx, sy, f.x, f.y, people); if (p.length) { path = p; pathAction = () => enterBuilding(b); }
+    const go = () => b.v2 ? openDoor(b) : enterBuilding(b);
+    if (sx === f.x && sy === f.y) { if (!moving) go(); else { path = []; pathAction = go; } return; }
+    const p = pathfind(map, sx, sy, f.x, f.y, people); if (p.length) { path = p; pathAction = go; }
     return;
   }
   const next = pathfind(map, moving?.toX ?? state.x, moving?.toY ?? state.y, tx, ty, people);
@@ -1020,6 +1056,8 @@ function frame(now) {
     const ev = clockTick(dt); if (ev?.season) { toast(`${SEASON_ICON[ev.season]} ${SEASON_NAME[ev.season]}이 왔어요.`); sfx('toggle'); }
     if (now - (frame.clockAt || 0) > 400) { frame.clockAt = now; const t = weatherText(); if (t !== frame.clockText) { frame.clockText = t; $('#weather').textContent = t; } }
   }
+  if (V2ON) { const want = currentSeason(), was = v2Shown(); if (v2Season(want) !== was) labelKey = ''; } // v2.00 계절 그림 한 번에 바꾸기
+  climbFrame(now); doorFrame(now);
   if (!pathAction && !dialogueState && !busy()) npcFocus = null;
   const baseNPCs = npcs(map, progress(), state.flags); npcMotion.sync(map.id, baseNPCs);
   npcMotion.update(baseNPCs, map, { dt, player: { x: state.x, y: state.y, toX: moving?.toX, toY: moving?.toY }, paused: busy() || document.hidden, holdKey: npcFocus, route: path });
@@ -1866,6 +1904,12 @@ if (typeof location !== 'undefined' && new URLSearchParams(location.search).has(
   window.__dokdo = {
     get state() { return state; }, get battle() { return battle; }, get busy() { return busy(); }, get transition() { return transition; }, get talk() { return dialogueState; }, get map() { return map; },
     audio: () => ({ wanted: wantedMusic(), playing: currentMusic(), on: isOn() }),
+    v2: { // v2.00 검사용
+      links: () => (map.links || []).map(l => ({ id: l.id, module: l.module, high: l.high, low: l.low, hi: l.hi, pts: l.pts })), buildings: () => [...map.buildings, ...(map.structures || [])].filter(b => b.v2).map(b => ({ name: b.name, id: b.v2.id, x: b.x, y: b.y, w: b.w, door: b.portalCol, room: b.room || b.kind, enterable: b.enterable !== false, anim: b.v2.door })),
+      get climb() { return climb ? { module: climb.l.module, up: climb.up } : null; }, get door() { return doorWait ? doorWait.b.name : null; }, season: () => v2Shown(), ready: () => v2Ready(), setSeason: v => setSeason(v),
+      teleport(x, y, dir = 'down') { settleMovement(); path = []; pathAction = null; state.x = x; state.y = y; state.dir = dir; view = { x, y }; freePos = null; },
+      blocked: (x, y) => blocked(map, x, y, liveNPCs()), view: () => ({ ...view }),
+    },
     fpProbe(face) { if (!fp) return null; const ns = liveNPCs().filter(n => n.kind === 'wild' && n.species != null); if (!ns.length) return null;
       const n = ns.sort((a, b) => Math.hypot(a.x - view.x, a.y - view.y) - Math.hypot(b.x - view.x, b.y - view.y))[0], wx = (n.drawX ?? n.x) * TILE + 16, wz = (n.drawY ?? n.y) * TILE + 28;
       if (face) { fp.yaw = Math.atan2(wx - fp.ex, -(wz - fp.ez)); fp.pitch = .15; return { faced: n.name }; }

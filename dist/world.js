@@ -1,3 +1,6 @@
+import { V2ON, v2Terrain } from './v2.js';
+import { v2Actor } from './v2-draw.js';
+import { v2Layout } from './v2-layout.js';
 import { dsTerrain, dsActor } from './ds.js';
 import { ZONES, EXTRA_NPCS, getSpecies, keeperName } from './data.js';
 import { drawHuman, drawMonster, drawMonsterField, facing } from './sprites.js';
@@ -22,6 +25,7 @@ const SURFACE_BIRDS = new Set([79, 80, 81]); // 가마우지·아비: 물 위에
 // v0.84 문 자리: 건물 아랫줄의 어느 칸이 문인지(들어가기·나오기·문 앞 발판·간판이 모두 여기서 읽어요).
 // 기본은 가운데(짝수 폭이면 가운데 두 칸). 도동 골목 집 그림 3종은 문이 오른쪽에 그려져 있어서 오른쪽 칸(+2)이 문이에요.
 export function doorColumns(b) {
+  if (b.portalCol !== undefined) return [b.portalCol]; // v2.00 문 칸 = portal_rect 가운데
   if (b.kind === 'house' && b.w === 3) return [b.x + 2];
   return b.w % 2 ? [b.x + Math.floor(b.w / 2)] : [b.x + b.w / 2 - 1, b.x + b.w / 2];
 }
@@ -42,6 +46,7 @@ export function createMap(ref = 0) {
   // v0.71 얕은 물: 걸을 수 있는 땅(풀·길·풀숲·모래·부두)에 맞닿은 물 칸
   map.shallow = new Set(); if (map.kind !== 'room') for (let y = 0; y < grid.length; y++) for (let x = 0; x < grid[0].length; x++) if (map[y][x] === 0 && !map.solid.has(`${x},${y}`) && !map.hull.has(`${x},${y}`) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => [1, 2, 3, 4, 6].includes(map[y + b]?.[x + a]) && !map.solid.has(`${x + a},${y + b}`))) map.shallow.add(`${x},${y}`);
   map.uwSolid = map.kind === 'room' ? null : seabedLayout(map).solid; // v0.87 바닷속 바위 지형 칸
+  if (V2ON) v2Layout(map); // v2.00 건물·계단(v2-layout.js)
   map.decor = [...map.decor, ...flowerTiles(map).filter(([x, y]) => (Math.imul(x, 2654435761) ^ Math.imul(y, 40503)) >>> 0 & 1).map(([x, y, common]) => ({ kind: 'flower', x, y, common }))]; // v0.98 들꽃은 절반만(어수선하지 않게) // v0.68: 세워 그리는 들꽃(3D에서도 서 있어요)
   return map;
 }
@@ -49,13 +54,19 @@ export function createMap(ref = 0) {
 export const BUILDINGS = parseMap('town0').buildings;
 
 export function villageResidents(zone) {
-  const z = ZONES[zone], ul = zone === 0; // 1장 도동항(울릉도) 주민은 몽땅랜드 공사 이야기를 해요
+  // v2.00 자유 탐방: 옛 결투·문제 이야기 대신 짧은 안내. 독도에는 마을 주민 대신 실제로 일하는 사람(경비대원·독도관리사무소 직원)만.
+  // 출처(docs/v2-고증.md): 독도 근무자 = 경북경찰청 울릉경비대 경찰관·포항지방해양수산청 등대관리원·울릉군청 독도관리사무소 직원(동북아역사재단 독도 안내서),
+  //  독도 천연기념물(1982 지정, 한국민족문화대백과), 독도전망대 맑은 날 독도 관측·오징어잡이배 어화(한국관광공사 대한민국 구석구석).
+  if (zone > 0) return [
+    { key: '1', actor: 'man', role: 'guard', name: '독도경비대원', lines: ['독도경비대는 경상북도경찰청 울릉경비대 소속 경찰관들이에요.', '정해진 길로만 다니고, 절벽 끝이나 바위 가장자리엔 가까이 가지 않아요.'] },
+    { key: '2', actor: 'woman', role: 'guide', name: '독도관리사무소 직원', lines: ['독도에는 경비대원, 등대관리원, 그리고 저 같은 독도관리사무소 직원이 일해요.', '독도는 천연기념물이에요. 풀과 꽃은 꺾지 말고 눈으로만 봐요.'] },
+  ];
   return [
-    { key: '1', actor: 'child-boy', name: '남자아이 준', lines: ['나는 준! 방금 배운 내용을 보지 않고 말해 보는 연습을 해.', '문제를 틀렸다면 해설을 읽고, 다음 만남에서 다시 떠올려 봐!'] },
-    { key: '2', actor: 'child-girl', name: '여자아이 솔', lines: ['나는 솔이야. 이번 지역에서 기억할 내용을 함께 읽어 볼까?', z.fact, '수첩을 잠깐 닫고 네 말로 설명해 봐!'] },
-    { key: '3', actor: 'child-girl-ribbon', name: '여자아이 봄', lines: ['나는 봄! 탐험 수첩에 지금까지 배운 내용을 모아 두었어.', '각 지역의 기록판을 다시 만나면 지난 개념도 함께 복습할 수 있어.'] },
-    { key: '4', actor: 'man', name: '도윤 아저씨', lines: [...(ul ? ['요즘 뒷산에 몽땅랜드 공사 가림막이 생겼어. 후박나무 숲을 밀고 리조트를 짓는다나.', '울릉도만이 아니래. 독도까지 개발한다는 소문이 돌더구나.'] : []), `이번 조사 주제는 ‘${z.histTitle}’란다.`, '자료를 읽을 때 누가, 언제 만들었는지 살펴보렴. 출처도 직접 확인하면 좋겠지?', z.hint] },
-    { key: '5', actor: 'woman', name: '미소 아줌마', lines: [...(ul ? ['울릉도에 온 걸 환영해! 요즘 공사 소리 때문에 우산몬들이 잠을 못 잔대.'] : []), '반가워! 탐험하다 지치면 쉼터지기에게 가 보렴.', '동료 하트를 채우고, 수첩에서 헷갈린 개념을 천천히 다시 읽어 봐.'] }
+    { key: '1', actor: 'child-boy', name: '남자아이 준', lines: ['맑은 날엔 망향봉 독도전망대에서 독도가 눈으로 보인대!', '케이블카를 타고 올라간대. 나도 꼭 가 볼 거야.'] },
+    { key: '2', actor: 'child-girl', name: '여자아이 솔', lines: ['도동항에서 배를 타면 독도까지 간대.', '바다가 거칠면 배가 못 뜨는 날도 있으니까 날씨를 꼭 봐야 해.'] },
+    { key: '3', actor: 'child-girl-ribbon', name: '여자아이 봄', lines: ['울릉도랑 독도는 사는 풀꽃이 조금씩 달라.', '탐방 수첩에 본 걸 적어 두면 나중에 비교해 볼 수 있어.'] },
+    { key: '4', actor: 'man', role: 'fisher', name: '도윤 아저씨', lines: ['밤바다에 반짝이는 불빛은 오징어잡이 배의 불빛, ‘어화’란다.', '울릉도의 여덟 가지 좋은 경치 가운데 하나로 꼽히지.'] },
+    { key: '5', actor: 'woman', name: '미소 아줌마', lines: ['울릉도에 온 걸 환영해!', '행남 등대 쪽 바닷가 산책길로 가면 바위 절벽이 멋지단다.'] }
   ];
 }
 
@@ -94,6 +105,14 @@ export function npcs(ref = 0, progress = {}, flags = {}) {
     if (o.type === 'trash' && used) continue;
     list.push({ ...o, id: o.type, kind: o.type, flag, used, objectKey: o.key });
   }
+  for (const n of list) { // v2.00 실제 시설(등대·주민숙소) 명소는 건물 문 칸에서 살펴봐요(문 앞 한 칸은 비워 둬요)
+    const b = n.type === 'landmark' && map.buildings.find(b => b.v2 && b.name === n.name); if (b) { n.x = b.portalCol; n.y = b.y; }
+  }
+  if (map.links?.length) for (const n of list) { // v2.00 계단 몸통에 서 있던 사람은 가까운 빈칸으로
+    if (!n.actor || !map.links.some(l => l.tiles.has(`${n.x},${n.y}`))) continue;
+    let best = null; for (let r = 1; r <= 4 && !best; r++) for (let j = -r; j <= r && !best; j++) for (let i = -r; i <= r; i++) { const x = n.x + i, y = n.y + j; if (Math.abs(i) + Math.abs(j) !== r || blocked(map, x, y, [], true) || map[y]?.[x] === 0 || list.some(o => o !== n && o.x === x && o.y === y)) continue; best = { x, y }; break; }
+    if (best && map[best.y]?.[best.x] !== 0) Object.assign(n, best);
+  }
   return list.filter(n => !n.hidden && !String(n.actor || '').startsWith('villain')).map(n => ({
     ...n,
     uid: `${map.id}:${n.objectKey ? 'obj' + n.objectKey : n.id}:${n.actor || n.name}`,
@@ -115,13 +134,17 @@ export function blocked(map, x, y, people = [], ignorePeople = false, wade = tru
 
 export function pathfind(map, sx, sy, tx, ty, people = []) {
   if (blocked(map, tx, ty, people)) return [];
-  const key = (x, y) => `${x},${y}`, queue = [[sx, sy]], seen = new Set([key(sx, sy)]), prev = new Map();
+  const key = (x, y) => `${x},${y}`, queue = [[sx, sy]], seen = new Set([key(sx, sy)]), prev = new Map(), via = new Map();
   for (let head = 0; head < queue.length; head++) {
     const [x, y] = queue[head];
     if (x === tx && y === ty) {
       const out = []; let k = key(x, y);
-      while (k !== key(sx, sy)) { out.push(k.split(',').map(Number)); k = prev.get(k); if (!k) return []; }
+      while (k !== key(sx, sy)) { const p = k.split(',').map(Number); if (via.has(k)) p.push(via.get(k)); out.push(p); k = prev.get(k); if (!k) return []; }
       return out.reverse();
+    }
+    for (const l of map.links || []) { // v2.00 계단·오르막: 한쪽 착지에서 다른 쪽 착지로 건너가는 길(가는 중엔 [x, y, 계단 번호])
+      const other = l.low.x === x && l.low.y === y ? l.hi : l.hi.x === x && l.hi.y === y ? l.low : null; if (!other) continue;
+      const k = key(other.x, other.y); if (!seen.has(k) && !blocked(map, other.x, other.y, people)) { seen.add(k); prev.set(k, key(x, y)); via.set(k, l.id); queue.push([other.x, other.y]); }
     }
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nx = x + dx, ny = y + dy, k = key(nx, ny);
@@ -193,10 +216,11 @@ export function cameraFor(view, width = 768, height = 480, focus = null, dims = 
 }
 
 export function drawWorld(ctx, map, state, view, time, target = null, motion = { walking: false, distance: 0 }, viewport = { width: 768, height: 480, labels: true }, people = npcs(map, state.progress[state.zone], state.flags)) {
-  const z = ZONES[state.zone], { width, height } = viewport, room = map.kind === 'room', { x: camX, y: camY } = cameraFor(view, width, height, room ? map.focus : null, { w: map[0].length, h: map.length });
+  const z = ZONES[state.zone], { width, height } = viewport, room = map.kind === 'room', cam0 = cameraFor(view, width, height, room ? map.focus : null, { w: map[0].length, h: map.length }), camX = Math.round(cam0.x), camY = Math.round(cam0.y); // v2.00 정수 픽셀 카메라
   ctx.clearRect(0, 0, width, height); ctx.fillStyle = room ? '#0e1418' : seasonColor(z.color); ctx.fillRect(0, 0, width, height);
   ctx.save(); ctx.translate(-camX, -camY);
   if (room) drawInterior(ctx, map, time, { x: camX, y: camY, width, height });
+  else if (!viewport.seabed && V2ON) { if (!v2Terrain(ctx, map, { x: camX, y: camY, width, height })) { /* v2 그림을 다 불러오기 전 */ } } // v2.00 맵 에셋 v2
   else if (viewport.seabed || !dsTerrain(ctx, map, time, { x: camX, y: camY, width, height })) { drawTerrain(ctx, map, time, { x: camX, y: camY, width, height, seabed: viewport.seabed || false }); for (const g of map.ground || []) drawGround(ctx, g, time); } // v1.00 DS 포켓몬풍 땅(ds.js)
   if (target) { ctx.fillStyle = '#fff1b440'; ctx.fillRect(target.x * 32, target.y * 32, 32, 32); ctx.strokeStyle = '#f6d37d'; ctx.lineWidth = 2; ctx.strokeRect(target.x * 32 + 3, target.y * 32 + 3, 26, 26); }
   if (viewport.actors !== false) drawActors(ctx, state, view, time, motion, people, map);
@@ -295,7 +319,8 @@ export function drawActors(ctx, state, view, time, motion = { walking: false, di
 // env: { map, state, time, motion, wanted, seen }
 export function paintActor(ctx, n, env) {
   const { map, state, time, motion, wanted, seen } = env;
-  if (map?.kind !== 'room' && !map?.diving && dsActor(ctx, n, env)) { if (!n.player && wanted && n.id === wanted) marker(ctx, n.x, n.y, time); return; } // v1.00 DS 포켓몬풍 그림(ds.js)
+  if (V2ON && map?.kind !== 'room' && !map?.diving && v2Actor(ctx, n, env)) { if (!n.player && wanted && n.id === wanted) marker(ctx, n.x, n.y, time); return; } // v2.00
+  if (!V2ON && map?.kind !== 'room' && !map?.diving && dsActor(ctx, n, env)) { if (!n.player && wanted && n.id === wanted) marker(ctx, n.x, n.y, time); return; } // v1.00 DS 포켓몬풍 그림(ds.js)
   if (n.scenery) { drawDecor(ctx, n, map, time); return; }
   const fx = n.x * 32 + (32 - CHARACTER_SIZE) / 2, fy = n.y * 32 + 28 - CHARACTER_SIZE;
   if (n.furniture) drawFurniture(ctx, n.furniture, n.x, n.y, time, { open: n.used, glow: n.kind === 'rest', map });

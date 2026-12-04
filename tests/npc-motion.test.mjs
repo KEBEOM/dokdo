@@ -14,7 +14,7 @@ for(const def of MAPS){
  for(let tick=0;tick<1200;tick++){
   const people=motion.update(base,map,{dt:100,player:{x:S.x,y:S.y,toX:S.x,toY:S.y-1}}),occupied=new Set();
   for(const n of people){
-   if(n.actor){assert.ok(Math.abs(n.x-n.homeX)+Math.abs(n.y-n.homeY)<=NPC_RADIUS);assert.ok(Math.abs(n.drawX-n.homeX)+Math.abs(n.drawY-n.homeY)<=NPC_RADIUS+1e-9);assert.ok(!blocked(map,n.x,n.y,[],true));if(n.walking)moves++;}
+   if(n.actor){assert.ok(Math.abs(n.x-n.homeX)+Math.abs(n.y-n.homeY)<=NPC_RADIUS,JSON.stringify([zone,n.name,n.x,n.y,n.homeX,n.homeY]));assert.ok(Math.abs(n.drawX-n.homeX)+Math.abs(n.drawY-n.homeY)<=NPC_RADIUS+1e-9,"draw "+JSON.stringify([zone,n.name,n.drawX,n.drawY,n.homeX,n.homeY]));assert.ok(!blocked(map,n.x,n.y,[],true),"blocked "+JSON.stringify([zone,n.name,n.x,n.y]));if(n.walking)moves++;}
    for(const p of n.occupied||[n]){const key=`${p.x},${p.y}`;assert.ok(!occupied.has(key),'NPCs reserve both step ends and cannot overlap or swap through each other');occupied.add(key);assert.notEqual(key,P);if(!blockedUp)assert.notEqual(key,Q);}
   }
  }

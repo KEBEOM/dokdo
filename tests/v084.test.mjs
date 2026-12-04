@@ -1,4 +1,5 @@
 // v0.84 문 표시: 들어가는 칸 = 그림 속 문 · 문 앞 발판 · 문 위 간판
+import './legacy-mode.mjs'; // v2.00: 예전 그림 경로 검사(?old)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const { createMap, doorColumns } = await import('../dist/world.js');

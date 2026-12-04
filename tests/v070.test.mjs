@@ -1,4 +1,5 @@
 // v0.70: 길의 높낮이(언덕·절벽·계단·사다리) · 물에 사는 우산몬은 물가에 · 첫 동료 초원의 연못 · 계절마다 다른 나무와 땅
+import './legacy-mode.mjs'; // v2.00: 예전 그림 경로 검사(?old)
 import assert from 'node:assert/strict';
 const { createMap, blocked } = await import('../dist/world.js');
 const { MAPS } = await import('../dist/maps.js');
