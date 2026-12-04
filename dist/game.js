@@ -1,5 +1,6 @@
 import { V2ON, v2Season, v2Preload, v2Ready, v2Shown, linkFrom, linkPoint, linkLength, linkFacing, doorDone } from './v2.js';
-import { v2Disclaimer } from './v2-draw.js';
+import { v2Disclaimer, v2Who } from './v2-draw.js';
+import { V2_ASSETS, v2Person } from './v2.js';
 import { PROPS_ATLAS } from './props-atlas.js';
 import { TERRAIN_ATLAS } from './terrain-atlas.js';
 // 독도 탐험대 v0.36 — screens, movement between maps, story cutscenes and turn-based quiz battles.
@@ -261,14 +262,15 @@ function talk(speakerName, lines, done, note = '게임용 재구성 대화', act
   const speaker = liveNPCs().find(n => n.name === speakerName); actor = actor || speaker?.actor || null;
   if (speaker) { npcFocus = speaker.uid; npcMotion.face(npcFocus, state); }
   settleMovement(); keys.clear(); path = []; pathAction = null;
-  dialogueState = { name: speakerName, lines, index: 0, done, note, actor, extra }; renderTalk(); sfx('talk');
+  const v2who = V2ON ? (/박사/.test(speakerName) ? 'professor' : speaker ? v2Who(speaker) : null) : null; // v2.00 대화 속 얼굴도 같은 인물
+  dialogueState = { name: speakerName, lines, index: 0, done, note, actor, extra, v2who }; renderTalk(); sfx('talk');
 }
 function renderTalk() {
   const d = dialogueState; scene.classList.add('talking'); $('#dialogue').classList.remove('hidden');
-  $('#dialogue').innerHTML = `<div class="speaker">${d.actor ? '<canvas class="resident-portrait" width="64" height="64" aria-hidden="true"></canvas>' : ''}<span class="speaker-name">${esc(d.name)}</span></div><p>${esc(d.lines[d.index])}</p><div class="dialogue-footer"><small>${esc(d.note)} · ${d.index + 1}/${d.lines.length}</small>${d.extra && d.index === d.lines.length - 1 ? `<button id="extraTalk" class="talk-extra">${esc(d.extra.label)}</button>` : ''}<button id="nextTalk">${d.index === d.lines.length - 1 ? '알겠어요' : '계속 듣기'} ▸</button></div>`;
+  $('#dialogue').innerHTML = `<div class="speaker">${d.v2who === 'professor' ? `<span class="talk-face"><img src="${portraitURL('portrait-professor')}" alt=""></span>` : d.v2who ? '<canvas class="resident-portrait v2" width="48" height="48" aria-hidden="true"></canvas>' : d.actor ? '<canvas class="resident-portrait" width="64" height="64" aria-hidden="true"></canvas>' : ''}<span class="speaker-name">${esc(d.name)}</span></div><p>${esc(d.lines[d.index])}</p><div class="dialogue-footer"><small>${esc(d.note)} · ${d.index + 1}/${d.lines.length}</small>${d.extra && d.index === d.lines.length - 1 ? `<button id="extraTalk" class="talk-extra">${esc(d.extra.label)}</button>` : ''}<button id="nextTalk">${d.index === d.lines.length - 1 ? '알겠어요' : '계속 듣기'} ▸</button></div>`;
   $('#nextTalk').onclick = nextTalk; if ($('#extraTalk')) $('#extraTalk').onclick = () => { const x = dialogueState?.extra; nextTalk(); x?.fn(); }; paintResidentPortrait();
 }
-function paintResidentPortrait() { const p = $('.resident-portrait'); if (p && dialogueState?.actor) { const c = p.getContext('2d'); c.clearRect(0, 0, 64, 64); drawResident(c, dialogueState.actor, 0, 0, 64); } }
+function paintResidentPortrait() { const p = $('.resident-portrait'); if (p && dialogueState?.v2who) { const c = p.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 48, 48); v2Person(c, dialogueState.v2who, 'down', false, 0, 24, 46); return; } if (p && dialogueState?.actor) { const c = p.getContext('2d'); c.clearRect(0, 0, 64, 64); drawResident(c, dialogueState.actor, 0, 0, 64); } }
 function nextTalk() {
   if (!dialogueState) return; sfx('next');
   if (++dialogueState.index < dialogueState.lines.length) renderTalk();
@@ -292,9 +294,14 @@ function paintExplorerChoices(now = 0) {
   $$('canvas[data-explorer-portrait]').forEach(c => paintExplorerPortrait(c, c.dataset.explorerPortrait));
   $$('canvas[data-explorer-sprite]').forEach(c => paintExplorerCard(c, c.dataset.explorerSprite, now, avatarChoice?.selected === c.dataset.explorerSprite));
 }
+// v2.00 선택 화면: 고른 탐험대원은 실제 게임 스프라이트(48×48)가 제자리에서 걸어요
+function paintV2Choices(now) {
+  if (!V2ON) return; for (const c of $$('[data-v2-sprite]')) { const g = c.getContext('2d'); g.clearRect(0, 0, 48, 48); g.imageSmoothingEnabled = false;
+    v2Person(g, c.dataset.v2Sprite === 'boy' ? 'explorer-boy' : 'explorer-girl', 'down', c.closest('.selected') !== null, now, 24, 46); }
+}
 function chooseAvatar(onChoose = null, canClose = true) {
   let selected = null; EXPLORERS.forEach(e => assetImage(e.picture));
-  openModal(head('어떤 탐험대원으로 떠날까요?', '독도 탐험대 · 캐릭터 선택', canClose) + `<p class="explorer-intro">마음에 드는 탐험대원을 골라 주세요. 두 캐릭터의 능력과 이야기는 같아요.</p><div class="explorer-grid">${EXPLORERS.map(e => `<button class="explorer-card" data-avatar="${e.id}" aria-pressed="false"><canvas class="explorer-portrait" data-explorer-portrait="${e.id}" width="512" height="512" aria-label="${e.label} 탐험대원 그림"></canvas><div class="explorer-card-footer"><canvas data-explorer-sprite="${e.id}" width="64" height="64" aria-hidden="true"></canvas><strong>${e.label}</strong><span class="explorer-selected">✓</span></div></button>`).join('')}</div><p class="explorer-choice-status" id="avatarStatus" role="status">캐릭터를 누르면 걷는 모습을 볼 수 있어요.</p><div class="modal-actions"><button id="avatarConfirm" class="primary" disabled>이 캐릭터로 시작 →</button></div>`, () => {
+  openModal(head('어떤 탐험대원으로 떠날까요?', '독도 탐험대 · 캐릭터 선택', canClose) + `<p class="explorer-intro">마음에 드는 탐험대원을 골라 주세요. 두 캐릭터의 능력과 이야기는 같아요.</p><div class="explorer-grid">${V2ON ? EXPLORERS.map(e => `<button class="explorer-card v2" data-avatar="${e.id}" aria-pressed="false"><img class="explorer-portrait-v2" src="${portraitURL(e.id === 'boy' ? 'portrait-boy' : 'portrait-girl')}" alt="${e.label} 탐험대원 그림"><div class="explorer-card-footer"><canvas data-v2-sprite="${e.id}" width="48" height="48" aria-label="${e.label} 탐험대원의 게임 속 모습"></canvas><strong>${e.label}</strong><span class="explorer-selected">✓</span></div></button>`).join('') : EXPLORERS.map(e => `<button class="explorer-card" data-avatar="${e.id}" aria-pressed="false"><canvas class="explorer-portrait" data-explorer-portrait="${e.id}" width="512" height="512" aria-label="${e.label} 탐험대원 그림"></canvas><div class="explorer-card-footer"><canvas data-explorer-sprite="${e.id}" width="64" height="64" aria-hidden="true"></canvas><strong>${e.label}</strong><span class="explorer-selected">✓</span></div></button>`).join('')}</div><p class="explorer-choice-status" id="avatarStatus" role="status">캐릭터를 누르면 걷는 모습을 볼 수 있어요.</p><div class="modal-actions"><button id="avatarConfirm" class="primary" disabled>이 캐릭터로 시작 →</button></div>`, () => {
     avatarChoice = { selected: null };
     $$('[data-avatar]').forEach(b => b.onclick = () => {
       selected = b.dataset.avatar; avatarChoice.selected = selected;
@@ -1057,7 +1064,7 @@ function frame(now) {
     if (now - (frame.clockAt || 0) > 400) { frame.clockAt = now; const t = weatherText(); if (t !== frame.clockText) { frame.clockText = t; $('#weather').textContent = t; } }
   }
   if (V2ON) { const want = currentSeason(), was = v2Shown(); if (v2Season(want) !== was) labelKey = ''; } // v2.00 계절 그림 한 번에 바꾸기
-  climbFrame(now); doorFrame(now);
+  climbFrame(now); doorFrame(now); paintTitleScene(); paintV2Choices(now);
   if (!pathAction && !dialogueState && !busy()) npcFocus = null;
   const baseNPCs = npcs(map, progress(), state.flags); npcMotion.sync(map.id, baseNPCs);
   npcMotion.update(baseNPCs, map, { dt, player: { x: state.x, y: state.y, toX: moving?.toX, toY: moving?.toY }, paused: busy() || document.hidden, holdKey: npcFocus, route: path });
@@ -1856,7 +1863,22 @@ function showEnding() {
 // ── start-up ───────────────────────────────────────────────────────────────────
 try { const raw = localStorage.getItem(KEY); if (raw) saved = validateSave(JSON.parse(raw)); } catch (e) { console.warn('Save recovery:', e.message); }
 // 타이틀 그림(v0.47): 동도 정상에서 서도를 바라보는 두 탐험대원 — 생성형 AI로 만든 그림을 고증에 맞게 다듬어 썼어요.
-$('#titleScreen').style.backgroundImage = `url("${assetURL('scenery/title-dokdo-v68.jpg')}")`;
+if (!V2ON) $('#titleScreen').style.backgroundImage = `url("${assetURL('scenery/title-dokdo-v68.jpg')}")`;
+// v2.00 첫 화면: 실제 게임 지도(동도 우산봉 — 독도 등대·경비대 숙소)를 같은 v2 그림으로, 정수 배율로 그리고 그 위에 탐험대원·박사 초상화
+function portraitURL(id) { const a = V2_ASSETS[id]; return a ? assetURL(a.files[v2Shown() || currentSeason()]) : ''; }
+function paintTitleScene() {
+  if (!V2ON || titleEl.classList.contains('hidden')) return; const cv = $('#titleScene'); if (!cv) return;
+  for (const im of $$('[data-portrait]')) { const u = portraitURL(im.dataset.portrait); if (im.getAttribute('src') !== u) im.src = u; }
+  if (!v2Ready()) return;
+  const r = titleEl.getBoundingClientRect(), dpr = Math.max(1, window.devicePixelRatio || 1), k = Math.max(1, Math.round(Math.min(r.width / 560, r.height / 420) * dpr)) / dpr; // 기기 픽셀로 정수 배율
+  const w = Math.ceil(r.width / k), h = Math.ceil(r.height / k), tag = `${w}x${h}|${v2Shown()}`; if (cv.dataset.tag === tag) return; cv.dataset.tag = tag;
+  cv.width = w; cv.height = h; cv.style.width = w * k + 'px'; cv.style.height = h * k + 'px';
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+  const m = createMap('town1'), lh = m.buildings.find(b => b.v2?.id === 'dokdo-lighthouse') || { x: 30, y: 12 }, st = { ...newState(), avatar: 'girl', zone: 1, map: 'town1', dir: 'down', x: lh.x + 1, y: lh.y + 3 };
+  drawWorld(g, m, st, { x: lh.x + 1, y: lh.y + 3 }, 0, null, { walking: false, distance: 0 }, { width: w, height: h, labels: false }, npcs(m, {}, {}).filter(n => n.kind !== 'wild'));
+}
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => paintTitleScene()).observe(titleEl);
+$('#titleSettings').onclick = () => $('#menuBtn')?.click();
 if (saved?.started) $('#continueBtn').classList.remove('hidden');
 $('#startBtn').onclick = () => { jingle('start'); startNew(); }; $('#continueBtn').onclick = () => { jingle('start'); continueGame(); };
 $('#saveBtn').onclick = () => state.started ? save(true) : toast('모험을 시작하면 저장할 수 있어요.');

@@ -1,5 +1,12 @@
 # 독도 탐험대
 
+> **v2.00 맵 에셋 인계 팩 v2 통합** (자세한 고증·출처: docs/v2-고증.md)
+> - 실행: `dist/index.html`(서버) 또는 `dokdo-explorers-offline.html`(더블클릭). 예전 그림은 주소에 `?old`.
+> - 팩 다시 가져오기: `node scripts/import-v2-assets.mjs <dokdo-map-assets-v2 폴더>` → dist/assets/scenery/v2 + dist/v2-data.js, 그다음 `node scripts/build-offline.mjs`.
+> - 코드: dist/v2.js(땅·절벽·계단 잇기·문·사람·계절), dist/v2-layout.js(건물·계단 배치), dist/v2-draw.js(물건·명소·사람 그리기).
+> - 검사: `npm test`(v2-layout 포함), `node tests/v2.test.mjs [--offline] [--shots]`, `node tests/flow.test.mjs`, `node tests/screens.test.mjs`.
+> - 예전 그림 경로를 검사하는 v070·v074·v079·v082·v084는 `tests/legacy-mode.mjs`로 ?old 모드에서 돌아요.
+
 > **v0.98 자유 탐방으로 전환.** 결투·백무단·지역 인증·기록판 문제를 모두 빼고, 울릉도·독도를 자유롭게 둘러보는 게임이 되었어요.
 > - 새로 시작하면 짧은 안내 뒤 도동항에서 바로 출발(여행 친구 괭이갈매기), 모든 길이 처음부터 열려 있어요.
 > - 길 위의 독도몬은 다가가면 ‘관찰’(도감 카드)되고 결투는 열리지 않아요(`startBattle`은 관찰로 이어져요).
