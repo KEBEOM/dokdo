@@ -39,7 +39,7 @@ import { MAPS, getMapDef, townId, nextMapId, prevMapId } from './maps.js';
 import { OPENING, GUIDE, LEGEND, arrivalScene, VILLAIN_TALES, BOSS_REVEAL, BOSS_FALL, TREE_JOINS, EPILOGUE, FERRY, FERRY_AGAIN, ISLAND_BOAT } from './story.js';
 import { josa } from './text.js';
 
-const VERSION = '2.02';
+const VERSION = '2.03';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -91,8 +91,8 @@ const moveYaw = () => 0, lookYaw = () => 0; // HD-2D 카메라는 늘 북쪽을 
 // 그래픽 품질(이 기기에 기억): 0 낮음(0.6배 해상도·그림자·화면 효과·물거품 끔) · 1 보통 · 2 높음(빛 먼지·물 반짝임, 선명하게)
 // v0.97 시야: 화면에 지도를 얼마나 넓게 보여 줄지(3D는 카메라를 뒤로, 2D는 한 화면의 칸 수를 늘려요). 기본은 ‘넓게’
 const VIEW_ZOOM = { near: .8, normal: 1, wide: 1.3, wider: 1.6 }, VIEW_LABEL = { near: '가까이', normal: '보통', wide: '넓게', wider: '아주 넓게' };
-let viewPick = 'wide', viewSaved = false; try { const v = localStorage.getItem('dokdo-view'); if (v && VIEW_ZOOM[v]) { viewPick = v; viewSaved = true; } } catch { /* 넓게 */ }
-function setViewZoom(v) { if (!VIEW_ZOOM[v]) return; viewPick = v; viewSaved = true; try { localStorage.setItem('dokdo-view', v); } catch { /* 괜찮아요 */ } resizeScene(); }
+let viewPick = 'normal', viewSaved = false; try { const v = localStorage.getItem('dokdo-view2'); if (v && VIEW_ZOOM[v]) { viewPick = v; viewSaved = true; } } catch { /* 넓게 */ }
+function setViewZoom(v) { if (!VIEW_ZOOM[v]) return; viewPick = v; viewSaved = true; try { localStorage.setItem('dokdo-view2', v); } catch { /* 괜찮아요 */ } resizeScene(); }
 let gfxQ = 1, gqSaved = false; try { const q = localStorage.getItem('dokdo-gq'); if (q !== null) { gfxQ = Math.max(0, Math.min(2, Math.round(+q) || 0)); gqSaved = true; } } catch { /* 보통 */ }
 function setQuality(q) { gfxQ = Math.max(0, Math.min(2, Math.round(+q) || 0)); gqSaved = true; try { localStorage.setItem('dokdo-gq', String(gfxQ)); } catch { /* 괜찮아요 */ } resizeScene(); }
 // v0.79 해 방향·빛 색: 아침엔 동쪽, 낮엔 남쪽 하늘 높이, 저녁엔 서쪽에서 비춰요(그림자는 반대쪽). 밤엔 서늘한 달빛.
@@ -124,7 +124,7 @@ setAppHeight(); window.addEventListener('resize', setAppHeight); window.addEvent
 window.visualViewport?.addEventListener('resize', setAppHeight);
 function resizeScene() {
   const bounds = scene.getBoundingClientRect(), w = Math.max(1, Math.round(bounds.width || 768)), h = Math.max(1, Math.round(bounds.height || 480));
-  const vz = VIEW_ZOOM[viewPick] || 1; sceneScale = worldScale(w, h, { dpr: Math.min(3, Math.max(1, window.devicePixelRatio || 1)), tile: TILE, mapW: W, mapH: H, rows: Math.round(13 * vz), cols: Math.round(16 * vz) });
+  const vz = VIEW_ZOOM[viewPick] || 1; sceneScale = worldScale(w, h, { dpr: Math.min(3, Math.max(1, window.devicePixelRatio || 1)), tile: TILE, mapW: W, mapH: H, rows: Math.round(11 * vz), cols: Math.round((w < h ? 9 : 15) * vz) }); // v2.02 GBA 화면(15×10칸)처럼: 가로 15칸(세로 화면 9칸)·세로 11칸이 최소로 보이는 가장 큰 정수 배율
   sceneWidth = Math.ceil(w / sceneScale); sceneHeight = Math.ceil(h / sceneScale);
   canvas.width = sceneWidth; canvas.height = sceneHeight; canvas.style.width = sceneWidth * sceneScale + 'px'; canvas.style.height = sceneHeight * sceneScale + 'px'; ctx.imageSmoothingEnabled = false;
   actorPixelRatio = Math.min(3, Math.max(1, window.devicePixelRatio || 1)); // v2.00 땅과 같은 기기 픽셀 격자(사람 층이 따로 흐려지지 않게)

@@ -1,4 +1,4 @@
-import { V2ON, v2Terrain, v2Room, v2Seabed, setSeabedLayout } from './v2.js';
+import { V2ON, v2Terrain, v2Room, v2Seabed, setSeabedLayout, v2GrassOver } from './v2.js';
 import { v2Actor } from './v2-draw.js';
 import { v2Layout } from './v2-layout.js';
 import { ZONES, EXTRA_NPCS, getSpecies, keeperName } from './data.js';
@@ -37,6 +37,8 @@ export function createMap(ref = 0) {
   // v0.71 얕은 물: 걸을 수 있는 땅(풀·길·풀숲·모래·부두)에 맞닿은 물 칸
   map.shallow = new Set(); if (map.kind !== 'room') for (let y = 0; y < grid.length; y++) for (let x = 0; x < grid[0].length; x++) if (map[y][x] === 0 && !map.solid.has(`${x},${y}`) && !map.hull.has(`${x},${y}`) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => [1, 2, 3, 4, 6].includes(map[y + b]?.[x + a]) && !map.solid.has(`${x + a},${y + b}`))) map.shallow.add(`${x},${y}`);
   map.uwSolid = map.kind === 'room' ? null : seabedLayout(map).solid; // v0.87 바닷속 바위 지형 칸
+  if (map.kind !== 'room') for (let y = 1; y < map.length - 1; y++) for (let x = 1; x < map[0].length - 1; x++) // v2.02 길 한가운데 외톨이 풀 한 칸(옛 배치 자국)은 길로
+    if (map[y][x] === 1 && [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => map[y + b][x + a] === 2).length >= 3) map[y][x] = 2;
   if (V2ON) v2Layout(map); // v2.00 건물·계단(v2-layout.js)
   map.decor = [...map.decor, ...flowerTiles(map).filter(([x, y]) => (Math.imul(x, 2654435761) ^ Math.imul(y, 40503)) >>> 0 & 1).map(([x, y, common]) => ({ kind: 'flower', x, y, common }))]; // v0.98 들꽃은 절반만(어수선하지 않게) // v0.68: 세워 그리는 들꽃(3D에서도 서 있어요)
   return map;
@@ -230,6 +232,10 @@ export function drawActors(ctx, state, view, time, motion = { walking: false, di
 }
 
 // 하나 그리기: 우산몬은 우산몬 그림, 나머지(사람·건물·물건·가구)는 모두 v2 팩
+function grassOver(ctx, n, map) { // v2.02 키 큰 풀 속이면 발이 가려요
+  if (!map || map.kind === 'room' || map.diving) return; const x = Math.round(n.drawX ?? n.x), y = Math.round(n.drawY ?? n.y);
+  if (map[y]?.[x] === 3 && Math.abs((n.drawX ?? n.x) - x) < .2 && Math.abs((n.drawY ?? n.y) - y) < .2) v2GrassOver(ctx, x, y);
+}
 export function paintActor(ctx, n, env) {
   const { map, time, wanted } = env;
   if (n.kind === 'wild' || n.kind === 'friend') { // 걸어 다니는 우산몬: 가는 쪽을 보고, 걸을 때 통통 튀어요
@@ -247,11 +253,12 @@ export function paintActor(ctx, n, env) {
       groundShadow(ctx, n.x * 32 + 16, n.y * 32 + 29, 13, hop);
       ctx.save(); if (flip) { ctx.translate(n.x * 32 * 2 + 32, 0); ctx.scale(-1, 1); }
       drawMonsterField(ctx, n.species, n.x * 32 - 6, n.y * 32 - 12 - hop, 44, time / 1000); ctx.restore();
+      grassOver(ctx, n, map);
     }
     return;
   }
   if (n.kind === 'legend') { legendGlow(ctx, n.x, n.y, time); drawMonsterField(ctx, n.species, n.x * 32 - 10, n.y * 32 - 22 + Math.round(Math.sin(time / 300) * 2), 52, time / 1000); if (!n.used) marker(ctx, n.x, n.y, time, '#ffe9a0'); return; }
-  v2Actor(ctx, n, env);
+  v2Actor(ctx, n, env); if (n.player || n.actor || n.kind === 'person' || n.role) grassOver(ctx, n, map);
   if (!n.player && wanted && n.id === wanted) marker(ctx, n.x, n.y, time);
 }
 

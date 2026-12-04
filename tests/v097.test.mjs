@@ -5,8 +5,8 @@ const dist = new URL('../dist/', import.meta.url), read = f => readFileSync(new 
 const game = read('game.js'), audio = read('audio.js');
 
 // 3) 시야: 가까이·보통·넓게(기본)·아주 넓게 · 3D 카메라 거리와 2D 칸 수에 같이 써요
-assert.ok(/const VIEW_ZOOM = \{ near: \.8, normal: 1, wide: 1\.3, wider: 1\.6 \}/.test(game) && /let viewPick = 'wide'/.test(game));
-assert.ok(/VIEW_ZOOM\[viewPick\] \|\| 1\)/.test(game) && /id="viewPick"/.test(game) && /rows: Math\.round\(13 \* vz\)/.test(game));
+assert.ok(/const VIEW_ZOOM = \{ near: \.8, normal: 1, wide: 1\.3, wider: 1\.6 \}/.test(game) && /let viewPick = 'normal'/.test(game));
+assert.ok(/VIEW_ZOOM\[viewPick\] \|\| 1\)/.test(game) && /id="viewPick"/.test(game) && /rows: Math\.round\(11 \* vz\)/.test(game));
 
 // 4) 주변 소리: 바람·파도(7초 물결)·비·바닷속 · 발소리(눈·풀·모래·돌·나무·물) · 주변 소리 크기 조절
 for (const k of ['wind', 'sea', 'surf', 'rain', 'under']) assert.ok(new RegExp(`amb\\.${k}\\.g\\.gain`).test(audio), k);

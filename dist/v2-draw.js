@@ -1,7 +1,7 @@
 // v2.00 물건·건물·명소·사람 그리기(v2 팩). 발 기준점 = 칸 아래쪽(발 y로 앞뒤를 정해요).
 // 식생: 울릉도 = 활엽수·소나무·동백·바람나무, 독도 = 나무를 심지 않아요(풀·섬기린초 노랑·해국 보라·갯까치수염 흰꽃·바위).
 // 이름 있는 바위 명소: 팩의 ‘이름 없는 바위 디자인’을 모양으로 골라 이름 붙이지 않아요 — 명소 순서대로 돌려 쓰고, 안내에 ‘양식화’라고 적어요.
-import { v2Draw, v2Building, v2Person, v2Ready, V2_ASSETS as A } from './v2.js';
+import { v2Draw, v2DrawPart, v2Building, v2Person, v2Ready, V2_ASSETS as A } from './v2.js';
 
 const T = 32;
 const hash = (x, y, s = 0) => { let v = Math.imul((x | 0) * 374761393 + (y | 0) * 668265263 + s * 2246822519, 3266489917) >>> 0; v ^= v >>> 13; v = Math.imul(v, 1274126177) >>> 0; return ((v ^ (v >>> 16)) >>> 0) / 4294967296; };
@@ -37,7 +37,7 @@ export function v2Actor(ctx, n, env) {
     case 'tetrapods': return v2Draw(ctx, 'plants-stone-small', bx, by + 4);
     case 'planter': return v2Draw(ctx, 'plants-shrub-small', bx, by + 4);
     case 'barrier': case 'fence': case 'rail': { const w = n.w || 1; for (let i = 0; i < w; i += 2) v2Draw(ctx, 'coastal-props-rail', (n.x + i) * T + (w - i >= 2 ? 32 : 16), n.y * T + 32); return true; }
-    case 'railv': return v2Draw(ctx, 'cliff-rail-depth', bx, by + 4);
+    case 'railv': return v2DrawPart(ctx, 'cliff-rail-horizontal', 27, 8, 10, 22, n.x * T + 11, n.y * T + 8); // v2.02 세로 난간: 깊이 난간 모듈을 칸마다 쌓으면 계단처럼 겹쳐 보여서, 가로 난간의 기둥 하나씩
     case 'boat': return v2Draw(ctx, pick(['boat-fishing-blue', 'boat-fishing-red'], n.x, n.y, 4), bx, (n.y + 2) * T);
     case 'ferry': return v2Draw(ctx, 'boat-ferry', n.x * T + 16, (n.y + 5) * T);
     case 'beacon': return v2Draw(ctx, 'boat-buoy', bx, by + 4);
