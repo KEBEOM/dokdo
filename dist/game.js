@@ -1,51 +1,45 @@
 import { V2ON, v2Season, v2Preload, v2Ready, v2Shown, linkFrom, linkPoint, linkLength, linkFacing, doorDone } from './v2.js';
 import { v2Disclaimer, v2Who } from './v2-draw.js';
 import { V2_ASSETS, v2Person } from './v2.js';
-import { PROPS_ATLAS } from './props-atlas.js';
-import { TERRAIN_ATLAS } from './terrain-atlas.js';
+import { createStoryPlayer } from './v2-story.js';
+// v2.01 그림은 받은 맵 에셋 팩(v2)과 우산몬 그림만: 3D 보기·옛 결투 화면·옛 인물 그림을 지웠어요(아래는 그 자리를 비워 두는 이름들)
+const EXPLORERS = [{ id: 'girl', label: '여학생' }, { id: 'boy', label: '남학생' }];
+const createGL = () => ({ ok: false, info: {} }), hdCamera = () => null, fpCamera = () => null, setPixelSnap = () => {}, stampSVG = () => '';
+const UW_FLOOR = { key: '' };
+import { createBattleUI } from './battle-ui.js';
 // 독도 탐험대 v0.36 — screens, movement between maps, story cutscenes and turn-based quiz battles.
-import { CUTSCENE_ATLAS } from './cutscene-atlas.js';
 import { worldScale } from './layout.js';
 import { createJoystick, createLookStick } from './joystick.js';
 import { createDirectionInput, KEY_VECTORS } from './input.js';
 import { roomId, parseRoomId } from './interiors.js';
-import { createGL, hdCamera, fpCamera } from './gl3d.js';
 import { MONSTERS, ZONES, TYPES, getSpecies, isUnique, pickStarterField, STARTER_LEVEL, keeperName } from './data.js';
 import { CONCEPTS, QUESTIONS, SOURCES } from './learning.js';
 import { STUDY_PAGES } from './study.js';
 import { SPECIES, PLACES, KB_SOURCES, KB_NOTE, wrongNote } from './knowledge.js';
-import { stampSVG } from './stamps.js';
 import { heartText, toHalves } from './engine.js';
 import { newState, validateSave, createMonster, damage, enemyHit, attackHit, advantage, TYPE_RING, TYPE_REASON, healAll, gainXP, PARTY_MAX, captureChance, runChance, xpForDefeat, BENCH_RATE, addMonster, recordAnswer, BOSS_KINDS, PIERCE_CHANCE, QUESTION_POWER } from './engine.js';
 import { portrait, look } from './sprites.js';
 import { LEGENDS, ALL_LEGEND_IDS, legendProgress, legendScene, openFlag, metFlag, ownsSpecies } from './legends.js';
 import { PHOTO_CREDITS, LICENSE_TEXT, photoKey } from './photo-credits.js';
 import { onAssetReady, preloadMonsters, assetImage, assetURL, assetTintTag } from './assets.js';
-import { VILLAIN_ATLASES } from './villain-atlases.js';
 import { music, sfx, jingle, setOn, setVolume, isOn, audioPrefs, currentMusic, wantedMusic, ambience, footstep, ambienceState } from './audio.js';
 import { TRACKS } from './music-data.js';
 import { cameraStep, seenDir, clampPitch, DIR_ANGLE } from './view3d.js';
 import { weatherNow, weatherChoice, setWeather, currentSeason, seasonChoice, setSeason, seasonColor, seasonWind, SEASON_NAME, SEASON_ICON, seasonOfMonth, clockTick, setClock, gameClock, daylight, isNight, clockLabel, dayNightChoice, setDayNight, DAY_MS } from './season.js';
 import { whenNote, timeTalk } from './roamers.js';
 import { TRAITS, TRAIT_KINDS, traitOf } from './traits.js';
-import { pictureKey } from './characters.js';
-import { setPixelSnap } from './characters.js';
-import { EXPLORERS, PROFESSOR_PICTURE, paintExplorerCard, paintExplorerPortrait, drawResident } from './characters.js';
 import { createNPCMotion } from './npc-motion.js';
 import { createRoamers } from './roamers.js';
 import { MOVE_DURATION, moveView } from './movement.js';
 import { selectBattleQuestion, shuffledChoices, quizFormat, oxShown } from './battle-quiz.js';
 import { pickRecord } from './records.js';
 import { seabedLayout, UW_INFO, UW_NOTE } from './seabed.js';
-import { UW_ATLAS, UW_FLOOR } from './uw-atlas.js';
-import { createMap, npcs, blocked, pathfind, drawWorld, drawActors, drawFlatDecor, TILE, W, H, wantedRole, VILLAIN_BY_ZONE, ROLE_ACTOR, buildingArt, doorColumns } from './world.js';
+import { createMap, npcs, blocked, pathfind, drawWorld, drawActors, TILE, W, H, wantedRole, VILLAIN_BY_ZONE, ROLE_ACTOR, doorColumns } from './world.js';
 import { MAPS, getMapDef, townId, nextMapId, prevMapId } from './maps.js';
-import { createCutscenePlayer } from './cutscene.js';
 import { OPENING, GUIDE, LEGEND, arrivalScene, VILLAIN_TALES, BOSS_REVEAL, BOSS_FALL, TREE_JOINS, EPILOGUE, FERRY, FERRY_AGAIN, ISLAND_BOAT } from './story.js';
-import { createBattleUI } from './battle-ui.js';
 import { josa } from './text.js';
 
-const VERSION = '2.00';
+const VERSION = '2.01';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -84,6 +78,7 @@ const glCanvas = document.createElement('canvas'); glCanvas.id = 'gl3d'; glCanva
 // v0.79 그리기: HD-2D 하나(WebGL). WebGL이 없으면 2D로
 let glView = null, hdView = null, force2D = false; // force2D: 시험용(WebGL이 없는 기기 흉내)
 function glOn() {
+  return false; // v2.01 3D(HD-2D·1인칭) 보기는 옛 그림(3D 모형·땅 무늬)을 써서 지웠어요
   if (force2D) return false;
   if (!glView) { glView = createGL(glCanvas); if (glView.ok && glView.info.software && !gqSaved) { gfxQ = 0; if (!viewSaved) viewPick = 'normal'; resizeScene(); } } // 그래픽 카드 없이 그리는 기기는 ‘낮음’·시야 ‘보통’부터(넓은 시야는 그릴 게 많아 느려요) // 그래픽 카드 없이 그리는 기기는 ‘낮음’부터
   return glView.ok;
@@ -113,7 +108,7 @@ const scene = $('#gameApp');
 let actorPixelRatio = 1, sceneScale = 1, sceneWidth = 768, sceneHeight = 480, labelKey = '', labelNodes = [], activePanel = null;
 
 const titleEl = $('#titleScreen');
-const cutscenes = createCutscenePlayer($('#cutscene'), { onBlip: () => sfx('blip') });
+const cutscenes = createStoryPlayer($('#cutscene'), { onBlip: () => sfx('blip') });
 const battleUI = createBattleUI($('#battleScreen'), { onBlip: () => sfx('blip'), onSelect: () => sfx('select') });
 
 // ── basics ───────────────────────────────────────────────────────────────────
@@ -270,7 +265,7 @@ function renderTalk() {
   $('#dialogue').innerHTML = `<div class="speaker">${d.v2who === 'professor' ? `<span class="talk-face"><img src="${portraitURL('portrait-professor')}" alt=""></span>` : d.v2who ? '<canvas class="resident-portrait v2" width="48" height="48" aria-hidden="true"></canvas>' : d.actor ? '<canvas class="resident-portrait" width="64" height="64" aria-hidden="true"></canvas>' : ''}<span class="speaker-name">${esc(d.name)}</span></div><p>${esc(d.lines[d.index])}</p><div class="dialogue-footer"><small>${esc(d.note)} · ${d.index + 1}/${d.lines.length}</small>${d.extra && d.index === d.lines.length - 1 ? `<button id="extraTalk" class="talk-extra">${esc(d.extra.label)}</button>` : ''}<button id="nextTalk">${d.index === d.lines.length - 1 ? '알겠어요' : '계속 듣기'} ▸</button></div>`;
   $('#nextTalk').onclick = nextTalk; if ($('#extraTalk')) $('#extraTalk').onclick = () => { const x = dialogueState?.extra; nextTalk(); x?.fn(); }; paintResidentPortrait();
 }
-function paintResidentPortrait() { const p = $('.resident-portrait'); if (p && dialogueState?.v2who) { const c = p.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 48, 48); v2Person(c, dialogueState.v2who, 'down', false, 0, 24, 46); return; } if (p && dialogueState?.actor) { const c = p.getContext('2d'); c.clearRect(0, 0, 64, 64); drawResident(c, dialogueState.actor, 0, 0, 64); } }
+function paintResidentPortrait() { const p = $('.resident-portrait'); if (p && dialogueState?.v2who) { const c = p.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 48, 48); v2Person(c, dialogueState.v2who, 'down', false, 0, 24, 46); return; } }
 function nextTalk() {
   if (!dialogueState) return; sfx('next');
   if (++dialogueState.index < dialogueState.lines.length) renderTalk();
@@ -291,8 +286,6 @@ function startNew() {
   } else chooseAvatar();
 }
 function paintExplorerChoices(now = 0) {
-  $$('canvas[data-explorer-portrait]').forEach(c => paintExplorerPortrait(c, c.dataset.explorerPortrait));
-  $$('canvas[data-explorer-sprite]').forEach(c => paintExplorerCard(c, c.dataset.explorerSprite, now, avatarChoice?.selected === c.dataset.explorerSprite));
 }
 // v2.00 선택 화면: 고른 탐험대원은 실제 게임 스프라이트(48×48)가 제자리에서 걸어요
 function paintV2Choices(now) {
@@ -300,7 +293,7 @@ function paintV2Choices(now) {
     v2Person(g, c.dataset.v2Sprite === 'boy' ? 'explorer-boy' : 'explorer-girl', 'down', c.closest('.selected') !== null, now, 24, 46); }
 }
 function chooseAvatar(onChoose = null, canClose = true) {
-  let selected = null; EXPLORERS.forEach(e => assetImage(e.picture));
+  let selected = null;
   openModal(head('어떤 탐험대원으로 떠날까요?', '독도 탐험대 · 캐릭터 선택', canClose) + `<p class="explorer-intro">마음에 드는 탐험대원을 골라 주세요. 두 캐릭터의 능력과 이야기는 같아요.</p><div class="explorer-grid">${V2ON ? EXPLORERS.map(e => `<button class="explorer-card v2" data-avatar="${e.id}" aria-pressed="false"><img class="explorer-portrait-v2" src="${portraitURL(e.id === 'boy' ? 'portrait-boy' : 'portrait-girl')}" alt="${e.label} 탐험대원 그림"><div class="explorer-card-footer"><canvas data-v2-sprite="${e.id}" width="48" height="48" aria-label="${e.label} 탐험대원의 게임 속 모습"></canvas><strong>${e.label}</strong><span class="explorer-selected">✓</span></div></button>`).join('') : EXPLORERS.map(e => `<button class="explorer-card" data-avatar="${e.id}" aria-pressed="false"><canvas class="explorer-portrait" data-explorer-portrait="${e.id}" width="512" height="512" aria-label="${e.label} 탐험대원 그림"></canvas><div class="explorer-card-footer"><canvas data-explorer-sprite="${e.id}" width="64" height="64" aria-hidden="true"></canvas><strong>${e.label}</strong><span class="explorer-selected">✓</span></div></button>`).join('')}</div><p class="explorer-choice-status" id="avatarStatus" role="status">캐릭터를 누르면 걷는 모습을 볼 수 있어요.</p><div class="modal-actions"><button id="avatarConfirm" class="primary" disabled>이 캐릭터로 시작 →</button></div>`, () => {
     avatarChoice = { selected: null };
     $$('[data-avatar]').forEach(b => b.onclick = () => {
@@ -325,7 +318,7 @@ async function beginOpening(avatar) {
   if (TOUR) return beginTour(avatar);
   resetTransient(); state = newState(); state.avatar = avatar; map = createMap('town0'); view = { x: state.x, y: state.y };
   $('#titleScreen').classList.add('hidden'); scene.classList.add('story');
-  preloadMonsters([67, 34, 55, 9, 3]); assetImage('monsters/dots'); /* v0.91 지도용 우산몬 도트 그림 */ assetImage(PROFESSOR_PICTURE); assetImage(CUTSCENE_ATLAS.key); assetImage(PROPS_ATLAS.key); assetImage(TERRAIN_ATLAS.key);
+  preloadMonsters([67, 34, 55, 9, 3]); assetImage('monsters/dots'); /* v0.91 지도용 우산몬 도트 그림 */
   await playStory(OPENING);
   await enterMeadow(avatar);
 }
@@ -821,11 +814,11 @@ function toggleDive() { if (!inWater() || busy() || battle) return;
   if (!diveWanted && map.uwSolid?.has(k)) { toast('바로 밑에 바위가 있어요. 옆으로 가서 잠수해요.'); sfx('bump'); return; }
   diveWanted = !diveWanted; sfx('toggle');
   if (diveWanted) { const r = roamers.list.find(r => r.deep && r.x === state.x && r.y === state.y); if (r) { path = []; pathAction = null; startBattle('wild', r.species, { roamer: r.uid }); } } } // v0.93 바로 밑에 바닷속 우산몬이 있으면 바로 만나요
-function updateDiveButton() { $('#fpBtn').classList.toggle('hidden', !(state.started && !busy() && !force2D && glView?.ok !== false && map.kind !== 'room' && !map.diving && !inWater())); const b = $('#diveBtn'), show = inWater() && !battle && state.started; b.classList.toggle('hidden', !show); if (!show) return; assetImage(UW_ATLAS.key); assetImage(UW_FLOOR.key); assetImage('scenery/uw-walls'); assetImage('monsters/dots'); /* v0.87 물에 들어가면 바닷속 그림을 미리 불러요 */ const label = map.diving ? '⬆ 물 위로' : '🫧 잠수하기'; if (b.dataset.label !== label) { b.dataset.label = label; b.innerHTML = `${label} <small>Q</small>`; b.setAttribute('aria-label', label); } b.classList.toggle('down', !!map.diving); }
+function updateDiveButton() {  const b = $('#diveBtn'), show = inWater() && !battle && state.started; b.classList.toggle('hidden', !show); if (!show) return; assetImage('monsters/dots'); /* v0.87 물에 들어가면 바닷속 그림을 미리 불러요 */ const label = map.diving ? '⬆ 물 위로' : '🫧 잠수하기'; if (b.dataset.label !== label) { b.dataset.label = label; b.innerHTML = `${label} <small>Q</small>`; b.setAttribute('aria-label', label); } b.classList.toggle('down', !!map.diving); }
 $('#diveBtn').onclick = e => { toggleDive(); e.currentTarget.blur(); };
 function lookAround() { if (busy() || map.kind === 'room' || map.diving) return; startFirstPerson({ name: map.def.name, lines: ['천천히 둘러봐요. 독도몬이 보이면 눌러서 관찰할 수 있어요.'] }, 'look'); }
-$('#fpBtn').onclick = e => { lookAround(); e.currentTarget.blur(); };
-window.addEventListener('keydown', e => { if (e.code === 'KeyV' && !fp && !e.repeat && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) { lookAround(); } });
+// v2.01 1인칭 둘러보기 단추는 지웠어요(3D 그림을 쓰던 기능). 우산몬은 지도에서 눌러 다가가 관찰해요
+window.addEventListener('keydown', e => { if (false && e.code === 'KeyV' && !fp && !e.repeat && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) { lookAround(); } });
 function paintUnderwater(g, K, now) {
   const t = now / 1000, w = sceneWidth, h = sceneHeight;
   g.save(); g.setTransform(K, 0, 0, K, 0, 0);
@@ -1115,7 +1108,6 @@ function frame(now) {
   }
   music(musicFor());
   if (state.started && !document.hidden && now - (frame.legendAt || 0) > 700) { frame.legendAt = now; checkLegends(); }
-  if (avatarChoice) $$('canvas[data-explorer-sprite]').forEach(c => paintExplorerCard(c, c.dataset.explorerSprite, now, avatarChoice.selected === c.dataset.explorerSprite));
   const sw = map.diving && !busy() ? diveMon() : null, door = !sw?.ahead && !busy() && !facingNPC() && doorAhead(), sb = !door && !sw?.ahead && !busy() && seabedAhead(), n = sw?.ahead ? sw.n : !door && !sb && !busy() && (map.diving ? sw?.n : nearestNPC()); // v0.92 안내 글도 E와 같은 순서(잠수 중 바로 앞 우산몬 먼저) $('#interactionPrompt').classList.toggle('hidden', !n && !door && !sb);
   if (sb) $('#interactionPrompt').textContent = `${matchMedia('(pointer:coarse)').matches ? '대화' : 'E'} · ${sb.name} 살펴보기`;
   if (door) $('#interactionPrompt').textContent = `${matchMedia('(pointer:coarse)').matches ? '대화' : 'E'} · ${door.name} 들어가기${map.def.island !== '울릉도' && ['gym', 'lab', 'shop', 'home'].includes(door.kind) ? ' · 이야기 시설' : ''}`; // v0.82 독도의 수호관·연구소·상점·집은 창작 시설
@@ -1189,7 +1181,7 @@ function renderCoachPanel() {
   if (!panel) { panel = document.createElement('div'); panel.id = 'coachPanel'; panel.className = 'coach-panel'; panel.setAttribute('role', 'status'); scene.append(panel); }
   const st = WALK_STEPS[step];
   panel.innerHTML = `<canvas width="64" height="64" aria-hidden="true"></canvas><div><small>튜토리얼 ${step + 1} / 4 · ${st.title}</small><p>${esc(st.text())}</p></div><button type="button" id="coachSkip">건너뛰기</button>`;
-  const g = panel.querySelector('canvas').getContext('2d'); g.imageSmoothingEnabled = false; drawResident(g, 'professor', 0, 0, 64);
+  const g = panel.querySelector('canvas').getContext('2d'); g.imageSmoothingEnabled = false; v2Person(g, 'professor', 'down', false, 0, 32, 60);
   $('#coachSkip').onclick = () => { state.tutorial.walk = 4; save(); renderCoachPanel(); toast('튜토리얼을 건너뛰었어요. 메뉴에서 다시 볼 수 있어요.'); };
   if (st.glow) $(st.glow)?.classList.add('coach-glow');
 }
@@ -1211,8 +1203,9 @@ const enemy = () => battle.enemies[battle.index];
 const berserk = b => b.kind !== 'boss' && b.kind !== 'rematch';
 function opponentName(b) { return b.kind === 'enemy' ? z().enemy : b.kind === 'trainer' ? b.npc.name : keeperName(z()); }
 function backdropKind() { const t = map[state.y]?.[state.x]; return t === 3 ? 'field' : t === 4 || t === 6 || map.kind === 'route' ? 'shore' : 'town'; }
-// 몽땅랜드 battle pictures: 직원 / 팀장 / 백무 사장 (dist/assets/characters/baekmudan-*-portrait.png)
+// 몽땅랜드 큰 그림: v2.01에서 지웠어요(팩에 없는 그림)
 function villainPortrait(actor) {
+  return null; // v2.01 몽땅랜드 큰 그림(옛 그림)은 지웠어요 — 팩에 그 사람들 그림이 없어서 우산몬과 이름만 나와요
   if (!actor?.startsWith('villain-')) return null;
   const role = actor === 'villain-leader' ? 'boss' : actor.startsWith('villain-exec') ? 'exec' : 'grunt';
   return `characters/baekmudan-${role}-portrait`;
@@ -1256,13 +1249,12 @@ function startBattle(kind, id, opts = {}) {
   for (const m of enemies) if (!state.seen.includes(m.id)) state.seen.push(m.id);
   for (const m of enemies) m.record = pickRecord(state.zone, Math.random, enemies.map(x => x.record).filter(Boolean)); // 검은 기운이 지운 기록 한 줄씩
   preloadMonsters(enemies.map(m => m.id));
-  for (const r of ['grunt', 'exec', 'boss']) assetImage(`characters/baekmudan-${r}-portrait`);
   $('#toast').classList.add('hidden');
   battle = { kind, enemies, index: 0, turn: 1, npc: opts.npc || null, roamer: opts.roamer || null, captureTried: false, guard: false, quiz: null };
   $('#battleScreen').classList.remove('hidden'); scene.classList.add('battling');
   const foeTrainer = kind === 'enemy' ? VILLAIN_BY_ZONE[state.zone] : kind === 'trainer' ? opts.npc.actor : (kind === 'boss' || kind === 'rematch') ? ROLE_ACTOR(state.zone).boss : null;
   const foePortrait = villainPortrait(foeTrainer);
-  battleUI.mount({ backdrop: backdropKind(), sky: z().color, aura: berserk(battle), island: map.def?.island || '', myPicture: ['enemy', 'trainer', 'boss', 'rematch'].includes(kind) ? pictureKey(EXPLORERS.find(x => x.id === state.avatar)?.picture) : null, label: kind === 'tutorial' ? '연습 · 김박사와 함께' : kind === 'wild' ? `기록 되찾기 · ${map.name}` : kind === 'legend' ? `전설의 우산몬 · ${map.name}` : kind === 'boss' || kind === 'rematch' ? `${opponentName(battle)} · 인증 결투` : opponentName(battle), foeTrainer, foePortrait });
+  battleUI.mount({ backdrop: backdropKind(), sky: z().color, aura: berserk(battle), island: map.def?.island || '', myPicture: ['enemy', 'trainer', 'boss', 'rematch'].includes(kind) ? (state.avatar === 'boy' ? 'portrait-boy' : 'portrait-girl') : null, label: kind === 'tutorial' ? '연습 · 김박사와 함께' : kind === 'wild' ? `기록 되찾기 · ${map.name}` : kind === 'legend' ? `전설의 우산몬 · ${map.name}` : kind === 'boss' || kind === 'rematch' ? `${opponentName(battle)} · 인증 결투` : opponentName(battle), foeTrainer, foePortrait });
   foeEnters(battle); refreshBattle(); if (!battleUI.portraitIn()) battleUI.enemyEnter(); sfx('encounter'); updateUI();
   runBattle(battle).catch(err => { console.error(err); if (battle) finishBattle(false, true); });
 }
@@ -1863,7 +1855,7 @@ function showEnding() {
 // ── start-up ───────────────────────────────────────────────────────────────────
 try { const raw = localStorage.getItem(KEY); if (raw) saved = validateSave(JSON.parse(raw)); } catch (e) { console.warn('Save recovery:', e.message); }
 // 타이틀 그림(v0.47): 동도 정상에서 서도를 바라보는 두 탐험대원 — 생성형 AI로 만든 그림을 고증에 맞게 다듬어 썼어요.
-if (!V2ON) $('#titleScreen').style.backgroundImage = `url("${assetURL('scenery/title-dokdo-v68.jpg')}")`;
+
 // v2.00 첫 화면: 실제 게임 지도(동도 우산봉 — 독도 등대·경비대 숙소)를 같은 v2 그림으로, 정수 배율로 그리고 그 위에 탐험대원·박사 초상화
 function portraitURL(id) { const a = V2_ASSETS[id]; return a ? assetURL(a.files[v2Shown() || currentSeason()]) : ''; }
 function paintTitleScene() {
@@ -1917,8 +1909,6 @@ document.addEventListener('click', e => { const b = e.target.closest?.('button, 
 document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.clear(); joystick.reset(); save(); } });
 setInterval(() => { if (state.started && !battle && !document.hidden) save(); }, 30000);
 onAssetReady(() => { paintResidentPortrait(); paintPortraits(); paintExplorerChoices(performance.now()); if (battle) refreshBattle(); });
-for (const a of Object.values(VILLAIN_ATLASES)) assetImage(a.key); // 몽땅랜드 sheets, ready before the first fight
-for (const r of ['grunt', 'exec', 'boss']) assetImage(`characters/baekmudan-${r}-portrait`); // 전투 등장 그림
 updateUI(); paintPortraits(); requestAnimationFrame(frame);
 
 // Automated browser checks (open with ?test) can read and drive the game.

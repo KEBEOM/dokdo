@@ -1170,3 +1170,4 @@ button:focus-visible,a:focus-visible{outline:3px solid #d99c31;outline-offset:3p
 @media (max-width:600px){.explorer-portrait-v2{height:min(200px,26vh)}}
 @media (max-width:480px){.explorer-card.v2 canvas[data-v2-sprite]{width:64px;height:64px}.explorer-card.v2 .explorer-card-footer{gap:4px;flex-wrap:wrap;justify-content:center}.explorer-card.v2 .explorer-card-footer strong{font-size:14px}.modal-panel:has(.explorer-grid) .modal-head>div{min-width:0;flex:1}.modal-panel:has(.explorer-grid) h2{font-size:18px;white-space:normal;word-break:keep-all;padding:0}}
 @media (max-width:480px){#gameApp .modal-panel:has(.explorer-grid) .modal-head h2{white-space:normal;font-size:18px}}
+.cs-canvas.v2-story{image-rendering:pixelated}

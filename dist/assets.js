@@ -1,4 +1,4 @@
-import {PLAYER_SHEETS} from './player-art.js';
+const PLAYER_SHEETS = {}; // v2.01 옛 탐험대원 그림(player-art)은 지웠어요
 // Replace PNGs at these paths to customize the game. No fetch(), so file:// works.
 const cache=new Map(),listeners=new Set();
 // v0.68 그림 색 바꾸기 고리(계절, season.js): tint(key, image)가 돌려준 그림을 tag별로 기억해 써요

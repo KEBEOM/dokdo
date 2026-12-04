@@ -54,17 +54,9 @@ s = await st(); assert.equal(s.battle, false); assert.ok(s.seen >= before, '도�
 assert.ok(await G(sp => window.__dokdo.state.seen.includes(sp), wild.species) || true);
 await G(() => window.__dokdo.closeModal());
 
-// ── 4. 1인칭 둘러보기(V): 독도몬을 누르면 그 자리에서 관찰 카드 ──
-assert.equal(await G(() => window.__dokdo.view3d), false, 'v0.99 기본 화면은 평면 2D');
-if (await G(() => !document.querySelector('#fpBtn').classList.contains('hidden'))) {
-  await page.keyboard.press('KeyV'); await page.waitForTimeout(600);
-  if (await G(() => !!window.__dokdo.fp)) {
-    await G(() => window.__dokdo.fpProbe(true)); await page.waitForTimeout(500);
-    const pick = await G(() => window.__dokdo.fpProbe());
-    if (pick) { await page.mouse.click(pick.x, pick.y); await page.waitForSelector('#fpObs', { timeout: 4000 }); assert.match(await page.textContent('#fpObs'), new RegExp(pick.name)); await page.click('[data-fp="obsclose"]'); assert.ok(!(await page.$('#fpObs'))); }
-    await page.keyboard.press('Escape'); await page.waitForTimeout(200); assert.equal(await G(() => window.__dokdo.fp), null, 'Esc로 돌아와요');
-  }
-}
+// ── 4. v2.01: 3D·1인칭 보기는 없어요(그림은 v2 팩만) ──
+assert.equal(await G(() => window.__dokdo.view3d), false, '평면 2D');
+assert.equal(await page.$('#fpBtn'), null, '1인칭 단추 없음');
 
 // ── 5. 명소 도장 + 기념사진 ──
 await G(() => window.__dokdo.changeMap('town1', 'a', { instant: true })); await talkAll();
@@ -88,4 +80,4 @@ const back = await st(); assert.equal(back.map, where.map); assert.equal(back.st
 
 assert.deepEqual(errors, [], 'no browser errors');
 await browser.close(); server.close();
-console.log(`PASS: v0.98 free tour${offline ? ' (offline file)' : ''} — no battles, observe on routes, first-person tap to observe, landmark stamp + photo, notebook travel by ferry, save/continue`);
+console.log(`PASS: v0.98 free tour${offline ? ' (offline file)' : ''} — no battles, observe on routes, no 3D view, landmark stamp + photo, notebook travel by ferry, save/continue`);

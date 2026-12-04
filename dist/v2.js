@@ -11,7 +11,7 @@ import { V2 } from './v2-data.js';
 import { TILE_CODES as TC } from './maps.js';
 
 const T = 32;
-export const V2ON = typeof location === 'undefined' || !/[?&](old|ds)\b/.test(location.search);
+export const V2ON = true; // v2.01 그림은 받은 맵 에셋 팩(v2)만 — 옛 그림 보기(?old·?ds)는 지웠어요
 const A = V2.assets, SEASONS = V2.seasons;
 const DIRS = ['down', 'left', 'right', 'up'];
 
@@ -95,6 +95,45 @@ export function v2Terrain(ctx, map, view) {
   if (!v2Ready()) return false;
   const key = `${map.id}|${shown}`; let c = terrainCache.get(key);
   if (!c || c.map !== map) { c = { map, canvas: paintTerrain(map, shown) }; terrainCache.set(key, c); if (terrainCache.size > 8) terrainCache.delete(terrainCache.keys().next().value); }
+  const im = c.canvas, sx = Math.max(0, Math.floor(view.x)), sy = Math.max(0, Math.floor(view.y));
+  const w = Math.min(im.width - sx, Math.ceil(view.width) + 2), h = Math.min(im.height - sy, Math.ceil(view.height) + 2);
+  if (w > 0 && h > 0) ctx.drawImage(im, sx, sy, w, h, sx, sy, w, h);
+  return true;
+}
+
+// ── 건물 안(v2.01): 바닥 = 나무(돌바닥 칸은 자갈), 깔개 = 모래색 바닥, 벽 = 돌, 문간 = 흙, 층계 칸 = 돌. 가구는 v2-draw.js(실내 소품)
+const ROOM_TILE = { 9: 'stone', 10: 'wood', 11: 'gravel', 12: 'sand', 13: 'dirt', 14: 'stone', 15: 'stone' };
+function paintRoom(map, s) {
+  const H = map.length, W = map[0].length, c = document.createElement('canvas'); c.width = W * T; c.height = H * T;
+  const ctx = c.getContext('2d'), base = img(V2.base.files[s]), names = V2.base.names;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const n = ROOM_TILE[map[y][x]]; if (!n) continue; const i = names.indexOf(n); blit(ctx, base, i * T, 0, T, T, x * T, y * T); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (map[y][x] === 9 && map[y + 1]?.[x] !== 9 && map[y + 1]?.[x] !== 8 && map[y + 1]?.[x] !== undefined) { ctx.fillStyle = 'rgba(20,16,12,.28)'; ctx.fillRect(x * T, (y + 1) * T, T, 4); } // 벽 밑 그늘 한 줄
+  return c;
+}
+export function v2Room(ctx, map, view) { return v2Cached(ctx, map, view, 'room', paintRoom); }
+// ── 바닷속(v2.01): 바닥은 깊이에 따라 모래·자갈·바위 + 물빛, 섬 밑동은 underwater_edge_tiles(손으로 놓는 조각), 바위·바다숲·조개는 underwater 소품 ──
+function paintSeabed(map, s, layout) {
+  const H = map.length, W = map[0].length, c = document.createElement('canvas'); c.width = W * T; c.height = H * T;
+  const ctx = c.getContext('2d'), base = img(V2.base.files[s]), names = V2.base.names, uw = img(V2.underwater.files[s]);
+  const depth = (x, y) => { let d = 9; for (let r = 1; r <= 6 && d === 9; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (map[y + j]?.[x + i] !== undefined && map[y + j][x + i] !== 0) d = Math.min(d, r); return d; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (map[y][x] !== 0) continue; const d = depth(x, y), n = d <= 1 ? 'sand' : d <= 3 ? 'gravel' : 'rock'; blit(ctx, base, names.indexOf(n) * T, 0, T, T, x * T, y * T); }
+  ctx.fillStyle = 'rgba(16,96,118,.42)'; ctx.fillRect(0, 0, c.width, c.height); // 물빛
+  const hash = (x, y) => (Math.imul(x * 73 + y * 151, 2654435761) >>> 0) % V2.underwater.count;
+  for (let y = 1; y < H; y++) for (let x = 0; x < W; x++) if (map[y][x] === 0 && map[y - 1][x] !== 0) blit(ctx, uw, hash(x, y) * T, 0, T, T, x * T, y * T); // 섬 밑동
+  const sorted = [...layout.items].sort((a, b) => a.y - b.y);
+  for (const it of sorted) { const id = UW_FOR(it.id); if (id) v2Draw(ctx, id, (it.x + (it.w || 1) / 2) * T, it.y * T + 30, { season: s }); }
+  return c;
+}
+const UW_FOR = id => /cliff_edge/.test(id) ? null : /kelp_tall/.test(id) ? 'underwater-kelp-tall' : /kelp_medium/.test(id) ? 'underwater-kelp-medium' : /kelp_short/.test(id) ? 'underwater-kelp-short' : /algae/.test(id) ? 'underwater-rock-algae'
+  : /whelk|snail/.test(id) ? 'underwater-snail-shell' : /pebble/.test(id) ? 'underwater-rock-round' : /arch/.test(id) ? 'underwater-rock-arch' : /cave/.test(id) ? 'underwater-rock-cave' : /pillar|column/.test(id) ? 'underwater-rock-pillar'
+  : /reef/.test(id) ? 'underwater-reef-tall' : /platform|slab|flat/.test(id) ? 'underwater-rock-platform' : /rock|basalt|boulder/.test(id) ? 'underwater-rock-low' : /coral/.test(id) ? 'underwater-coral-pair' : /urchin/.test(id) ? 'underwater-urchin-shell' : 'underwater-seagrass';
+let seabedLayoutFn = null;
+export const setSeabedLayout = f => { seabedLayoutFn = f; };
+export function v2Seabed(ctx, map, view) { return v2Cached(ctx, map, view, 'sea', (m, s) => paintSeabed(m, s, seabedLayoutFn ? seabedLayoutFn(m) : { items: [] })); }
+function v2Cached(ctx, map, view, tag, paint) {
+  if (!v2Ready()) return false;
+  const key = `${tag}|${map.id}|${shown}`; let c = terrainCache.get(key);
+  if (!c || c.map !== map) { c = { map, canvas: paint(map, shown) }; terrainCache.set(key, c); if (terrainCache.size > 8) terrainCache.delete(terrainCache.keys().next().value); }
   const im = c.canvas, sx = Math.max(0, Math.floor(view.x)), sy = Math.max(0, Math.floor(view.y));
   const w = Math.min(im.width - sx, Math.ceil(view.width) + 2), h = Math.min(im.height - sy, Math.ceil(view.height) + 2);
   if (w > 0 && h > 0) ctx.drawImage(im, sx, sy, w, h, sx, sy, w, h);
@@ -189,3 +228,6 @@ export function v2Person(ctx, id, dir, walking, time, fx, fy, phase = 0) {
   return v2Draw(ctx, id, Math.round(fx), Math.round(fy), { frame: row * 3 + col });
 }
 export const V2_ASSETS = A;
+// v2.01 결투·이야기 화면에서 바닥 타일 한 칸(이름: grass, water-deep …)과 초상화 일부를 그려요
+export function v2Tile(ctx, name, x, y, w = T, h = T) { const b = shown && img(V2.base.files[shown]), i = V2.base.names.indexOf(name); if (!b || i < 0) return false; ctx.drawImage(b, i * T, 0, T, T, x, y, w, h); return true; }
+export function v2Portrait(ctx, id, crop, dx, dy, dw, dh) { const a = A[id], im = a && img(a.files[shown || 'spring']); if (!im) return false; ctx.drawImage(im, ...crop, dx, dy, dw, dh); return true; }

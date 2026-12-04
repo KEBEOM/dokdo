@@ -63,7 +63,6 @@ const code = order.map(f => fs.readFileSync(path.join(dist, f), 'utf8')).join('\
 for (const m of code.matchAll(/["'`]((?:characters|scenery|npc|player|monsters)\/[A-Za-z0-9_./-]+?)(?:\.png)?["'`]/g)) add(m[1]);
 for (const m of code.matchAll(/"key"\s*:\s*"([^"]+)"/g)) add(m[1]);                       // atlas sheets
 for (let id = 1; id <= 100; id++) { const n = String(id).padStart(3, '0'); add(`monsters/${n}`); add(`monsters/${n}-2`); add(`photos/${n}.jpg`); } // 변환폼 · 도감 실제 사진
-for (const r of ['grunt', 'exec', 'boss']) add(`characters/baekmudan-${r}-portrait`);
 // ── 3. one HTML file ──
 let html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(dist, 'style.css'), 'utf8');

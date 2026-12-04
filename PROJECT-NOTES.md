@@ -1,11 +1,17 @@
 # 독도 탐험대
 
+> **v2.01 그림은 받은 맵 에셋 팩(v2)과 우산몬 그림만** (사용자 요청: 예전 에셋은 모두 지우고 준 팩만 사용, 우산몬은 제외)
+> - 지운 그림: `dist/assets/characters/`(옛 탐험대원·박사·주민·몽땅랜드 그림), `dist/assets/scenery/`의 v2 밖 그림 전부(HD-2D·옛 타일·컷신·가구·바닷속·DS 팩), `art/tileset-v2`, `asset-prompts/received`.
+> - 남긴 그림: `dist/assets/scenery/v2`(팩), `dist/assets/monsters`(우산몬), `dist/assets/photos`(도감 실제 생물 사진).
+> - 지운 코드: 옛 그림을 쓰던 모듈 31개(gl3d·terrain·scenery·props·furniture·characters·cutscene·uw-atlas·ds 등)와 그 검사, 옛 그림 가져오기 스크립트, `?old`·`?ds` 보기.
+> - 바뀐 곳: 건물 안 = 팩 바닥 타일 + 실내 소품(interior-props), 바닷속 = 팩 바닥 타일 + 물빛 + underwater 소품·가장자리 조각, 배 타는 장면 = 팩 바다 타일 + 여객선/어선 + 탐험대원(dist/v2-story.js), 결투 배경 = 팩 타일.
+> - 없어진 것: 3D(HD-2D)·1인칭 둘러보기(3D 모형·땅 무늬가 옛 그림이라서). 독도몬은 지도에서 누르면 다가가 관찰해요. 몽땅랜드 단원 그림은 팩에 없어 결투 화면에 우산몬과 이름만 나와요(자유 탐방에서는 결투가 열리지 않아요).
+
 > **v2.00 맵 에셋 인계 팩 v2 통합** (자세한 고증·출처: docs/v2-고증.md)
-> - 실행: `dist/index.html`(서버) 또는 `dokdo-explorers-offline.html`(더블클릭). 예전 그림은 주소에 `?old`.
+> - 실행: `dist/index.html`(서버) 또는 `dokdo-explorers-offline.html`(더블클릭).
 > - 팩 다시 가져오기: `node scripts/import-v2-assets.mjs <dokdo-map-assets-v2 폴더>` → dist/assets/scenery/v2 + dist/v2-data.js, 그다음 `node scripts/build-offline.mjs`.
 > - 코드: dist/v2.js(땅·절벽·계단 잇기·문·사람·계절), dist/v2-layout.js(건물·계단 배치), dist/v2-draw.js(물건·명소·사람 그리기).
 > - 검사: `npm test`(v2-layout 포함), `node tests/v2.test.mjs [--offline] [--shots]`, `node tests/flow.test.mjs`, `node tests/screens.test.mjs`.
-> - 예전 그림 경로를 검사하는 v070·v074·v079·v082·v084는 `tests/legacy-mode.mjs`로 ?old 모드에서 돌아요.
 
 > **v0.98 자유 탐방으로 전환.** 결투·백무단·지역 인증·기록판 문제를 모두 빼고, 울릉도·독도를 자유롭게 둘러보는 게임이 되었어요.
 > - 새로 시작하면 짧은 안내 뒤 도동항에서 바로 출발(여행 친구 괭이갈매기), 모든 길이 처음부터 열려 있어요.

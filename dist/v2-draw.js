@@ -28,6 +28,7 @@ export function v2Actor(ctx, n, env) {
   const { map, time, state, motion } = env, dok = map.def?.island !== '울릉도';
   const bx = Math.round((n.drawX ?? n.x) * T + 16), by = Math.round((n.drawY ?? n.y) * T + 28);
   if (n.building) return n.building.v2 ? v2Building(ctx, n.building, time) : true;
+  if (map.kind === 'room' && n.scenery) return furniture(ctx, n, map);
   if (n.scenery) switch (n.scenery) {
     case 'tree': return v2Draw(ctx, dok ? pick(['plants-moss-boulder', 'plants-boulder', 'plants-moss-rock'], n.x, n.y, 1) : pick(['plants-broadleaf-tree', 'plants-broadleaf-tree', 'plants-pine', 'plants-camellia', 'plants-wind-tree'], n.x, n.y, 1), bx, by + 4);
     case 'flower': return v2Draw(ctx, pick(dok ? ['plants-flowers-yellow', 'plants-flowers-yellow', 'plants-flowers-purple', 'plants-flowers-white', 'plants-grass'] : ['plants-flowers-white', 'plants-flowers-purple', 'plants-flowers-yellow', 'plants-grass'], n.x, n.y, 2), bx, by + 4);
@@ -61,5 +62,19 @@ export function v2Actor(ctx, n, env) {
   const who = v2Who(n);
   if (who) return v2Person(ctx, who, env.seen(n.dir || 'down'), !!n.walking, time, bx, by, hash(n.homeX ?? n.x, n.homeY ?? n.y, 5) * 400);
   return false; // 독도몬(야생·전설·친구)은 예전 도감 그림 그대로
+}
+// 방 안 가구 → 실내 소품(두 칸짜리 가구는 줄의 왼쪽 끝에서 한 번)
+const ROOM_PROP = { shelf: ['interior-props-bookshelf', 'interior-props-shelf-small'], counter: ['interior-props-counter', 'interior-props-drawer-cabinet'], table: ['interior-props-dining-table', 'interior-props-round-table'],
+  sofa: ['interior-props-sofa', 'interior-props-chair-green'], desk: ['interior-props-desk', 'interior-props-workbench'], bed: [null, 'interior-props-bed'], plant: [null, 'interior-props-plant-pot'], crates: [null, 'interior-props-box'],
+  trophy: [null, 'interior-props-display-cabinet'], post: [null, 'interior-props-notice-stand'], window: [null, 'interior-props-frame'], pc: [null, 'interior-props-desk'], tank: [null, 'interior-props-aquarium'], telescope: [null, 'interior-props-telescope'],
+  board: [null, 'interior-props-notice-stand'], lectern: [null, 'interior-props-lectern'], chest: [null, 'interior-props-box'], frame: [null, 'interior-props-frame'], futon: [null, 'interior-props-bed'] };
+function furniture(ctx, n, map) {
+  const pair = ROOM_PROP[n.scenery]; if (!pair) return true;
+  const same = (x, y) => map.decor.some(d => d.kind === n.scenery && d.x === x && d.y === y);
+  if (same(n.x - 1, n.y) && pair[0] && !same(n.x - 2, n.y)) return true;           // 두 칸 가구의 오른쪽 칸
+  if (same(n.x, n.y - 1) && n.scenery !== 'window') return true;                         // 세로로 이어진 가구는 아래 칸에서 한 번
+  let by = n.y; while (same(n.x, by + 1) && n.scenery !== 'window') by++;
+  const wide = pair[0] && same(n.x + 1, n.y), id = wide ? pair[0] : pair[1] || pair[0];
+  return v2Draw(ctx, id, wide ? (n.x + 1) * T : n.x * T + 16, (by + 1) * T - (n.scenery === 'window' ? 4 : 2));
 }
 export const v2Disclaimer = name => NAMED_ROCKS.includes(name) ? ['(그림의 바위는 모양을 본뜬 것이 아니라 양식화한 바위예요. 실제 모습은 사진 도감에서 확인해요.)'] : [];

@@ -2,15 +2,15 @@ import assert from 'node:assert/strict';
 import {npcs,createMap,blocked,pathfind,PROP_KINDS} from '../dist/world.js';
 import {MAPS} from '../dist/maps.js';
 import {createNPCMotion,NPC_RADIUS,NPC_MOVE_MS} from '../dist/npc-motion.js';
-import {RESIDENTS,residentFrame,drawResident,NPC_ATLASES} from '../dist/characters.js';
 import {VILLAIN_BY_ZONE} from '../dist/world.js';
+import {v2Who} from '../dist/v2-draw.js';
 let seed=18;const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/2**32);
-const allowed=new Set(RESIDENTS.map(n=>n.id));let moves=0;
+let moves=0;
 for(const def of MAPS){
  const zone=def.id,map=createMap(def.id),base=npcs(map,{enemy:false}),motion=createNPCMotion(random);motion.sync(zone,base);
  const S=map.spawns.a,P=`${S.x},${S.y}`,Q=`${S.x},${S.y-1}`,blockedUp=blocked(map,S.x,S.y-1,[],true);
  assert.equal(new Set(base.map(n=>n.uid)).size,base.length);
- for(const n of base)if(!['board','wild',...PROP_KINDS].includes(n.kind))assert.ok(allowed.has(n.actor),`${n.name} must use an uploaded design`);
+ for(const n of base)if(!['board','wild',...PROP_KINDS].includes(n.kind))assert.ok(v2Who(n)||n.actor?.startsWith('villain-'),`${n.name} must be drawn with a person from the v2 pack`);
  for(let tick=0;tick<1200;tick++){
   const people=motion.update(base,map,{dt:100,player:{x:S.x,y:S.y,toX:S.x,toY:S.y-1}}),occupied=new Set();
   for(const n of people){
@@ -41,15 +41,6 @@ assert.ok(people.find(n=>n.uid===walker.uid).walkDistance>frozen[2]);
 motion.reset();motion.sync(0,base);const n=base.find(n=>n.id==='guide');
 for(let i=0;i<100;i++)people=motion.update(base,map,{dt:100,player:{x:n.x+1,y:n.y}});
 assert.deepEqual(people.filter(p=>p.uid===n.uid).map(p=>[p.x,p.y])[0],[n.x,n.y]);motion.face(n.uid,{x:n.x+1,y:n.y});assert.equal(motion.snapshot(base).find(p=>p.uid===n.uid).dir,'right');
-// Validate all 90 crops and actual full-frame renderer, including left mirroring.
-globalThis.Image=class{set src(v){this.naturalWidth=1536;this.naturalHeight=1024;this.onload();}};
-const calls=[],ctx=new Proxy({},{get:(o,k)=>o[k]||((...a)=>calls.push([k,...a])),set:(o,k,v)=>(o[k]=v,true)});
-for(const id of allowed){const atlas=NPC_ATLASES[id];assert.equal(atlas.frames.flat().length,15);
- for(const dir of ['down','right','left','up'])for(const col of [0,1,2,3,4]){
-  const f=residentFrame(id,dir,col>0,(col-1)*16),[x,y,w,h]=f.rect;assert.equal(f.col,col);assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=atlas.width&&y+h<=atlas.height);
-  calls.length=0;assert.ok(drawResident(ctx,id,0,0,48,0,dir,col>0,(col-1)*16));assert.equal(calls.filter(c=>c[0]==='drawImage').length,1);assert.equal(calls.some(c=>c[0]==='scale'&&c[1]===-1),dir==='left');
- }
-}
 // Every 백무단 member wears a 백무단 design.
 for(const def of MAPS){for(const n of npcs(def.id,{enemy:false}))if(n.id==='enemy'||n.kind==='trainer')assert.ok(n.actor.startsWith('villain-'),`${n.name} uses a 백무단 design`);}
 assert.equal(VILLAIN_BY_ZONE.length,8);assert.equal(VILLAIN_BY_ZONE[7],'villain-leader');

@@ -4,12 +4,10 @@ import { createTypewriter } from './typewriter.js';
 import { heartText } from './engine.js';
 import { portrait, battlePortrait, look } from './sprites.js';
 import { assetImage, drawAsset } from './assets.js';
-import { TERRAIN_ATLAS } from './terrain-atlas.js';
-import { SCENERY_ATLAS } from './scenery-atlas.js';
-import { CUTSCENE_ATLAS } from './cutscene-atlas.js';
-import { islandFrame } from './island-pictures.js';
-import { terrainSample } from './terrain.js';
-import { drawResident } from './characters.js';
+import { v2Tile, v2Person, v2Portrait } from './v2.js';
+import { v2Who } from './v2-draw.js';
+// v2.01 사람 그림은 받은 맵 에셋 팩(v2)의 48×48 인물만. 팩에 없는 사람(몽땅랜드 단원)은 그리지 않아요
+function drawResident(g, actor, x, y, size, _p, dir = 'down') { const id = v2Who({ actor, id: actor }) || (actor === 'professor' ? 'professor' : null); if (!id) return false; g.save(); g.translate(x, y); g.scale(size / 48, size / 48); v2Person(g, id, dir, false, 0, 24, 46); g.restore(); return true; }
 import { recordCells } from './records.js';
 import { directionAngle, orderItems, orderChoice } from './battle-quiz.js';
 
@@ -60,32 +58,17 @@ export function createBattleUI(root, { onBlip = null, onSelect = null } = {}) {
     paintBackdrop(backdrop, sky, island);
   }
 
-  function paintBackdrop(kind, sky, island = '') {
-    const c = els.backdrop.getContext('2d'), sheet = assetImage(TERRAIN_ATLAS.key), monument = assetImage(SCENERY_ATLAS.monument.key);
-    c.imageSmoothingEnabled = false;
-    // v0.38 (선명한 외곽선 도트 느낌): 도트 하늘·먼 섬·바다·원근감 있는 바닥 + 우산몬이 서는 둥근 받침대
-    const pics = assetImage(CUTSCENE_ATLAS.key), F = CUTSCENE_ATLAS.frames;
-    if (pics) {
-      const ground = kind === 'shore' ? 'sand' : kind === 'town' ? 'path' : 'grass', blit = (k, x, y, crop) => { const f = F[k]; c.drawImage(pics, f[0], f[1], f[2], crop || f[3], x, y, f[2], crop || f[3]); };
-      c.clearRect(0, 0, 320, 140); blit('sky-day', 0, 0, 66);
-      const isl = islandFrame(island === '울릉도' ? 'ulleung' : 'dokdo', island === '울릉도' ? 104 : 96);
-      if (isl) c.drawImage(pics, isl[0], isl[1], isl[2], isl[3], 196, 66 - isl[3], isl[2], isl[3]);
-      blit('sea', 0, 64, 18); blit(`bground-${ground}`, 0, 82);
-      for (const pc of root.querySelectorAll('.dq-pad')) { const g = pc.getContext('2d'), f = F[`pad-${ground}`]; g.imageSmoothingEnabled = false; g.clearRect(0, 0, pc.width, pc.height); g.drawImage(pics, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]); }
-      root.classList.add('has-pads'); return;
-    }
+  // v2.01 배경: 하늘은 그 지역 색, 바다·땅은 v2 바닥 타일(풀·모래·흙·키 큰 풀). 타일이 아직이면 잠깐 뒤 다시
+  function paintBackdrop(kind, sky, island = '', tries = 0) {
+    const c = els.backdrop.getContext('2d'); c.imageSmoothingEnabled = false;
     const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
     R(0, 0, 320, 140, sky); R(0, 0, 320, 26, shade(sky, -18)); R(0, 26, 320, 22, shade(sky, -8));
-    // far island on the horizon: 울릉도 in chapter 1, 독도 elsewhere (2D pixel pictures, v0.38)
-    if (monument) c.drawImage(monument, 110, 185, 1130, 575, 196, 34, 96, 49);
-    R(0, 64, 320, 18, '#2f7f95'); for (let x = 0; x < 320; x += 22) R(x + 4, 70, 9, 1, '#7cc0cc');
-    const ground = kind === 'shore' ? 'sand' : kind === 'town' ? 'path' : 'grass';
-    for (let y = 82, ty = 0; y < 140; y += 16, ty++) for (let x = 0, tx = 0; x < 320; x += 16, tx++) {
-      if (!sheet) { R(x, y, 16, 16, ground === 'sand' ? '#efd099' : ground === 'path' ? '#c9a572' : '#a0af65'); continue; }
-      const f = terrainSample(ground, tx, ty);
-      c.save(); c.translate(x + (f.flipX ? 16 : 0), y + (f.flipY ? 16 : 0)); c.scale(f.flipX ? -1 : 1, f.flipY ? -1 : 1); c.drawImage(sheet, ...f.rect, 0, 0, 16.5, 16.5); c.restore();
-    }
-    if (kind === 'field' && sheet) for (let x = 0, tx = 0; x < 320; x += 16, tx++) { const f = terrainSample('tall', tx, 0); c.drawImage(sheet, ...f.rect, x, 124, 16.5, 16.5); }
+    const ground = kind === 'shore' ? 'sand' : kind === 'town' ? 'dirt' : 'grass';
+    let ok = true;
+    for (let x = 0; x < 320; x += 32) { ok = v2Tile(c, 'water-deep', x, 56, 32, 16) && ok; ok = v2Tile(c, 'water', x, 72, 32, 12) && ok; }
+    for (let y = 84; y < 140; y += 32) for (let x = 0; x < 320; x += 32) ok = v2Tile(c, ground, x, y) && ok;
+    if (kind === 'field') for (let x = 0; x < 320; x += 32) v2Tile(c, 'tall-grass', x, 120);
+    if (!ok && tries < 30 && els.backdrop.isConnected) setTimeout(() => paintBackdrop(kind, sky, island, tries + 1), 120);
   }
   function shade(hex, amt) { const n = parseInt(hex.slice(1), 16); const f = v => Math.max(0, Math.min(255, v + amt)); return '#' + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map(v => v.toString(16).padStart(2, '0')).join(''); }
 
@@ -107,7 +90,7 @@ export function createBattleUI(root, { onBlip = null, onSelect = null } = {}) {
   function paintExplorer() {
     const c = root.querySelector('.dq-me canvas'); if (!c || !explorer) return;
     const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = false;
-    let tries = 0; const paint = () => { if (!c.isConnected) return; g.clearRect(0, 0, c.width, c.height); if (!drawAsset(g, explorer, 0, 0, c.width, c.height) && tries++ < 40) setTimeout(paint, 100); };
+    let tries = 0; const paint = () => { if (!c.isConnected) return; g.clearRect(0, 0, c.width, c.height); if (!v2Portrait(g, explorer, [0, 0, 448, 448], 0, 0, c.width, c.height) && tries++ < 40) setTimeout(paint, 100); }; // v2 초상화 윗부분
     paint();
   }
   // 상대의 두루마리: 검은 기운이 지운 기록 한 줄. 기운이 줄어든 만큼 빈칸이 채워져요.
