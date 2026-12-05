@@ -39,7 +39,7 @@ import { MAPS, getMapDef, townId, nextMapId, prevMapId } from './maps.js';
 import { OPENING, GUIDE, LEGEND, arrivalScene, VILLAIN_TALES, BOSS_REVEAL, BOSS_FALL, TREE_JOINS, EPILOGUE, FERRY, FERRY_AGAIN, ISLAND_BOAT } from './story.js';
 import { josa } from './text.js';
 
-const VERSION = '2.03';
+const VERSION = '2.04';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -115,7 +115,7 @@ const battleUI = createBattleUI($('#battleScreen'), { onBlip: () => sfx('blip'),
 const z = () => ZONES[state.zone];
 const progress = () => state.progress[state.zone];
 const name = m => getSpecies(m.id).name;
-const busy = () => !!climb || !!doorWait || !state.started || !$('#modal').classList.contains('hidden') || !!dialogueState || !!battle || cutscenes.active() || transition || !!fp;
+const busy = () => pokeMenuOpen() || !!climb || !!doorWait || !state.started || !$('#modal').classList.contains('hidden') || !!dialogueState || !!battle || cutscenes.active() || transition || !!fp;
 function liveNPCs() { const base = npcs(map, progress(), state.flags); npcMotion.sync(map.id, base); return [...npcMotion.snapshot(base), ...roamers.snapshot(performance.now())]; }
 
 // The visible height of the browser window (iPad/iPhone Safari toolbars excluded), also for browsers without 100dvh.
@@ -260,16 +260,29 @@ function talk(speakerName, lines, done, note = '게임용 재구성 대화', act
   const v2who = V2ON ? (/박사/.test(speakerName) ? 'professor' : speaker ? v2Who(speaker) : null) : null; // v2.00 대화 속 얼굴도 같은 인물
   dialogueState = { name: speakerName, lines, index: 0, done, note, actor, extra, v2who }; renderTalk(); sfx('talk');
 }
+// v2.04 대화창: 포켓몬 하트골드·소울실버처럼 화면 아래 흰 상자, DS풍 도트 글꼴(Galmuri), 글자가 하나씩, 다 나오면 빨간 ▼
+const TYPE_MS = /[?&]test\b/.test(location.search) ? 0 : 28;
 function renderTalk() {
-  const d = dialogueState; scene.classList.add('talking'); $('#dialogue').classList.remove('hidden');
-  $('#dialogue').innerHTML = `<div class="speaker">${d.v2who === 'professor' ? `<span class="talk-face"><img src="${portraitURL('portrait-professor')}" alt=""></span>` : d.v2who ? '<canvas class="resident-portrait v2" width="48" height="48" aria-hidden="true"></canvas>' : d.actor ? '<canvas class="resident-portrait" width="64" height="64" aria-hidden="true"></canvas>' : ''}<span class="speaker-name">${esc(d.name)}</span></div><p>${esc(d.lines[d.index])}</p><div class="dialogue-footer"><small>${esc(d.note)} · ${d.index + 1}/${d.lines.length}</small>${d.extra && d.index === d.lines.length - 1 ? `<button id="extraTalk" class="talk-extra">${esc(d.extra.label)}</button>` : ''}<button id="nextTalk">${d.index === d.lines.length - 1 ? '알겠어요' : '계속 듣기'} ▸</button></div>`;
-  $('#nextTalk').onclick = nextTalk; if ($('#extraTalk')) $('#extraTalk').onclick = () => { const x = dialogueState?.extra; nextTalk(); x?.fn(); }; paintResidentPortrait();
+  const d = dialogueState; scene.classList.add('talking'); const box = $('#dialogue'); box.classList.remove('hidden'); box.classList.add('poke');
+  const last = d.index === d.lines.length - 1, text = String(d.lines[d.index] ?? '');
+  box.innerHTML = `${d.name ? `<span class="poke-name">${esc(d.name)}</span>` : ''}<p class="poke-text"></p><button id="nextTalk" class="poke-next" aria-label="${last ? '알겠어요' : '계속 듣기'}">▼</button>${d.extra && last ? `<div class="poke-choice" role="group"><button id="extraTalk">▶ ${esc(d.extra.label)}</button><button id="closeTalk">닫기</button></div>` : ''}`;
+  box.setAttribute('aria-label', `${d.name || ''} ${text}`);
+  const p = box.querySelector('.poke-text'); clearInterval(d.timer); d.typing = !!TYPE_MS && text.length > 0; box.classList.toggle('typing', d.typing);
+  if (!d.typing) p.textContent = text;
+  else { let i = 0; d.timer = setInterval(() => { i += 1; p.textContent = text.slice(0, i); if (i >= text.length) { clearInterval(d.timer); d.typing = false; box.classList.remove('typing'); } }, TYPE_MS); }
+  d.finish = () => { clearInterval(d.timer); d.typing = false; p.textContent = text; box.classList.remove('typing'); };
+  box.onclick = e => { if (e.target.closest('.poke-choice')) return; e.stopPropagation(); nextTalk(); };
+  $('#nextTalk').onclick = e => { e.stopPropagation(); nextTalk(); };
+  if ($('#extraTalk')) $('#extraTalk').onclick = e => { e.stopPropagation(); const x = dialogueState?.extra; dialogueState.finish?.(); nextTalk(); x?.fn(); };
+  if ($('#closeTalk')) $('#closeTalk').onclick = e => { e.stopPropagation(); dialogueState.finish?.(); nextTalk(); };
 }
 function paintResidentPortrait() { const p = $('.resident-portrait'); if (p && dialogueState?.v2who) { const c = p.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 48, 48); v2Person(c, dialogueState.v2who, 'down', false, 0, 24, 46); return; } }
 function nextTalk() {
-  if (!dialogueState) return; sfx('next');
+  if (!dialogueState) return;
+  if (dialogueState.typing) { dialogueState.finish(); return; } // 글자가 나오는 중이면 한 번에 다 보여 줘요
+  sfx('next');
   if (++dialogueState.index < dialogueState.lines.length) renderTalk();
-  else { const fn = dialogueState.done, who = dialogueState.note; dialogueState = null; scene.classList.remove('talking'); $('#dialogue').classList.add('hidden'); fn?.(); if (who !== '튜토리얼') tutorialEvent('talk'); updateUI(); save(); }
+  else { const fn = dialogueState.done, who = dialogueState.note; clearInterval(dialogueState.timer); dialogueState = null; scene.classList.remove('talking'); $('#dialogue').classList.add('hidden'); fn?.(); if (who !== '튜토리얼') tutorialEvent('talk'); updateUI(); save(); }
 }
 async function playStory(script, vars = {}, opts = {}) {
   settleMovement(); keys.clear(); path = []; pathAction = null;
@@ -1000,6 +1013,7 @@ document.addEventListener('click', e => { const b = e.target.closest?.(HUD_BUTTO
 window.addEventListener('keydown', e => {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
   if (cutscenes.active()) { cutscenes.handleKey(e); return; }
+  if (pokeMenuKey(e)) return; // v2.04 포켓몬식 메뉴(X·Esc)
   if (e.key === 'Escape' && !$('#modal').classList.contains('hidden')) { closeModal(); return; }
   if (e.key === 'Tab' && !$('#modal').classList.contains('hidden')) {
     const f = $$('#modal button:not(:disabled),#modal a,#modal input');
@@ -1096,7 +1110,7 @@ function frame(now) {
       glCanvas.hidden = true; setPixelSnap(true); nightLamps = [];
       camera = drawWorld(ctx, map, state, view, now, target, motion, { width: sceneWidth, height: sceneHeight, labels: false, actors: false, seabed: map.diving }, people);
       actorCtx.scale(K, K); actorCtx.translate(-camera.x, -camera.y);
-      drawActors(actorCtx, state, view, now, motion, map.diving ? people.filter(n => !n.actor) : people, map); // v0.87 바닷속엔 사람이 없어요
+      { const f = followerActor(now); drawActors(actorCtx, state, view, now, motion, map.diving ? people.filter(n => !n.actor) : f ? [...people, f] : people, map); } // v0.87 바닷속엔 사람이 없어요 · v2.04 따라 걷는 우산몬
       lamp = { x: view.x * TILE + 16 - camera.x, y: view.y * TILE + 8 - camera.y, r: 120 };
       if (map.kind !== 'room') paintMiniMap(now, people); else if (miniMap) miniMap.hidden = true; // v0.68: 2D에서도 작은 지도
     }
@@ -1874,7 +1888,7 @@ $('#titleSettings').onclick = () => $('#menuBtn')?.click();
 if (saved?.started) $('#continueBtn').classList.remove('hidden');
 $('#startBtn').onclick = () => { jingle('start'); startNew(); }; $('#continueBtn').onclick = () => { jingle('start'); continueGame(); };
 $('#saveBtn').onclick = () => state.started ? save(true) : toast('모험을 시작하면 저장할 수 있어요.');
-$('#menuBtn').onclick = showMenu; $('#mapBtn').onclick = () => { if (!battle) showMap(); }; $('#dexBtn').onclick = () => { if (!battle) showDex(); };
+$('#menuBtn').onclick = () => state.started ? (pokeMenuOpen() ? closePokeMenu() : openPokeMenu()) : showMenu(); $('#mapBtn').onclick = () => { if (!battle) showMap(); }; $('#dexBtn').onclick = () => { if (!battle) showDex(); };
 $('#notebookBtn').onclick = () => { if (!battle) showStudy(); }; $('#guideBtn').onclick = () => { closeModal(); guide(); };
 $('#questBtn').onclick = $('#questPeek').onclick = showQuest; $('#partyBtn').onclick = $('#buddyPeek').onclick = showParty;
 $('#pocketBtn').onclick = () => showStorage();
@@ -1938,4 +1952,73 @@ if (typeof location !== 'undefined' && new URLSearchParams(location.search).has(
     legendRadio: false, dexDetail, showDex, showQuest, checkLegends, place(x, y, dir = 'right') { settleMovement(); freePos = null; path = []; state.x = x; state.y = y; view = { x, y }; state.dir = dir; },
     walkToTile(x, y) { const p = pathfind(map, moving?.toX ?? state.x, moving?.toY ?? state.y, x, y, liveNPCs()); path = p; pathAction = null; return p.length; }
   };
+}
+
+// ── v2.04 포켓몬(HGSS)식 필드: 걷는 동안 화면엔 지도만. 메뉴(X·Esc·메뉴 단추)에서 도감·우산몬·수첩·지도·저장·설정 ──
+scene.classList.add('poke');
+function setDotScale() { // 도트 글꼴(12px)을 정수 배로: 노트북 2배(24px), 큰 화면 최대 3배, 폰 1.5배
+  const w = innerWidth, h = innerHeight, k = (w < 600 || h < 420) ? 1.5 : Math.max(2, Math.min(4, Math.floor(Math.min(w / 400, h / 260)))); // 하트골드처럼 글자가 큼직하게(노트북 3배 = 36px)
+  document.documentElement.style.setProperty('--dk', k);
+}
+setDotScale(); window.addEventListener('resize', setDotScale);
+const POKE_MENU = [['dex', '도감', '#dexBtn'], ['party', '우산몬', '#partyBtn'], ['quest', '탐방 수첩', '#questBtn'], ['notebook', '공부 수첩', '#notebookBtn'], ['map', '세계 지도', '#mapBtn'], ['save', '저장', '#saveBtn'], ['settings', '설정', null], ['close', '닫기', null]];
+let pokeMenuAt = 0;
+function pokeMenuOpen() { const m = document.getElementById('pokeMenu'); return !!m && !m.classList.contains('hidden'); }
+function openPokeMenu() {
+  if (!state.started || battle || dialogueState || cutscenes.active() || transition || climb || doorWait || !$('#modal').classList.contains('hidden')) return;
+  settleMovement(); keys.clear(); path = []; pathAction = null;
+  const m = $('#pokeMenu'), quest = $('#quickQuestText')?.textContent || '';
+  m.innerHTML = `<ul class="poke-list" role="menu" aria-label="메뉴">${POKE_MENU.map(([id, label], i) => `<li><button data-menu="${id}" role="menuitem" class="${i === pokeMenuAt ? 'on' : ''}">${label}</button></li>`).join('')}</ul>${quest ? `<p class="poke-help"><small>지금 할 일</small>${esc(quest)}</p>` : ''}`;
+  m.classList.remove('hidden'); sfx('blip');
+  m.onclick = e => { const b = e.target.closest('[data-menu]'); if (b) pokeMenuDo(b.dataset.menu); else if (e.target === m) closePokeMenu(); };
+  m.querySelectorAll('[data-menu]').forEach((b, i) => b.onmouseenter = () => pokeMenuMove(i - pokeMenuAt));
+  m.querySelector('.on')?.focus({ preventScroll: true });
+}
+function closePokeMenu() { const m = $('#pokeMenu'); if (!m.classList.contains('hidden')) { m.classList.add('hidden'); sfx('next'); } $('#world')?.focus({ preventScroll: true }); }
+function pokeMenuMove(d) {
+  const bs = $$('#pokeMenu [data-menu]'); if (!bs.length) return; pokeMenuAt = (pokeMenuAt + d + bs.length) % bs.length;
+  bs.forEach((b, i) => b.classList.toggle('on', i === pokeMenuAt)); bs[pokeMenuAt].focus({ preventScroll: true }); if (d) sfx('blip');
+}
+function pokeMenuDo(id) {
+  pokeMenuAt = Math.max(0, POKE_MENU.findIndex(m => m[0] === id)); closePokeMenu();
+  const it = POKE_MENU.find(m => m[0] === id); if (!it || id === 'close') return;
+  if (id === 'settings') showMenu(); else $(it[2])?.click();
+}
+function pokeMenuKey(e) {
+  const k = LETTER_KEY[e.code] || e.key;
+  if (!pokeMenuOpen()) {
+    if ((k === 'x' || k === 'X' || (e.key === 'Escape' && $('#modal').classList.contains('hidden'))) && !e.repeat && !busy()) { e.preventDefault(); openPokeMenu(); return true; }
+    return false;
+  }
+  e.preventDefault();
+  if (['ArrowUp', 'w', 'W'].includes(k)) pokeMenuMove(-1); else if (['ArrowDown', 's', 'S'].includes(k)) pokeMenuMove(1);
+  else if (['Enter', ' ', 'e', 'E'].includes(k) && !e.repeat) pokeMenuDo(POKE_MENU[pokeMenuAt][0]);
+  else if (['Escape', 'x', 'X', 'Backspace'].includes(k)) closePokeMenu();
+  return true;
+}
+
+// ── v2.04 따라 걷는 우산몬(하트골드·소울실버처럼): 앞장선 동료가 한 칸 뒤에서 내 발자국을 따라와요 ──
+let trail = [], trailMap = null, follow = null;
+function followerActor(now) {
+  const buddy = state.party[state.active] || state.party[0];
+  if (!buddy || !state.started || map.diving || fp) { trail = []; follow = null; return null; }
+  const here = { x: view.x, y: view.y }, last = trail[trail.length - 1];
+  if (trailMap !== map || !last || Math.hypot(last.x - here.x, last.y - here.y) > 2.5) { // 새 지도·순간이동: 내 뒤쪽 칸에서 시작
+    trailMap = map; const back = { up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0] }[state.dir] || [0, 1];
+    const bx = state.x + back[0], by = state.y + back[1], ok = map[by]?.[bx] !== undefined && !blocked(map, bx, by, []);
+    trail = [ok ? { x: bx, y: by } : { ...here }, here]; follow = null;
+  } else if (last.x !== here.x || last.y !== here.y) trail.push(here);
+  let need = 1, px = here.x, py = here.y, fx = null, fy = null;
+  for (let i = trail.length - 2; i >= 0; i--) {
+    const q = trail[i], d = Math.hypot(px - q.x, py - q.y);
+    if (d >= need) { const t = need / d; fx = px + (q.x - px) * t; fy = py + (q.y - py) * t; trail = trail.slice(Math.max(0, i - 1)); break; }
+    need -= d; px = q.x; py = q.y;
+  }
+  if (fx === null) { fx = trail[0].x; fy = trail[0].y; }
+  if (Math.hypot(fx - here.x, fy - here.y) < .5) return null; // 아직 내 자리와 겹치면 안 그려요
+  const prev = follow || { x: fx, y: fy, dir: 'down' }, mx = fx - prev.x, my = fy - prev.y, walking = Math.abs(mx) + Math.abs(my) > .001;
+  const dir = !walking ? prev.dir : Math.abs(mx) > Math.abs(my) ? (mx > 0 ? 'right' : 'left') : (my > 0 ? 'down' : 'up');
+  follow = { x: fx, y: fy, dir: (dir === 'up' || dir === 'down') ? (prev.hdir || 'left') : dir, hdir: (dir === 'left' || dir === 'right') ? dir : (prev.hdir || 'left') };
+  follow.dir = follow.hdir;
+  return { kind: 'friend', id: 'follower', follower: true, species: buddy.id, x: fx, y: fy, drawX: fx, drawY: fy, dir: follow.dir, walking };
 }

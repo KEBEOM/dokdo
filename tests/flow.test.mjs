@@ -66,7 +66,7 @@ const stamp = await G(() => window.__dokdo.state.tourStamps?.['town1:0']); asser
 s = await st(); assert.equal(s.stamps, 1);
 
 // ── 6. 탐방 수첩: 지도마다 도장 칸, ‘여기로 가기’로 바로 가요(바다 건너면 배) ──
-await page.click('#questBtn'); await page.waitForSelector('.tour-place');
+await page.click('#menuBtn'); await page.click('[data-menu="quest"]'); await page.waitForSelector('.tour-place'); // v2.04 포켓몬식 메뉴에서
 assert.ok((await page.$$('.tour-place')).length >= 15); assert.ok(await page.$('.tour-stamp.got'));
 await page.click('[data-tourgo="town0"]');
 await until(() => window.__dokdo.cutscene() || window.__dokdo.map.id === 'town0', 15000);

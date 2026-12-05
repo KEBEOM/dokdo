@@ -1171,3 +1171,36 @@ button:focus-visible,a:focus-visible{outline:3px solid #d99c31;outline-offset:3p
 @media (max-width:480px){.explorer-card.v2 canvas[data-v2-sprite]{width:64px;height:64px}.explorer-card.v2 .explorer-card-footer{gap:4px;flex-wrap:wrap;justify-content:center}.explorer-card.v2 .explorer-card-footer strong{font-size:14px}.modal-panel:has(.explorer-grid) .modal-head>div{min-width:0;flex:1}.modal-panel:has(.explorer-grid) h2{font-size:18px;white-space:normal;word-break:keep-all;padding:0}}
 @media (max-width:480px){#gameApp .modal-panel:has(.explorer-grid) .modal-head h2{white-space:normal;font-size:18px}}
 .cs-canvas.v2-story{image-rendering:pixelated}
+/* ── v2.04 포켓몬(HGSS)식 화면 ─────────────────────────────────────────────
+   도트 글꼴 Galmuri11(닌텐도 DS 한국어 글꼴에서 영감, SIL OFL 1.1 — fonts/Galmuri-OFL.md). 12px의 정수 배(--dk)로 써서 또렷하게. */
+@font-face{font-family:'Galmuri11';src:url(fonts/Galmuri11.woff2) format('woff2');font-display:swap}
+:root{--dk:2;--poke-font:'Galmuri11',var(--ui-font)}
+/* 걷는 동안엔 지도만: 위치판·작은 지도·아래 메뉴줄·할 일·동료 카드·도움말 줄·소리/저장/전체 화면 단추를 숨겨요(모두 메뉴 안에 있어요) */
+#gameApp.poke .hud-top .location,#gameApp.poke #questPeek,#gameApp.poke #buddyPeek,#gameApp.poke .game-dock,#gameApp.poke .game-caption,#gameApp.poke #soundBtn,#gameApp.poke #saveBtn,#gameApp.poke #fullscreenBtn,#gameApp.poke .mini-map{display:none!important}
+#gameApp.poke #menuBtn{font-family:var(--poke-font);font-size:calc(12px*var(--dk));line-height:1;padding:calc(4px*var(--dk)) calc(7px*var(--dk));background:#f8f8f8;color:#404040;border:calc(2px*var(--dk)/2*2) solid #505860;border-radius:calc(3px*var(--dk));box-shadow:inset 0 0 0 calc(1px*var(--dk)) #c8d0d0;text-shadow:calc(.5px*var(--dk)) calc(.5px*var(--dk)) 0 #d0d0c8;-webkit-font-smoothing:none}
+#gameApp.poke #menuBtn span{font-family:inherit}
+/* 대화창 */
+#gameApp .dialogue.poke{position:absolute;z-index:60;left:50%;right:auto;top:auto;bottom:max(calc(6px*var(--dk)),env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 2*calc(4px*var(--dk))),calc(320px*var(--dk)));max-width:none;min-height:calc(48px*var(--dk));margin:0;padding:calc(7px*var(--dk)) calc(12px*var(--dk)) calc(7px*var(--dk)) calc(10px*var(--dk));background:#f8f8f8;color:#404040;border:calc(2px*var(--dk)) solid #505860;border-radius:calc(4px*var(--dk));box-shadow:inset 0 0 0 calc(1px*var(--dk)) #c8d0d0,0 0 0 calc(1px*var(--dk)) #202830;font-family:var(--poke-font);cursor:pointer;display:block;backdrop-filter:none}
+#gameApp .dialogue.poke::before,#gameApp .dialogue.poke::after{content:none}
+#gameApp .dialogue.poke .poke-text{margin:0;font-size:calc(12px*var(--dk));line-height:calc(16px*var(--dk));letter-spacing:0;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;text-shadow:calc(1px*var(--dk)/2) calc(1px*var(--dk)/2) 0 #d0d0c8;-webkit-font-smoothing:none;min-height:calc(32px*var(--dk))}
+#gameApp .dialogue.poke .poke-name{position:absolute;left:calc(6px*var(--dk));bottom:100%;margin-bottom:calc(2px*var(--dk));font-size:calc(12px*var(--dk));line-height:1;padding:calc(3px*var(--dk)) calc(6px*var(--dk));background:#f8f8f8;color:#404040;border:calc(2px*var(--dk)) solid #505860;border-radius:calc(3px*var(--dk));box-shadow:inset 0 0 0 calc(1px*var(--dk)) #c8d0d0;-webkit-font-smoothing:none}
+#gameApp .dialogue.poke .poke-next{position:absolute;right:calc(7px*var(--dk));bottom:calc(4px*var(--dk));min-width:0;min-height:0;width:auto;height:auto;padding:0 calc(2px*var(--dk));background:none;border:0;box-shadow:none;color:#e04838;font-family:var(--poke-font);font-size:calc(10px*var(--dk));line-height:1;animation:pokeBlink .8s steps(1) infinite}
+#gameApp .dialogue.poke.typing .poke-next{visibility:hidden}
+@keyframes pokeBlink{50%{transform:translateY(calc(2px*var(--dk)))}}
+#gameApp .dialogue.poke .poke-choice{position:absolute;right:calc(-2px*var(--dk));bottom:calc(100% + calc(4px*var(--dk)));display:flex;flex-direction:column;align-items:stretch;padding:calc(5px*var(--dk)) calc(8px*var(--dk));background:#f8f8f8;border:calc(2px*var(--dk)) solid #505860;border-radius:calc(4px*var(--dk));box-shadow:inset 0 0 0 calc(1px*var(--dk)) #c8d0d0}
+#gameApp .dialogue.poke .poke-choice button{all:unset;cursor:pointer;font-family:var(--poke-font);font-size:calc(12px*var(--dk));line-height:calc(16px*var(--dk));color:#404040;padding:0 calc(4px*var(--dk));-webkit-font-smoothing:none}
+#gameApp .dialogue.poke .poke-choice button:hover,#gameApp .dialogue.poke .poke-choice button:focus-visible{background:#e8e8d8}
+/* 메뉴(오른쪽 위 목록 + 아래 도움말) */
+.poke-menu{position:absolute;inset:0;z-index:70;background:transparent}
+.poke-menu.hidden{display:none}
+.poke-menu .poke-list{position:absolute;top:max(calc(6px*var(--dk)),env(safe-area-inset-top));right:max(calc(6px*var(--dk)),env(safe-area-inset-right));margin:0;padding:calc(6px*var(--dk)) calc(4px*var(--dk));list-style:none;min-width:calc(84px*var(--dk));background:#f8f8f8;border:calc(2px*var(--dk)) solid #505860;border-radius:calc(4px*var(--dk));box-shadow:inset 0 0 0 calc(1px*var(--dk)) #c8d0d0,0 0 0 calc(1px*var(--dk)) #202830}
+.poke-menu .poke-list button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;font-family:var(--poke-font);font-size:calc(12px*var(--dk));line-height:calc(16px*var(--dk));color:#404040;padding:0 calc(4px*var(--dk)) 0 calc(12px*var(--dk));position:relative;text-shadow:calc(1px*var(--dk)/2) calc(1px*var(--dk)/2) 0 #d0d0c8;-webkit-font-smoothing:none}
+.poke-menu .poke-list button.on::before{content:'▶';position:absolute;left:calc(2px*var(--dk));font-size:calc(8px*var(--dk));color:#404040}
+.poke-menu .poke-help{position:absolute;left:50%;transform:translateX(-50%);bottom:max(calc(6px*var(--dk)),env(safe-area-inset-bottom));width:min(calc(100% - 2*calc(4px*var(--dk))),calc(320px*var(--dk)));margin:0;padding:calc(6px*var(--dk)) calc(10px*var(--dk));box-sizing:border-box;background:#305878;color:#f8f8f8;border:calc(2px*var(--dk)) solid #203848;border-radius:calc(4px*var(--dk));font-family:var(--poke-font);font-size:calc(12px*var(--dk));line-height:calc(16px*var(--dk));text-shadow:calc(1px*var(--dk)/2) calc(1px*var(--dk)/2) 0 #183040;-webkit-font-smoothing:none}
+.poke-menu .poke-help small{display:block;font-size:inherit;color:#a8d0e8}
+/* 지명 간판: 왼쪽 위에서 내려왔다가 올라가요 */
+#gameApp .place-banner{display:flex!important;position:absolute;z-index:45;top:max(calc(6px*var(--dk)),env(safe-area-inset-top));left:max(calc(6px*var(--dk)),env(safe-area-inset-left));transform:translateY(calc(-100% - 20px));opacity:1;align-items:flex-start;gap:0;padding:calc(5px*var(--dk)) calc(10px*var(--dk));min-width:calc(90px*var(--dk));background:#f8f8f8;color:#404040;border:calc(2px*var(--dk)) solid #505860;border-radius:calc(4px*var(--dk));box-shadow:inset 0 0 0 calc(1px*var(--dk)) #c8d0d0,0 0 0 calc(1px*var(--dk)) #202830;transition:transform .35s steps(6);font-family:var(--poke-font);-webkit-font-smoothing:none}
+#gameApp .place-banner.show{transform:translateY(0)}
+#gameApp .place-banner small{font-size:calc(12px*var(--dk)*.75);letter-spacing:0;color:#788088;line-height:1.2}
+#gameApp .place-banner strong{font-size:calc(12px*var(--dk));letter-spacing:0;line-height:1.3;color:#404040;text-shadow:calc(1px*var(--dk)/2) calc(1px*var(--dk)/2) 0 #d0d0c8}
+#gameApp.poke .interact-prompt{font-family:var(--poke-font);-webkit-font-smoothing:none}

@@ -81,6 +81,10 @@ async function runDevice(d) {
     if (shots) await page.screenshot({ path: path.join(dir, `${name}.png`) });
   }
   const tap = sel => page.locator(sel).first().click({ timeout: 8000 });
+  const menu = async item => { // v2.04 포켓몬식 메뉴: 메뉴 단추 → 항목(바쁜 순간에 눌러 안 열렸으면 한 번 더)
+    for (let i = 0; i < 3; i++) { await tap('#menuBtn'); if (await page.waitForSelector(`#pokeMenu:not(.hidden) [data-menu="${item}"]`, { timeout: 2000 }).catch(() => null)) break; }
+    await tap(`[data-menu="${item}"]`);
+  };
   try {
   await page.addInitScript(() => { window.__dokdoStarterField = () => { const ids = [1, 67, 66]; for (let i = 2; ids.length < 30; i++) if (![66, 67, 18, 68, 70, 71, 72, 75, 76, 100].includes(i)) ids.push(i); return ids; }; });
   await page.goto(url); await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForTimeout(600);
@@ -108,10 +112,10 @@ async function runDevice(d) {
   for (let i = 0; i < 10 && await page.$('#dialogue:not(.hidden) #nextTalk'); i++) await tap('#nextTalk');
   // 관찰 카드(도감)와 탐방 수첩
   await G(() => window.__dokdo.dexDetail(1, 'all')); await check('14-observe-card', 600); await G(() => window.__dokdo.closeModal());
-  await tap('#questBtn'); await check('21-tour-book', 600); await G(() => window.__dokdo.closeModal());
-  await tap('#mapBtn'); await check('15-world-map', 600); await G(() => window.__dokdo.closeModal());
-  await tap('#dexBtn'); await check('16-dex', 600); await G(() => window.__dokdo.closeModal());
-  await tap('#notebookBtn'); await check('19-study-notebook', 600); await tap('[data-page="history"]'); await check('20-study-page', 600); await G(() => window.__dokdo.closeModal());
+  await menu('quest'); await check('21-tour-book', 600); await G(() => window.__dokdo.closeModal());
+  await menu('map'); await check('15-world-map', 600); await G(() => window.__dokdo.closeModal());
+  await menu('dex'); await check('16-dex', 600); await G(() => window.__dokdo.closeModal());
+  await menu('notebook'); await check('19-study-notebook', 600); await tap('[data-page="history"]'); await check('20-study-page', 600); await G(() => window.__dokdo.closeModal());
   // inside a building: the room sits in the middle of the screen with its labels
   await G(() => window.__dokdo.goInside('lab')); await until(() => window.__dokdo.map.id === 'town0/lab/1' && !window.__dokdo.transition, 120000); // v0.79 HD-2D: 소프트웨어 WebGL(그래픽 카드 없는 시험 컴퓨터)에선 걷기가 느려요
   await check('18-inside', 2900);

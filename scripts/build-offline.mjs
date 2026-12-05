@@ -65,7 +65,8 @@ for (const m of code.matchAll(/"key"\s*:\s*"([^"]+)"/g)) add(m[1]);             
 for (let id = 1; id <= 100; id++) { const n = String(id).padStart(3, '0'); add(`monsters/${n}`); add(`monsters/${n}-2`); add(`photos/${n}.jpg`); } // 변환폼 · 도감 실제 사진
 // ── 3. one HTML file ──
 let html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
-const css = fs.readFileSync(path.join(dist, 'style.css'), 'utf8');
+const css = fs.readFileSync(path.join(dist, 'style.css'), 'utf8')
+  .replace(/url\((fonts\/[^)]+\.woff2)\)/g, (_, f) => `url(data:font/woff2;base64,${fs.readFileSync(path.join(dist, f)).toString('base64')})`); // v2.04 도트 글꼴도 한 파일 안에
 html = html.replace('<link rel="stylesheet" href="style.css">', () => `<style>\n${css}\n</style>`);
 const script = `<script>\nwindow.DOKDOMON_EMBEDDED_ASSETS = ${JSON.stringify(assets)};\n${bundle.replace(/<\/script/gi, '<\\/script')}\n</script>`;
 html = html.replace(/<script type="module" src="game\.js"><\/script>/, () => script);
