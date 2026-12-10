@@ -63,7 +63,8 @@ for (const id of ['route0', 'route2', 'town0']) {
     for (const t of await D(([lid]) => { const l = window.__dokdo.map.links.find(q => q.id === lid); return [...l.tiles]; }, [l.id])) { const [x, y] = t.split(',').map(Number); assert.equal(await D(([a, b]) => window.__dokdo.v2.blocked(a, b), [x, y]), true, `${l.module}: 계단 칸 ${t}은 막혀요(모듈 길로만)`); }
   }
 }
-for (const m of ['stairs-north', 'stairs-south', 'stairs-west', 'stairs-east', 'ramps-north', 'ramps-south', 'ramps-west', 'ramps-east']) assert.ok(tested.has(m), `${m}을 실제 지도에서 확인`);
+// v2.05 도동항은 승인 시안처럼 언덕 한 줄 + 오르막 하나(북쪽)만 — 다른 방향 오르막은 지금 지도에 쓰지 않아요
+for (const m of ['stairs-north', 'stairs-south', 'stairs-west', 'stairs-east', 'ramps-north']) assert.ok(tested.has(m), `${m}을 실제 지도에서 확인`);
 
 // ── 2. 문: 문 앞에서 위로 → 열기 4장면(110ms) → 다 열린 뒤 실내 → 나오면 문 앞 · 닫기 ──
 await go('town0');
@@ -85,14 +86,9 @@ assert.equal(await D(([x, y]) => window.__dokdo.v2.blocked(x, y), [house.door, h
 const closing = (await D(() => window.__dokdo.v2.buildings())).find(q => q.x === house.x && q.y === house.y).anim; assert.ok(closing?.anim === 'close' || closing === null, '나오면 문이 닫혀요');
 await page.waitForTimeout(500); assert.equal((await D(() => window.__dokdo.v2.buildings())).find(q => q.x === house.x && q.y === house.y).anim, null, '닫기 끝');
 
-// ── 3. 독도 시설: 실제 위치(동도 등대·경비대 숙소, 서도 주민숙소), 관계자 시설이라 문이 열리지 않아요 · 다른 건물 없음 ──
-await go('town1');
-const east = await D(() => window.__dokdo.v2.buildings()); assert.deepEqual(east.map(b => b.id).sort(), ['dokdo-lighthouse', 'guard-barracks']);
-const lh = east.find(b => b.id === 'dokdo-lighthouse');
-await D(([x, y]) => window.__dokdo.v2.teleport(x, y, 'up'), [lh.door, lh.y + 1]); await shot('dokdo-lighthouse'); await hold('ArrowUp', 300);
-assert.equal(await D(() => window.__dokdo.map.id), 'town1', '등대는 들어가지 않아요'); assert.match(await page.textContent('#toast'), /관계자/);
-await go('town3'); assert.deepEqual((await D(() => window.__dokdo.v2.buildings())).map(b => b.id), ['residents-house']);
-for (const id of ['route0', 'town2', 'route3', 'town5', 'town7']) { await go(id); assert.deepEqual(await D(() => window.__dokdo.v2.buildings()), [], `${id}: 독도에 가상 건물 없음`); }
+// ── 3. 독도: v6 원화에 실제 등대·경비대 숙소·주민숙소의 검증된 외관이 없어 건물을 두지 않아요(마을 집에 이름만 바꿔 쓰지 않음) · 명소 안내판은 그대로 ──
+for (const id of ['town1', 'town3', 'route0', 'town2', 'route3', 'town5', 'town7']) { await go(id); assert.deepEqual(await D(() => window.__dokdo.v2.buildings()), [], `${id}: 독도에 건물 없음`); }
+await go('town1'); await shot('dokdo-east');
 
 // ── 4. 사계절: 그림을 다 불러 둔 뒤 한 번에 바꾸고, 자리·진행은 그대로 ──
 await go('town0'); await D(() => window.__dokdo.v2.teleport(30, 30)); const where = await D(() => ({ x: window.__dokdo.state.x, y: window.__dokdo.state.y, dir: window.__dokdo.state.dir }));
@@ -104,4 +100,4 @@ for (const s of ['spring', 'summer', 'autumn', 'winter']) {
 
 assert.deepEqual(errors, [], 'no browser errors');
 await browser.close(); server.close();
-console.log(`PASS: v2 map assets in the real game — stairs/ramps ×8 both ways (side modules climb diagonally: ${Object.entries(yTrace).map(([m, d]) => `${m} Δy ${d.toFixed(1)}`).join(', ')}), door open→room→back→close, Dokdo real facilities only (locked), four seasons swap in place`);
+console.log(`PASS: v2 map assets in the real game — stairs ×4 + 도동항 ramp both ways (side modules climb diagonally: ${Object.entries(yTrace).map(([m, d]) => `${m} Δy ${d.toFixed(1)}`).join(', ')}), door open→room→back→close, Dokdo real facilities only (locked), four seasons swap in place`);

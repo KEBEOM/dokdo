@@ -178,7 +178,7 @@ export function cameraFor(view, width = 768, height = 480, focus = null, dims = 
 
 export function drawWorld(ctx, map, state, view, time, target = null, motion = { walking: false, distance: 0 }, viewport = { width: 768, height: 480, labels: true }, people = npcs(map, state.progress[state.zone], state.flags)) {
   // v2.01 그림은 받은 맵 에셋 팩(v2)과 우산몬 그림만 써요. 팩을 다 불러오기 전에는 바탕만(예전 그림 없음)
-  const { width, height } = viewport, room = map.kind === 'room', cam0 = cameraFor(view, width, height, room ? map.focus : null, { w: map[0].length, h: map.length }), camX = Math.round(cam0.x), camY = Math.round(cam0.y); // 정수 픽셀 카메라
+  const { width, height } = viewport, room = map.kind === 'room', cam0 = cameraFor(view, width, height, room ? map.focus : null, { w: map[0].length, h: map.length }), camX = Math.round(cam0.x * 2) / 2, camY = Math.round(cam0.y * 2) / 2; // 정수 픽셀 카메라
   ctx.clearRect(0, 0, width, height); ctx.fillStyle = room ? '#1a1712' : map.diving ? '#0d3a4a' : '#1d5d6e'; ctx.fillRect(0, 0, width, height);
   ctx.save(); ctx.translate(-camX, -camY);
   const vw = { x: camX, y: camY, width, height };

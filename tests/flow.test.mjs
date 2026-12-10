@@ -60,7 +60,7 @@ assert.equal(await page.$('#fpBtn'), null, '1인칭 단추 없음');
 
 // ── 5. 명소 도장 + 기념사진 ──
 await G(() => window.__dokdo.changeMap('town1', 'a', { instant: true })); await talkAll();
-assert.deepEqual(await G(() => window.__dokdo.map.buildings.map(b => b.v2?.id).sort()), ['dokdo-lighthouse', 'guard-barracks'], '동도엔 실제 시설(등대·경비대 숙소)만');
+assert.deepEqual(await G(() => window.__dokdo.map.buildings.map(b => b.v2?.id)), [], '동도: 검증된 시설 외관 그림이 없어 건물 없음(안내판만)');
 await G(() => { const d = window.__dokdo; d.interact(d.npcs().find(n => n.name === '독도 등대')); }); await talkAll(); await page.waitForTimeout(400);
 const stamp = await G(() => window.__dokdo.state.tourStamps?.['town1:0']); assert.ok(stamp, '도장'); 
 s = await st(); assert.equal(s.stamps, 1);

@@ -12,12 +12,12 @@ import { TILE_CODES as TC } from './maps.js';
 
 const T = 32;
 export const V2ON = true; // v2.01 그림은 받은 맵 에셋 팩(v2)만 — 옛 그림 보기(?old·?ds)는 지웠어요
-const A = V2.assets, SEASONS = V2.seasons;
+const A = V2.assets, SEASONS = V2.seasons, RES = V2.res || 1; // v6: 그림은 월드 좌표의 RES배 해상도(타일 64px = 월드 32)
 const DIRS = ['down', 'left', 'right', 'up'];
 
 // ── 계절: 다 불러 둔 계절만 보여 줘요 ──
 const seasonKeys = s => {
-  const out = [V2.base.files[s], V2.cliffWall.files[s], V2.underwater.files[s]];
+  const out = [V2.base.files[s], V2.cliffWall?.files[s], V2.underwater?.files[s]].filter(Boolean);
   for (const f of Object.values(V2.autotiles)) out.push(f.overlay[s]);
   for (const a of Object.values(A)) { if (a.files?.[s]) out.push(a.files[s]); if (a.closed?.[s]) out.push(a.closed[s]); }
   return out;
@@ -37,12 +37,15 @@ const img = key => assetImage(key);
 const fileOf = (id, s = shown) => A[id]?.files?.[s];
 
 // ── 그리기 도구: 원래 크기, 정수 자리 ──
-function blit(ctx, image, sx, sy, w, h, dx, dy) { if (image) ctx.drawImage(image, sx, sy, w, h, Math.round(dx), Math.round(dy), w, h); }
+// 원본 사각형은 월드 단위로 받아 그림 해상도(r)를 곱하고, 놓는 자리는 월드 단위(1/r 격자에 맞춤)
+function blit(ctx, image, sx, sy, w, h, dx, dy, r = RES) { if (image) ctx.drawImage(image, sx * r, sy * r, w * r, h * r, Math.round(dx * r) / r, Math.round(dy * r) / r, w, h); }
+// 미리 그려 두는 큰 판(땅·방·바닷속)도 그림 해상도로 — 줄였다 키우지 않아요
+function sheetCanvas(W, H) { const c = document.createElement('canvas'); c.width = W * T * RES; c.height = H * T * RES; const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.scale(RES, RES); return { c, ctx }; }
 // 한 장짜리(소품·초상화): 발 기준점(pivot)을 (x, y)에
 export function v2Draw(ctx, id, x, y, { frame = 0, season = shown } = {}) {
   const a = A[id]; if (!a) return false; const im = img(a.files[season]); if (!im) return false;
-  const [fw, fh] = a.frame_size, cols = a.layout?.columns || Math.max(1, Math.floor(im.width / fw));
-  blit(ctx, im, (frame % cols) * fw, Math.floor(frame / cols) * fh, fw, fh, x - a.pivot[0], y - a.pivot[1]); return true;
+  const [fw, fh] = a.frame_size, cols = a.layout?.columns || Math.max(1, Math.floor(im.width / (fw * (a.res || RES))));
+  const r = a.res || RES; blit(ctx, im, (frame % cols) * fw, Math.floor(frame / cols) * fh, fw, fh, x - a.pivot[0], y - a.pivot[1], r); return true;
 }
 
 // ── 땅 그리기(지도 한 장 × 계절 하나를 미리 그려 둬요) ──
@@ -50,8 +53,7 @@ const terrainCache = new Map();
 const BITS = [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8], [1, -1, 16], [1, 1, 32], [-1, 1, 64], [-1, -1, 128]];
 function maskOf(x, y, same) { let m = 0; for (const [dx, dy, b] of BITS) if (same(x + dx, y + dy)) m |= b; return m; }
 function paintTerrain(map, s, layer = 'land') { // v2.02 layer: 'water'(바다 바닥만, 살랑이게 따로) · 'land'(나머지, 물 칸은 투명)
-  const H = map.length, W = map[0].length, c = document.createElement('canvas'); c.width = W * T; c.height = H * T;
-  const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
+  const H = map.length, W = map[0].length, { c, ctx } = sheetCanvas(W, H);
   const inb = (x, y) => x >= 0 && y >= 0 && x < W && y < H, code = (x, y) => inb(x, y) ? map[y][x] : TC.WATER, k = (x, y) => `${x},${y}`;
   const cl = map.cliff, lv = (x, y) => cl?.base.get(k(x, y)) || 0, face = (x, y) => !!cl?.face.has(k(x, y));
   const rock = (x, y) => map.rockTiles?.has(k(x, y));
@@ -69,7 +71,7 @@ function paintTerrain(map, s, layer = 'land') { // v2.02 layer: 'water'(바다 �
       const dist = Array.from({ length: H }, () => new Array(W).fill(1e9)), q = [];
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (land(x, y)) { dist[y][x] = 0; q.push([x, y]); }
       for (let h = 0; h < q.length; h++) { const [x, y] = q[h]; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const a = x + i, b = y + j; if (inb(a, b) && dist[b][a] > dist[y][x] + 1) { dist[b][a] = dist[y][x] + 1; q.push([a, b]); } } }
-      const deep = (x, y) => !inb(x, y) || dist[y][x] >= 4;
+      const deep = (x, y) => !town && (!inb(x, y) || dist[y][x] >= 4); // v2.05 마을 항구 안은 얕은 물만(깊은 물 네모가 항구 안에 생기지 않게)
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (deep(x, y)) over('deep-water', x, y, deep);
     }
     return c;
@@ -81,29 +83,29 @@ function paintTerrain(map, s, layer = 'land') { // v2.02 layer: 'water'(바다 �
   // 4. 풀 — 같은 높이끼리만 이어져서 높은 땅 가장자리에 바위 테두리가 드러나요
   // 낮은 쪽 풀은 높은 쪽까지 꽉 채우고(틈 없음), 높은 쪽 풀만 가장자리가 물러나 밑의 바위가 테두리로 보여요
   const up = (a, b, x, y) => lv(a, b) >= lv(x, y) || face(a, b);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isGrass(x, y)) over('grass-dirt', x, y, (a, b) => !inb(a, b) || ((isGrass(a, b) || isPath(a, b) || code(a, b) === TC.TALL || face(a, b)) && up(a, b, x, y)));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isGrass(x, y)) over('grass-dirt', x, y, (a, b) => !inb(a, b) || ((isGrass(a, b) || isPath(a, b) || code(a, b) === TC.TALL || face(a, b)) && up(a, b, x, y))); // v2.05 마을: 풀밭이 돌 포장과 만나는 곳에 풀 테두리
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (code(x, y) === TC.TALL && isGrass(x, y)) baseTile('tall-grass', x, y);
   // 5. 길(울릉도 마을은 돌 포장, 그 밖은 흙길 47변형)
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isPath(x, y)) { if (town) baseTile('stone', x, y); else over('path-grass', x, y, (a, b) => !inb(a, b) || ((isPath(a, b) || face(a, b) || map.links?.some(l => l.tiles.has(k(a, b)))) && up(a, b, x, y))); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isPath(x, y)) { if (false) baseTile('stone', x, y); else over('path-grass', /* v2.05 마을 길도 흙길(시안처럼) */ x, y, (a, b) => !inb(a, b) || ((isPath(a, b) || face(a, b) || map.links?.some(l => l.tiles.has(k(a, b)))) && up(a, b, x, y))); }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = code(x, y); if (v === TC.MONUMENT) baseTile('stone', x, y); else if (v === TC.DOCK) baseTile('wood', x, y); }
   for (const g of map.ground || []) if (g.kind === 'pebbles' || g.kind === 'helipad') { const r = g.kind === 'helipad' ? 1 : 0; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) baseTile(g.kind === 'helipad' ? 'stone' : 'gravel', g.x + i, g.y + j); }
-  // 6. 절벽 벽: 팩의 cliff_wall_tiles(위·가운데·아래)는 그림이 평평한 판이라 벽으로 읽히지 않아요(보고서에 적음).
-  //    그래서 같은 팩의 벽 모듈(cliff-wall-low, 64×64 = 두 칸: 위 풀 턱 + 바위 면)을 줄을 따라 이어 붙이고, 양 끝은 바깥 모서리 모듈.
-  //    한 칸짜리 면은 모듈의 한쪽 절반만(잘라서) 써요. 겹친 높이(계단식)는 층마다 풀 턱이 보여요.
-  if (cl) for (const key of cl.face) {
-    const [x, y] = key.split(',').map(Number); if (face(x - 1, y) && !linkAt(x - 1, y)) continue; if (linkAt(x, y)) continue;
-    let len = 0; while (face(x + len, y) && !linkAt(x + len, y)) len++;
-    // v2.02 벽 모듈(64×64, 양 끝이 둥근 두 칸)을 그대로 이어 붙이면 두 칸마다 이가 빠진 것처럼 보여요.
-    //       그래서 잘라 써요: 줄의 첫 칸 = 모듈 왼쪽 끝 반, 가운데 칸들 = 모듈 가운데 32px, 마지막 칸 = 오른쪽 끝 반, 한 칸짜리 = 왼쪽 16 + 오른쪽 16.
-    const wl = A['cliff-wall-low'], im = img(wl.files[s]); if (!im) continue;
-    const top = (y + 1) * T - 2 - wl.pivot[1];
-    const part = (sx, w, dx) => ctx.drawImage(im, sx, 0, w, 64, dx, top, w, 64);
-    for (let i = 0; i < len; i++) {
-      const dx = (x + i) * T;
-      if (len === 1) { part(0, 16, dx); part(48, 16, dx + 16); }
-      else if (i === 0) part(0, 32, dx);
-      else if (i === len - 1) part(32, 32, dx);
-      else part(16, 32, dx);
+  // 6. 절벽 벽(v6 확정 화풍): 울릉도 = 풀 턱, 독도 = 회갈색 화산암 낮은 벽. 원화의 왼쪽 끝·가운데(반복)·오른쪽 끝을 줄 길이만큼 이어요.
+  //    벽 면 = 그 칸(한 칸 높이), 위쪽 풀·암반 턱은 윗칸에 걸쳐요. 가운데 조각으로 채운 뒤 양 끝 조각의 바깥쪽 절반을 덮어요.
+  if (cl) {
+    const pre = map.def?.island === '울릉도' ? 'ledge' : 'rockwall';
+    const piece = n => { const a = A[`${pre}-${n}`]; return a && { a, im: img(a.files[s]) }; };
+    const L = piece('left'), M = piece('mid'), Rt = piece('right');
+    for (const key of cl.face) {
+      const [x, y] = key.split(',').map(Number); if (face(x - 1, y) && !linkAt(x - 1, y)) continue; if (linkAt(x, y)) continue;
+      let len = 0; while (face(x + len, y) && !linkAt(x + len, y)) len++;
+      if (!M?.im) continue;
+      const x0 = x * T, x1 = (x + len) * T, bottom = (y + 1) * T;
+      ctx.save(); ctx.beginPath(); ctx.rect(x0, bottom - 3 * T, x1 - x0, 3 * T); ctx.clip();
+      const [mw, mh] = M.a.frame_size, trim = Math.round(mw * .1), iw = mw - 2 * trim; // 가운데 조각은 양옆 외곽선을 빼고 안쪽만 이어요
+      for (let px = x0; px < x1; px += iw) ctx.drawImage(M.im, trim * RES, 0, iw * RES, mh * RES, px, bottom - mh, iw, mh);
+      const cap = (P, left) => { if (!P?.im) return; const [w, h] = P.a.frame_size, cw = Math.min(Math.round(w * .45), Math.ceil((x1 - x0) / 2));
+        if (left) ctx.drawImage(P.im, 0, 0, cw * RES, h * RES, x0, bottom - h, cw, h); else ctx.drawImage(P.im, (w - cw) * RES, 0, cw * RES, h * RES, x1 - cw, bottom - h, cw, h); };
+      cap(L, true); cap(Rt, false); ctx.restore();
     }
   }
   // 7. 계단·오르막(높은 쪽 이름의 독립 원화)
@@ -115,13 +117,12 @@ export function v2Terrain(ctx, map, view) {
   const key = `${map.id}|${shown}`; let c = terrainCache.get(key);
   if (!c || c.map !== map) { c = { map, water: paintTerrain(map, shown, 'water'), canvas: paintTerrain(map, shown) }; terrainCache.set(key, c); if (terrainCache.size > 8) terrainCache.delete(terrainCache.keys().next().value); }
   const im = c.canvas, sx = Math.max(0, Math.floor(view.x)), sy = Math.max(0, Math.floor(view.y));
-  const w = Math.min(im.width - sx, Math.ceil(view.width) + 2), h = Math.min(im.height - sy, Math.ceil(view.height) + 2);
+  const w = Math.min(im.width / RES - sx, Math.ceil(view.width) + 2), h = Math.min(im.height / RES - sy, Math.ceil(view.height) + 2);
   if (w > 0 && h > 0) {
     // v2.02 물결: 바다 바닥 층을 2px 안쪽에서 천천히 좌우로(GBA 물 타일이 일렁이듯). 땅 층은 그 위에 그대로
     const t = typeof performance !== 'undefined' ? performance.now() : 0, dx = Math.round(Math.sin(t / 900) * 2), dy = Math.round(Math.sin(t / 1300 + 1) * 1);
-    ctx.drawImage(c.water, sx, sy, w, h, sx + dx - Math.sign(dx || 1) * T, sy + dy, w, h);
-    ctx.drawImage(c.water, sx, sy, w, h, sx + dx, sy + dy, w, h);
-    ctx.drawImage(im, sx, sy, w, h, sx, sy, w, h);
+    const put = (src, ox, oy) => ctx.drawImage(src, sx * RES, sy * RES, w * RES, h * RES, sx + ox, sy + oy, w, h);
+    put(c.water, dx - Math.sign(dx || 1) * T, dy); put(c.water, dx, dy); put(im, 0, 0);
   }
   return true;
 }
@@ -132,8 +133,7 @@ const ROOM_STYLE = { home: ['floor-wood', 'floor-linoleum', 'home'], lab: ['floo
 const vhash = (x, y, salt = 0) => (Math.imul(x * 374761393 + y * 668265263 + salt * 2246822519, 3266489917) >>> 0) / 4294967296;
 const variant = (name, x, y) => { const g = V2.base.variants?.[name]; return g ? g[Math.floor(vhash(x, y, name.length) * g.length)] : (V2.base.aliases?.[name] || name); };
 function paintRoom(map, s) {
-  const H = map.length, W = map[0].length, c = document.createElement('canvas'); c.width = W * T; c.height = H * T;
-  const ctx = c.getContext('2d'), base = img(V2.base.files[s]), names = V2.base.names; ctx.imageSmoothingEnabled = false;
+  const H = map.length, W = map[0].length, { c, ctx } = sheetCanvas(W, H), base = img(V2.base.files[s]), names = V2.base.names;
   const at = (x, y) => (y >= 0 && y < H && x >= 0 && x < W) ? map[y][x] : 8;
   const tile = (name, x, y) => { const i = names.indexOf(variant(name, x, y)); if (i >= 0) blit(ctx, base, i * T, 0, T, T, x * T, y * T); };
   const over = (fam, x, y, same) => { const f = V2.autotiles[fam], im = img(f.overlay[s]), i = f.raw[maskOf(x, y, same)]; blit(ctx, im, (i % f.columns) * T, Math.floor(i / f.columns) * T, T, T, x * T, y * T); };
@@ -165,27 +165,25 @@ function paintRoom(map, s) {
   return c;
 }
 export function v2Room(ctx, map, view) { return v2Cached(ctx, map, view, 'room', paintRoom); }
-// ── 바닷속(v2.01): 바닥은 깊이에 따라 모래·자갈·바위 + 물빛, 섬 밑동은 underwater_edge_tiles(손으로 놓는 조각), 바위·바다숲·조개는 underwater 소품 ──
+// ── 바닷속(v6): 원화 13의 수중 모래·자갈·암반·해조류 암반 + 원화 14 소품. 섬 밑은 그늘진 암반 ──
 function paintSeabed(map, s, layout) {
-  const H = map.length, W = map[0].length, c = document.createElement('canvas'); c.width = W * T; c.height = H * T;
-  const ctx = c.getContext('2d'), base = img(V2.base.files[s]), names = V2.base.names, uw = img(V2.underwater.files[s]); ctx.imageSmoothingEnabled = false;
+  const H = map.length, W = map[0].length, { c, ctx } = sheetCanvas(W, H), base = img(V2.base.files[s]), names = V2.base.names;
   const tile = (name, x, y) => { const i = names.indexOf(variant(name, x, y)); if (i >= 0) blit(ctx, base, i * T, 0, T, T, x * T, y * T); };
   // v2.02(팩 v2.1): 물속 바닥 타일을 그대로 — 섬 가까이(2칸)는 현무암 암반(가운데는 해조류), 그 밖은 모래(바위 옆 자갈)
   const sea = (x, y) => map[y]?.[x] === 0, near = (x, y, r) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const v = map[y + j]?.[x + i]; if (v !== undefined && v !== 0) return true; } return false; };
   const rockAt = (x, y) => x < 0 || y < 0 || x >= W || y >= H || !sea(x, y) || near(x, y, 2) || layout.solid?.has?.(`${x},${y}`);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (sea(x, y)) tile(near(x, y, 3) && vhash(x, y, 7) < .35 ? 'seabed-gravel' : 'seabed-sand', x, y);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (sea(x, y)) tile('seabed-sand', x, y); // v2.05 자갈 칸은 연결 조각이 없어 네모로 튀어서 모래만
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!sea(x, y)) { tile('seabed-rock', x, y); ctx.fillStyle = 'rgba(6,20,30,.35)'; ctx.fillRect(x * T, y * T, T, T); } // 섬 밑동(물 위 땅 아래)은 그늘진 암반
   const f = V2.autotiles['seabed-rock-sand'], im = img(f.overlay[s]);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (sea(x, y) && rockAt(x, y)) { const m = maskOf(x, y, rockAt), i = f.raw[m]; blit(ctx, im, (i % f.columns) * T, Math.floor(i / f.columns) * T, T, T, x * T, y * T); if (m === 255 && vhash(x, y, 3) < .3) tile('seabed-algae', x, y); }
-  const hash = (x, y) => (Math.imul(x * 73 + y * 151, 2654435761) >>> 0) % V2.underwater.count;
-  for (let y = 1; y < H; y++) for (let x = 0; x < W; x++) if (map[y][x] === 0 && map[y - 1][x] !== 0) blit(ctx, uw, hash(x, y) * T, 0, T, T, x * T, y * T); // 섬 밑동
   const sorted = [...layout.items].sort((a, b) => a.y - b.y);
   for (const it of sorted) { const id = UW_FOR(it.id); if (id) v2Draw(ctx, id, (it.x + (it.w || 1) / 2) * T, it.y * T + 30, { season: s }); }
   return c;
 }
-const UW_FOR = id => /cliff_edge/.test(id) ? null : /kelp_tall/.test(id) ? 'underwater-kelp-tall' : /kelp_medium/.test(id) ? 'underwater-kelp-medium' : /kelp_short/.test(id) ? 'underwater-kelp-short' : /algae/.test(id) ? 'underwater-rock-algae'
-  : /whelk|snail/.test(id) ? 'underwater-snail-shell' : /pebble/.test(id) ? 'underwater-rock-round' : /arch/.test(id) ? 'underwater-rock-arch' : /cave/.test(id) ? 'underwater-rock-cave' : /pillar|column/.test(id) ? 'underwater-rock-pillar'
-  : /reef/.test(id) ? 'underwater-reef-tall' : /platform|slab|flat/.test(id) ? 'underwater-rock-platform' : /rock|basalt|boulder/.test(id) ? 'underwater-rock-low' : /coral/.test(id) ? 'underwater-coral-pair' : /urchin/.test(id) ? 'underwater-urchin-shell' : 'underwater-seagrass';
+// v6 바닷속 소품(원화 14): 갈조류·붉은 해조류·홍합·소라·성게·불가사리·조류 붙은 바위·조개껍데기
+const UW_FOR = id => /cliff_edge/.test(id) ? null : /kelp_tall/.test(id) ? 'uw-kelp-tall' : /kelp_medium/.test(id) ? 'uw-kelp-medium' : /kelp_short/.test(id) ? 'uw-low-algae' : /algae/.test(id) ? 'uw-algae-rock'
+  : /whelk|snail/.test(id) ? 'uw-turban' : /pebble|shell/.test(id) ? 'uw-shells' : /mussel/.test(id) ? 'uw-mussels' : /urchin/.test(id) ? 'uw-urchin' : /star/.test(id) ? 'uw-starfish' : /coral|red/.test(id) ? 'uw-red-algae'
+  : /arch|cave|pillar|column|reef|platform|slab|flat|rock|basalt|boulder/.test(id) ? 'uw-algae-rock' : 'uw-low-algae';
 let seabedLayoutFn = null;
 export const setSeabedLayout = f => { seabedLayoutFn = f; };
 export function v2Seabed(ctx, map, view) { return v2Cached(ctx, map, view, 'sea', (m, s) => paintSeabed(m, s, seabedLayoutFn ? seabedLayoutFn(m) : { items: [] })); }
@@ -194,8 +192,8 @@ function v2Cached(ctx, map, view, tag, paint) {
   const key = `${tag}|${map.id}|${shown}`; let c = terrainCache.get(key);
   if (!c || c.map !== map) { c = { map, canvas: paint(map, shown) }; terrainCache.set(key, c); if (terrainCache.size > 8) terrainCache.delete(terrainCache.keys().next().value); }
   const im = c.canvas, sx = Math.max(0, Math.floor(view.x)), sy = Math.max(0, Math.floor(view.y));
-  const w = Math.min(im.width - sx, Math.ceil(view.width) + 2), h = Math.min(im.height - sy, Math.ceil(view.height) + 2);
-  if (w > 0 && h > 0) ctx.drawImage(im, sx, sy, w, h, sx, sy, w, h);
+  const w = Math.min(im.width / RES - sx, Math.ceil(view.width) + 2), h = Math.min(im.height / RES - sy, Math.ceil(view.height) + 2);
+  if (w > 0 && h > 0) ctx.drawImage(im, sx * RES, sy * RES, w * RES, h * RES, sx, sy, w, h);
   return true;
 }
 
@@ -217,9 +215,10 @@ export function v2Links(map, pickModule) {
   }
   const lv = (x, y) => cl.base.get(k(x, y)) || 0, open = (x, y) => y >= 0 && x >= 0 && y < map.length && x < map[0].length && map[y][x] !== TC.WATER && map[y][x] !== 5 && !map.solid.has(k(x, y)) && !cl.stairs.has(k(x, y));
   const things = new Set([...(map.parsed?.objects || []).map(o => k(o.x, o.y)), ...map.exits.keys(), ...Object.values(map.spawns || {}).map(p => k(p.x, p.y))]);
-  const bodyHits = (low, hi, ox, oy) => { const vert = low[0] === hi[0] || Math.abs(low[0] - hi[0]) <= 1 && Math.abs(low[1] - hi[1]) >= 2;
+  // v2.05 세로 모듈은 그림 너비 전체를 봐요(크게 키운 계단이 옆 칸까지 덮어요)
+  const bodyHits = (low, hi, ox, oy, fw) => { const vert = low[0] === hi[0] || Math.abs(low[0] - hi[0]) <= 1 && Math.abs(low[1] - hi[1]) >= 2;
     for (const key of things) { const [x, y] = key.split(',').map(Number); if (x * T + 16 < ox || y * T + 16 < oy) continue;
-      if (vert ? (y > Math.min(low[1], hi[1]) && y < Math.max(low[1], hi[1]) && Math.abs(x - low[0]) <= 1) : (x > Math.min(low[0], hi[0]) && x < Math.max(low[0], hi[0]) && y >= Math.min(low[1], hi[1]) && y <= Math.max(low[1], hi[1]))) return true; }
+      if (vert ? (y > Math.min(low[1], hi[1]) && y < Math.max(low[1], hi[1]) && x * T + 16 < ox + fw) : (x > Math.min(low[0], hi[0]) && x < Math.max(low[0], hi[0]) && y >= Math.min(low[1], hi[1]) && y <= Math.max(low[1], hi[1]))) return true; }
     return false; };
   const links = [];
   for (const { t, run } of runs) {
@@ -233,7 +232,7 @@ export function v2Links(map, pickModule) {
       const ox = low[0] * T + 16 - p0[0], oy = low[1] * T + 16 - p0[1], hx = ox + p1[0], hy = oy + p1[1];
       let hi = null, bd = 1e9; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const x = Math.floor(hx / T) + i, y = Math.floor(hy / T) + j; if (!open(x, y) || lv(x, y) < want || (x === low[0] && y === low[1])) continue; const d = Math.hypot(x * T + 16 - hx, y * T + 16 - hy); if (d < bd) { bd = d; hi = [x, y]; } }
       if (!hi) continue; if (side && bd > 28) continue; // 가로 모듈: 높은 끝 가까이에 실제 착지가 있어야
-      if (bodyHits(low, hi, ox, oy)) continue; // 안내판·비석 같은 물건이 계단 몸통에 들어가면 다른 자리
+      if (bodyHits(low, hi, ox, oy, a.frame_size[0])) continue; // 안내판·비석 같은 물건이 계단 몸통에 들어가면 다른 자리
       pick = { low, ox, oy, hx, hy, hi }; break;
     }
     if (!pick) continue; const { low, ox, oy, hx, hy, hi } = pick;
@@ -288,9 +287,9 @@ export function v2Person(ctx, id, dir, walking, time, fx, fy, phase = 0) {
 }
 export const V2_ASSETS = A;
 // v2.01 결투·이야기 화면에서 바닥 타일 한 칸(이름: grass, water-deep …)과 초상화 일부를 그려요
-export function v2Tile(ctx, name, x, y, w = T, h = T) { const b = shown && img(V2.base.files[shown]), i = V2.base.names.indexOf(name); if (!b || i < 0) return false; ctx.drawImage(b, i * T, 0, T, T, x, y, w, h); return true; }
+export function v2Tile(ctx, name, x, y, w = T, h = T) { const b = shown && img(V2.base.files[shown]), i = V2.base.names.indexOf(name); if (!b || i < 0) return false; ctx.drawImage(b, i * T * RES, 0, T * RES, T * RES, x, y, w, h); return true; }
 export function v2Portrait(ctx, id, crop, dx, dy, dw, dh) { const a = A[id], im = a && img(a.files[shown || 'spring']); if (!im) return false; ctx.drawImage(im, ...crop, dx, dy, dw, dh); return true; }
 // v2.02 팩 그림의 일부만(예: 가로 난간의 기둥 하나로 세로 난간 줄 만들기)
-export function v2DrawPart(ctx, id, sx, sy, w, h, dx, dy) { const a = A[id], im = a && img(a.files[shown]); if (!im) return false; ctx.drawImage(im, sx, sy, w, h, Math.round(dx), Math.round(dy), w, h); return true; }
+export function v2DrawPart(ctx, id, sx, sy, w, h, dx, dy) { const a = A[id], im = a && img(a.files[shown]); if (!im) return false; const r = a.res || RES; ctx.drawImage(im, sx * r, sy * r, w * r, h * r, Math.round(dx * r) / r, Math.round(dy * r) / r, w, h); return true; }
 // v2.02 키 큰 풀 칸에 선 사람·우산몬은 발이 풀에 가려요(GBA처럼): 팩의 tall-grass 타일 아래쪽 절반을 그 위에 다시
-export function v2GrassOver(ctx, x, y) { const b = shown && img(V2.base.files[shown]), i = V2.base.names.indexOf('tall-grass'); if (!b || i < 0) return false; ctx.drawImage(b, i * T, 18, T, T - 18, x * T, y * T + 18, T, T - 18); return true; }
+export function v2GrassOver(ctx, x, y) { const b = shown && img(V2.base.files[shown]), i = V2.base.names.indexOf('tall-grass'); if (!b || i < 0) return false; ctx.drawImage(b, i * T * RES, 18 * RES, T * RES, (T - 18) * RES, x * T, y * T + 18, T, T - 18); return true; }

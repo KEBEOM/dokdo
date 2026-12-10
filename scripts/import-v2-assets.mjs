@@ -1,4 +1,4 @@
-// 맵 에셋 인계 팩 v2(·v2.1) → 게임으로 가져오기 (통합 아틀라스 world.png는 게임이 안 써서 가져오지 않아요)
+// 맵 에셋 팩(v2·v2.1, v6 확정 화풍은 scripts/v6/build_pack.py로 만든 폴더) → 게임으로 가져오기 (통합 아틀라스 world.png는 게임이 안 써서 가져오지 않아요)
 //   node scripts/import-v2-assets.mjs <압축 푼 dokdo-map-assets-v2 폴더>
 // 실제로 쓰는 정규화 PNG(tiles·terrain·characters·buildings·props·portraits)만 dist/assets/scenery/v2/ 로 복사하고,
 // manifest.json·tile-index.json의 필요한 부분을 dist/v2-data.js 로 만들어요(source-art·previews-4x·검수실은 쓰지 않아요).
@@ -6,7 +6,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pack = path.resolve(process.argv[2] || ''); if (!fs.existsSync(path.join(pack, 'manifest.json'))) { console.error('팩 폴더를 알려 주세요(manifest.json이 있는 곳)'); process.exit(1); }
 const man = JSON.parse(fs.readFileSync(path.join(pack, 'manifest.json'), 'utf8'));
-const tiles = JSON.parse(fs.readFileSync(path.join(pack, 'tile-index.json'), 'utf8'));
+const tiles = fs.existsSync(path.join(pack, 'tile-index.json')) ? JSON.parse(fs.readFileSync(path.join(pack, 'tile-index.json'), 'utf8')) : [];
 const OUT = path.join(root, 'dist/assets/scenery/v2'); fs.rmSync(OUT, { recursive: true, force: true });
 let n = 0, bytes = 0;
 const key = rel => { // 'characters/child/spring.png' → 'scenery/v2/characters/child/spring'
@@ -24,10 +24,10 @@ for (const [id, a] of Object.entries(man.assets)) {
 const autotiles = Object.fromEntries(Object.entries(man.autotiles).map(([id, a]) => [id, {
   overlay: seasonKeys(a.season_overlay_files), /* v2.01 불투명판(season_files)은 게임이 안 써서 가져오지 않아요 */ columns: a.columns, foreground: a.foreground, background: a.background, raw: a.raw_mask_to_index }]));
 const data = {
-  schema: man.schema, tile: man.tile_size, seasons: man.seasons, bits: man.autotile_bits,
+  schema: man.schema, tile: man.tile_size, res: man.res || 1, seasons: man.seasons, bits: man.autotile_bits, release: man.release || null, // v6: 그림은 월드의 res배 해상도
   base: { names: man.base_tiles.names, columns: man.base_tiles.columns, files: seasonKeys(man.base_tiles.season_files), aliases: man.base_tiles.aliases || {}, variants: man.base_tiles.variant_groups || {} }, // v2.1: 재질 이름 → a–d 변형
-  cliffWall: { frames: man.cliff_wall_tiles.frames, files: seasonKeys(man.cliff_wall_tiles.season_files) },
-  underwater: { files: seasonKeys(man.underwater_edge_tiles.season_files), count: man.underwater_edge_tiles.tile_count },
+  cliffWall: man.cliff_wall_tiles ? { frames: man.cliff_wall_tiles.frames, files: seasonKeys(man.cliff_wall_tiles.season_files) } : null,
+  underwater: man.underwater_edge_tiles ? { files: seasonKeys(man.underwater_edge_tiles.season_files), count: man.underwater_edge_tiles.tile_count } : null,
   families: [...new Set(tiles.map(t => t.family))].map(f => { const l = tiles.filter(t => t.family === f); return { family: f, first: l[0].id, count: l.length }; }),
   autotiles, assets,
 };

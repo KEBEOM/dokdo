@@ -3,8 +3,9 @@
 // Zoom of the walking screen in CSS pixels per game pixel: about 13 rows × 16 columns of tiles on tablets and
 // monitors, never below 1 on phones, and never so small that the map no longer fills the screen.
 // Steps of whole device pixels keep the dots crisp (1.5× on a 2× iPad, 2× on a monitor).
-export function worldScale(w, h, { dpr = 1, tile = 32, mapW = 40, mapH = 30, rows = 13, cols = 16 } = {}) {
-  const step = v => Math.floor(v * dpr + 1e-6) / dpr, up = v => Math.ceil(v * dpr - 1e-6) / dpr;
+// grain: 그림 해상도 배수(v6 = 2). 기기 픽셀 배율을 grain의 배수로 내려 맞춰요 → 그림 한 점이 화면 점 정수 개(1080p = 2배 = 그림 1:1)
+export function worldScale(w, h, { dpr = 1, tile = 32, mapW = 40, mapH = 30, rows = 13, cols = 16, grain = 1 } = {}) {
+  const step = v => { let d = Math.floor(v * dpr + 1e-6); if (grain > 1 && d >= grain) d -= d % grain; return d / dpr; }, up = v => Math.ceil(v * dpr - 1e-6) / dpr;
   return Math.max(1, step(Math.min(h / (rows * tile), w / (cols * tile))), up(w / (mapW * tile)), up(h / (mapH * tile)));
 }
 

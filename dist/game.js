@@ -2,6 +2,7 @@ import { V2ON, v2Season, v2Preload, v2Ready, v2Shown, linkFrom, linkPoint, linkL
 import { v2Disclaimer, v2Who } from './v2-draw.js';
 import { V2_ASSETS, v2Person } from './v2.js';
 import { createStoryPlayer } from './v2-story.js';
+import { V2 } from './v2-data.js';
 // v2.01 그림은 받은 맵 에셋 팩(v2)과 우산몬 그림만: 3D 보기·옛 결투 화면·옛 인물 그림을 지웠어요(아래는 그 자리를 비워 두는 이름들)
 const EXPLORERS = [{ id: 'girl', label: '여학생' }, { id: 'boy', label: '남학생' }];
 const createGL = () => ({ ok: false, info: {} }), hdCamera = () => null, fpCamera = () => null, setPixelSnap = () => {}, stampSVG = () => '';
@@ -39,7 +40,7 @@ import { MAPS, getMapDef, townId, nextMapId, prevMapId } from './maps.js';
 import { OPENING, GUIDE, LEGEND, arrivalScene, VILLAIN_TALES, BOSS_REVEAL, BOSS_FALL, TREE_JOINS, EPILOGUE, FERRY, FERRY_AGAIN, ISLAND_BOAT } from './story.js';
 import { josa } from './text.js';
 
-const VERSION = '2.04';
+const VERSION = '2.05';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -124,7 +125,7 @@ setAppHeight(); window.addEventListener('resize', setAppHeight); window.addEvent
 window.visualViewport?.addEventListener('resize', setAppHeight);
 function resizeScene() {
   const bounds = scene.getBoundingClientRect(), w = Math.max(1, Math.round(bounds.width || 768)), h = Math.max(1, Math.round(bounds.height || 480));
-  const vz = VIEW_ZOOM[viewPick] || 1; sceneScale = worldScale(w, h, { dpr: Math.min(3, Math.max(1, window.devicePixelRatio || 1)), tile: TILE, mapW: W, mapH: H, rows: Math.round(11 * vz), cols: Math.round((w < h ? 9 : 15) * vz) }); // v2.02 GBA 화면(15×10칸)처럼: 가로 15칸(세로 화면 9칸)·세로 11칸이 최소로 보이는 가장 큰 정수 배율
+  const vz = VIEW_ZOOM[viewPick] || 1; sceneScale = worldScale(w, h, { dpr: Math.min(3, Math.max(1, window.devicePixelRatio || 1)), tile: TILE, mapW: W, mapH: H, rows: Math.round(11 * vz), cols: Math.round((w < h ? 9 : 15) * vz), grain: V2.res || 1 }); // v2.02 GBA 화면(15×10칸)처럼: 가로 15칸(세로 화면 9칸)·세로 11칸이 최소로 보이는 가장 큰 정수 배율
   sceneWidth = Math.ceil(w / sceneScale); sceneHeight = Math.ceil(h / sceneScale);
   canvas.width = sceneWidth; canvas.height = sceneHeight; canvas.style.width = sceneWidth * sceneScale + 'px'; canvas.style.height = sceneHeight * sceneScale + 'px'; ctx.imageSmoothingEnabled = false;
   actorPixelRatio = Math.min(3, Math.max(1, window.devicePixelRatio || 1)); // v2.00 땅과 같은 기기 픽셀 격자(사람 층이 따로 흐려지지 않게)
@@ -1108,8 +1109,11 @@ function frame(now) {
       if (!room) paintMiniMap(now, people); else if (miniMap) miniMap.hidden = true;
     } else { // WebGL이 안 되는 기기: 2D로 그려요
       glCanvas.hidden = true; setPixelSnap(true); nightLamps = [];
-      camera = drawWorld(ctx, map, state, view, now, target, motion, { width: sceneWidth, height: sceneHeight, labels: false, actors: false, seabed: map.diving }, people);
-      actorCtx.scale(K, K); actorCtx.translate(-camera.x, -camera.y);
+      // v2.05 땅도 사람 층(기기 픽셀 해상도)에 그려요 — 2배 해상도 그림(타일 64px)을 줄였다 CSS로 키우지 않게
+      actorCtx.imageSmoothingEnabled = K % (V2.res || 1) !== 0 && K < (V2.res || 1); // 그림보다 작게 보일 때만 부드럽게 줄여요
+      actorCtx.scale(K, K);
+      camera = drawWorld(actorCtx, map, state, view, now, target, motion, { width: sceneWidth, height: sceneHeight, labels: false, actors: false, seabed: map.diving }, people);
+      actorCtx.translate(-camera.x, -camera.y);
       { const f = followerActor(now); drawActors(actorCtx, state, view, now, motion, map.diving ? people.filter(n => !n.actor) : f ? [...people, f] : people, map); } // v0.87 바닷속엔 사람이 없어요 · v2.04 따라 걷는 우산몬
       lamp = { x: view.x * TILE + 16 - camera.x, y: view.y * TILE + 8 - camera.y, r: 120 };
       if (map.kind !== 'room') paintMiniMap(now, people); else if (miniMap) miniMap.hidden = true; // v0.68: 2D에서도 작은 지도
@@ -1878,9 +1882,9 @@ function paintTitleScene() {
   if (!v2Ready()) return;
   const r = titleEl.getBoundingClientRect(), dpr = Math.max(1, window.devicePixelRatio || 1), k = Math.max(1, Math.round(Math.min(r.width / 560, r.height / 420) * dpr)) / dpr; // 기기 픽셀로 정수 배율
   const w = Math.ceil(r.width / k), h = Math.ceil(r.height / k), tag = `${w}x${h}|${v2Shown()}`; if (cv.dataset.tag === tag) return; cv.dataset.tag = tag;
-  cv.width = w; cv.height = h; cv.style.width = w * k + 'px'; cv.style.height = h * k + 'px';
-  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
-  const m = createMap('town1'), lh = m.buildings.find(b => b.v2?.id === 'dokdo-lighthouse') || { x: 30, y: 12 }, st = { ...newState(), avatar: 'girl', zone: 1, map: 'town1', dir: 'down', x: lh.x + 1, y: lh.y + 3 };
+  const dk = Math.round(k * dpr); cv.width = w * dk; cv.height = h * dk; cv.style.width = w * k + 'px'; cv.style.height = h * k + 'px';
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.setTransform(dk, 0, 0, dk, 0, 0); // v2.05 기기 픽셀 해상도로(2배 그림 그대로)
+  const m = createMap('town0'), lh = m.buildings.find(b => b.v2?.id === 'shop') || m.buildings[0] || { x: 20, y: 14 }, st = { ...newState(), avatar: 'girl', zone: 0, map: 'town0', dir: 'down', x: lh.x + 1, y: lh.y + 3 }; // v2.05 시작 화면은 울릉도 도동(새 그림의 가게·집)
   drawWorld(g, m, st, { x: lh.x + 1, y: lh.y + 3 }, 0, null, { walking: false, distance: 0 }, { width: w, height: h, labels: false }, npcs(m, {}, {}).filter(n => n.kind !== 'wild'));
 }
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => paintTitleScene()).observe(titleEl);

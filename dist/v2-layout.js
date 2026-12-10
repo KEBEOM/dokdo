@@ -8,6 +8,7 @@
 import { V2, } from './v2-data.js';
 import { v2Links } from './v2.js';
 import { TILE_CODES as TC } from './maps.js';
+import { LEGENDS } from './legends.js';
 
 const T = 32, A = V2.assets;
 const k = (x, y) => `${x},${y}`;
@@ -26,6 +27,8 @@ function fits(map, p, kept) {
   const W = map[0].length, H = map.length, cl = map.cliff;
   if (p.rect[0] < 0 || p.rect[1] < -T || p.rect[0] + p.rect[2] > W * T) return false;
   for (const [x, y] of p.tiles) { if (x < 0 || y < 0 || x >= W || y >= H) return false; const v = map[y][x]; if (v === TC.WATER || v === TC.DOCK || cl?.face.has(k(x, y)) || cl?.stairs.has(k(x, y))) return false; }
+  const legend = new Set(LEGENDS.filter(q => q.map === map.id).map(q => k(q.x, q.y))); // v2.05 전설의 우산몬 자리는 건물 자리·문 앞으로 쓰지 않아요
+  if (p.tiles.some(([x, y]) => legend.has(k(x, y))) || legend.has(k(p.portalCol, p.row + 1))) return false;
   const fx = p.portalCol, fy = p.row + 1; if (fy >= H || [TC.WATER, TC.BUILDING].includes(map[fy][fx]) || map.solid.has(k(fx, fy)) || cl?.face.has(k(fx, fy))) return false;
   if ((cl?.base.get(k(fx, fy)) || 0) !== (cl?.base.get(k(fx, p.row)) || 0)) return false;
   return true;
@@ -42,8 +45,8 @@ function ulleungTown(map) {
   const order = [...olds].sort((a, b) => (b.kind === 'terminal') - (a.kind === 'terminal') || (b.src === 'building') - (a.src === 'building'));
   const kept = [], buildings = [], structures = []; let n = 0;
   for (const b of order) {
-    if (b.kind === 'gym') continue; // 옛 이야기의 수호관(가상 시설)
-    const id = b.kind === 'terminal' ? 'ferry-terminal' : b.kind === 'shop' || b.kind === 'block' ? 'shop' : (n++ % 2 ? 'house-blue' : 'house-red');
+    if (b.kind === 'gym' || b.kind === 'terminal') continue; // 수호관(가상) · 여객선터미널(v6 원화에 그림 없음 — 명소 안내판만)
+    const id = b.kind === 'shop' || b.kind === 'block' ? 'shop' : 'house-red'; n++; // v6 원화: 가게·빨간 지붕 집
     const p = place(id, (b.x + b.w / 2) * T, (b.y + b.h) * T); if (!fits(map, p, kept)) continue;
     kept.push(p); const nb = apply(map, p, b, { enterable: true }); (b.src === 'building' ? buildings : structures).push(nb);
   }
@@ -62,6 +65,8 @@ function facility(map, id, near, kept, name, search = 0) {
 }
 function dokdoFacilities(map) {
   const kept = [], out = [];
+  // v6: 실제 등대·경비대 숙소·주민숙소의 검증된 외관 그림이 없어요(마을 집에 이름만 바꿔 쓰지 않아요) → 건물 없이 명소 안내판만.
+  if (!A['dokdo-lighthouse']) { for (const b of [...map.buildings, ...map.structures]) clearFootprint(map, b); map.buildings = []; map.structures = []; return; }
   if (map.id === 'town1') {
     const lh = landmarkAt(map, '독도 등대'), a = facility(map, 'dokdo-lighthouse', lh && { x: lh.x, y: lh.y - 1 }, kept, '독도 등대', 3); if (a) out.push(a);
     const b = facility(map, 'guard-barracks', lh, kept, '독도경비대 숙소', 9); if (b) out.push(b);
@@ -70,6 +75,25 @@ function dokdoFacilities(map) {
   for (const b of [...map.buildings, ...map.structures]) clearFootprint(map, b);
   map.buildings = out; map.structures = [];
 }
+// v2.05 문 앞 흙길: 실제 문 칸 앞에서 아래로 가장 가까운 길까지(풀밭만 지나고, 8칸 안에 길이 없으면 그리지 않아요)
+function doorPaths(map) {
+  const busy = new Set([...map.solid, ...map.decor.map(d => k(d.x, d.y))]);
+  for (const b of [...map.buildings, ...map.structures]) {
+    const x = b.portalCol, run = [];
+    for (let y = b.y + 1; y < Math.min(map.length, b.y + 10); y++) {
+      if (map[y][x] === TC.PATH) { for (const yy of run) map[yy][x] = TC.PATH; break; }
+      if (map[y][x] !== TC.GRASS || busy.has(k(x, y))) break; run.push(y);
+    }
+  }
+}
+// v2.05 집 앞 덤불(승인 시안처럼): 건물 그림 양옆 맨 아래 칸에 작은 덤불 하나씩(풀밭이고 비어 있을 때만)
+function doorBushes(map) {
+  const busy = new Set([...map.keepClear, ...map.solid, ...map.decor.map(d => k(d.x, d.y))]);
+  for (const b of [...map.buildings, ...map.structures]) for (const x of [b.x - 1, b.x + b.w]) {
+    const key = k(x, b.y); if (map[b.y]?.[x] !== TC.GRASS || busy.has(key) || map.cliff?.face.has(key)) continue;
+    map.decor.push({ kind: 'planter', x, y: b.y }); map.solid.add(key); busy.add(key);
+  }
+}
 // 계단: 독도 = 돌·나무 계단(stairs), 울릉도 도동 = 비탈 골목(ramps)
 const pickModule = (high, map) => `${map.def.island === '울릉도' ? 'ramps' : 'stairs'}-${high}`;
 export function v2Layout(map) {
@@ -77,6 +101,11 @@ export function v2Layout(map) {
   if (map.def.island === '울릉도') { if (map.kind === 'town') ulleungTown(map); }
   else dokdoFacilities(map);
   map.links = v2Links(map, pickModule);
+  if (map.def.island === '울릉도' && map.kind === 'town') { doorPaths(map); doorBushes(map); }
+  // v2.05 건물 그림이 계단·오르막 그림을 가리면(지붕 뒤로 계단이 숨어요) 그 건물은 빼요
+  const linkRects = map.links.map(l => [l.ox, l.oy, A[l.module].frame_size[0], A[l.module].frame_size[1]]);
+  const hides = b => { const a = A[b.v2?.id]; if (!a) return false; const r = [b.v2.ox, b.v2.oy, a.frame_size[0], a.frame_size[1]]; return linkRects.some(q => overlap(r, q, -4)); };
+  for (const list of ['buildings', 'structures']) map[list] = map[list].filter(b => { if (!hides(b)) return true; clearFootprint(map, b); return false; });
   map.solid = new Set(map.solid); for (const l of map.links) for (const t of l.tiles) map.solid.add(t);
   for (const l of map.links) { map.keepClear.add(k(l.low.x, l.low.y)); map.keepClear.add(k(l.hi.x, l.hi.y)); }
   for (const b of [...map.buildings, ...map.structures]) if (b.portalCol !== undefined) map.keepClear.add(k(b.portalCol, b.y + 1));

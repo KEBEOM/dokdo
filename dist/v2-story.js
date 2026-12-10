@@ -11,23 +11,15 @@ export function createStoryPlayer(root, { onBlip } = {}) {
     <button class="cs-skip" type="button" aria-label="이야기 건너뛰기">건너뛰기 ▸▸</button>
     <div class="cs-box"><div class="cs-name"></div><p class="cs-text"></p><button class="cs-next" type="button" aria-label="다음 대사">▼</button></div>`;
   const cv = root.querySelector('canvas'), g = cv.getContext('2d'), nameEl = root.querySelector('.cs-name'), textEl = root.querySelector('.cs-text'), capEl = root.querySelector('.cs-caption');
-  let running = null, scene = null, vars = {}, raf = 0, waiter = null, skipped = false;
-  function resize() { const r = root.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, k = Math.max(1, Math.round(Math.min(r.width / 360, r.height / 260) * dpr)) / dpr; cv.width = Math.ceil(r.width / k); cv.height = Math.ceil(r.height / k); cv.style.width = cv.width * k + 'px'; cv.style.height = cv.height * k + 'px'; g.imageSmoothingEnabled = false; }
+  let lw = 360, lh = 260, running = null, scene = null, vars = {}, raf = 0, waiter = null, skipped = false;
+  function resize() { const r = root.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, k = Math.max(1, Math.round(Math.min(r.width / 360, r.height / 260) * dpr)) / dpr; lw = Math.ceil(r.width / k); lh = Math.ceil(r.height / k); const dk = Math.max(1, Math.round(k * dpr)); cv.width = lw * dk; cv.height = lh * dk; g.setTransform(dk, 0, 0, dk, 0, 0); /* v2.05 기기 픽셀 해상도 */ cv.style.width = lw * k + 'px'; cv.style.height = lh * k + 'px'; g.imageSmoothingEnabled = false; }
   function draw(t) {
+    // v2.05(v6 확정 화풍): 배·하늘 원화가 없어서 바다(또는 풀밭) 타일만 — 다른 그림체를 섞지 않아요. 배 원화가 오면 여기에 놓아요
     const s = v2Shown(), base = s && assetImage(V2.base.files[s]); if (!base) return;
-    const W = cv.width, H = cv.height, names = V2.base.names, sea = scene?.bg !== 'grass', bd = V2.assets['story-sea-horizon'], sky = sea && bd && assetImage(bd.files[s]);
-    if (sky) { // v2.02(팩 v2.1): 하늘·수평선 배경 — 아래쪽 바다는 water-deep 타일과 같은 무늬라 그 밑으로 타일을 이어 깔아요
-      const top = Math.min(0, Math.round(H * .4) - 184); // 수평선(배경 y≈184)을 화면 40% 높이에
-      if (top > 0) { g.drawImage(sky, 0, 0, 512, 1, 0, 0, W, top); }
-      for (let x = 0, i = 0; x < W; x += 512, i++) { if (i % 2) { g.save(); g.translate(x + 512, top); g.scale(-1, 1); g.drawImage(sky, 0, 0); g.restore(); } else g.drawImage(sky, x, top); } // 넓은 화면은 거울로 이어서 구름이 잘리지 않게
-      const wi = names.indexOf('water-deep');
-      for (let y = top + 288; y < H; y += T) for (let x = 0; x < W; x += T) g.drawImage(base, wi * T, 0, T, T, x, y, T, T);
-    } else for (let y = 0; y < H; y += T) for (let x = 0; x < W; x += T) { const i = names.indexOf(sea ? 'water-deep' : 'grass'); g.drawImage(base, i * T, 0, T, T, x, y, T, T); }
-    const boat = scene?.boat || (scene?.caption?.includes('작은 배') ? 'boat-fishing-blue' : 'boat-ferry'), bob = Math.round(Math.sin(t / 420) * 2), cx = Math.round(W / 2), by = Math.round(H * .66) + bob;
-    if (sea) v2Draw(g, boat, cx, by);
-    const cast = scene?.cast || [];
-    cast.forEach((c, i) => { const id = c.who === 'player' ? (vars.avatar === 'boy' ? 'explorer-boy' : 'explorer-girl') : /professor/.test(c.who || '') ? 'professor' : 'guide';
-      v2Person(g, id, c.dir === 'left' ? 'left' : c.dir === 'up' ? 'up' : c.dir === 'down' ? 'down' : 'right', false, t, cx + (i - (cast.length - 1) / 2) * 30 + (boat === 'boat-ferry' ? 18 : 4), by - (boat === 'boat-ferry' ? 34 : 14)); });
+    const W = lw, H = lh, names = V2.base.names, R = V2.res || 1, sea = scene?.bg !== 'grass', off = sea ? Math.floor(t / 90) % T : 0;
+    for (let y = 0; y < H; y += T) for (let x = -T; x < W + T; x += T) { const i = names.indexOf(sea ? (y < H * .4 ? 'water-deep' : 'water') : 'grass'); g.drawImage(base, i * T * R, 0, T * R, T * R, x + off, y, T, T); }
+    const boat = V2.assets[scene?.boat || 'boat-ferry'];
+    if (sea && boat) { const by = Math.round(H * .66) + Math.round(Math.sin(t / 420) * 2); v2Draw(g, scene?.boat || 'boat-ferry', Math.round(W / 2), by); }
   }
   function loop(t) { draw(t); raf = requestAnimationFrame(loop); }
   const wait = ms => new Promise(r => setTimeout(r, ms));
