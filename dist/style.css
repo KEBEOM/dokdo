@@ -99,7 +99,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #d99c31;outline-offset:3p
 .hud-actions{margin-left:auto}.title-screen p{word-break:keep-all;overflow-wrap:break-word}
 
 /* Original actor frames are sampled at display resolution, never through the map bitmap. */
-#actors{position:absolute;inset:0;z-index:1;pointer-events:none;image-rendering:auto;max-width:none;max-height:none}
+#actors{position:absolute;inset:0;z-index:1;pointer-events:none;image-rendering:pixelated;max-width:none;max-height:none}
 .screen-frame.battling #actors{display:none}
 
 /* ───────────── v0.22 · map travel, story cutscenes, turn-based battle ───────────── */

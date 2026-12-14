@@ -10,13 +10,28 @@ const pick = (list, x, y, s) => list[Math.floor(hash(x, y, s) * list.length)];
 export const NAMED_ROCKS = ['숫돌바위', '한반도바위', '독립문바위', '촛대바위', '삼형제굴바위', '가제바위 전망대', '보찰바위', '코끼리바위', '군함바위', '지네바위'];
 const rockForm = () => 'plants-crag'; // v6: 원화에 이름 있는 바위 그림이 없어 이름 없는 큰 바위(양식화)
 const VIEW_PROP = { '독도전망대': 'coastal-props-telescope', '해돋이 보는 곳': 'coastal-props-telescope', '해넘이 보는 곳': 'coastal-props-telescope', '천장굴 전망 바위': 'coastal-props-information-board', '천장굴': 'coastal-props-information-board', '물골 샘': 'coastal-props-information-board' };
-// 이야기 속 사람(배우 이름·역할) → 8명(탐험대원 둘·박사 = 원화, 안내원·경비대원·어부·할머니·아이 = 옷 색만 바꾼 임시본)
+// v2.07 이야기 속 사람 → 도감판 32명 팩(art/motion-hd-v207)의 ID. 한글 역할·이름과 ID로 맞춰요(위에서부터 먼저 맞는 것).
+//  대응이 분명하지 않은 사람(나루, 미소 아줌마, 역사 인물·‘~의 기억’, 지질 연구원 다온)은 예전 배정을 그대로 둬요 — 목록: PROJECT-NOTES v2.07.
+const HD_RULES = [
+  [n => n.actor === 'professor' || n.name === '김박사', 'professor'],
+  [n => /등대\s*지기/.test(n.name), 'lighthouse'],                        // 등대 지기 한결 → 등대지기
+  [n => /사진가/.test(n.name), 'photographer'],                            // 사진가 무진 → 사진가
+  [n => /여행자|여행객/.test(n.name), 'tourist'],                           // 여행자 하늬 → 여행객
+  [n => /낚시꾼|어부/.test(n.name) || n.role === 'fisher', 'fisher'],        // 낚시꾼 해람·도윤 아저씨(주민 자료 역할 fisher) → 어부
+  [n => /할머니/.test(n.name), 'grandma'],                                  // 할머니·해녀 할머니 → 마을 할머니
+  [n => /경비대원/.test(n.name) || n.role === 'guard', 'guard'],             // 독도경비대원 → 안전요원(ID guard)
+  [n => /관리사무소|해설/.test(n.name) || n.role === 'guide', 'guide'],      // 독도관리사무소 직원 → 섬 해설사(ID guide)
+  [n => /(해양|기록) ?(생물 )?연구원|연구원 하윤|연구 안내원/.test(n.name), 'researcher'], // 해양 생물 연구원 물빛·기록 연구원 세움·연구원 하윤·연구 안내원 → 해양 연구원
+  [n => /^(남자아이|여자아이|꼬마|그림 그리는 아이)/.test(n.name), 'child'],  // 마을 아이들 → 마을 어린이
+];
 export function v2Who(n) {
   if (n.player) return null;
   const a = n.actor || '', nm = n.name || '';
-  if (n.role && A[n.role]) return n.role; // 주민 자료에 정해 둔 역할(경비대원·안내원·어부·할머니)
-  if (a === 'professor' || n.id === 'prof' || /박사|연구/.test(nm)) return 'professor';
-  if (n.id === 'guide' || /안내|해설|나루|관리/.test(nm)) return 'guide';
+  for (const [test, id] of HD_RULES) if (A[id] && test({ ...n, name: nm })) return id;
+  // 대응이 분명하지 않은 사람: 예전(v2.06) 배정 그대로
+  if (n.role && A[n.role]) return n.role;
+  if (n.id === 'prof' || /박사|연구/.test(nm)) return 'professor';
+  if (n.id === 'guide' || /안내|나루|관리/.test(nm)) return 'guide';
   if (/경비|근무/.test(nm)) return 'guard';
   if (/child/.test(a)) return 'child';
   if (a === 'woman') return hash(n.homeX ?? n.x, n.homeY ?? n.y, 31) < .5 ? 'grandma' : 'guide';
@@ -24,6 +39,8 @@ export function v2Who(n) {
   if (n.id === 'history') return 'guide';
   return null;
 }
+// v2.07 인물 시트에는 그림자가 없어서 발밑 그림자를 게임이 한 번만 그려요
+function personShadow(ctx, x, y) { ctx.save(); ctx.globalAlpha = .22; ctx.fillStyle = '#1b2a1c'; ctx.beginPath(); ctx.ellipse(x, y - 1, 11, 3.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
 export function v2Actor(ctx, n, env) {
   if (!v2Ready()) return true; // 다 불러오기 전에는 아무것도(예전 그림과 섞이지 않게)
   const { map, time, state, motion } = env, dok = map.def?.island !== '울릉도';
@@ -39,6 +56,7 @@ export function v2Actor(ctx, n, env) {
     }
     case 'flower': return v2Draw(ctx, pick(dok ? ['coast-haeguk-a', 'coast-haeguk-b', 'coast-sedum', 'coast-succulent', 'coast-grass-a', 'coast-grass-b', 'coast-mugwort', 'coast-creeper'] : ['ul-flowers', 'ul-flowers', 'ul-aster', 'ul-grass-a', 'ul-grass-b', 'ul-clover', 'ul-sedum'], n.x, n.y, 2), bx, by + 4);
     case 'rock': return v2Draw(ctx, dok ? pick(['plants-stone-small', 'coast-crevice'], n.x, n.y, 3) : 'ul-boulder', bx, by + 4);
+    case 'bed': return v2Draw(ctx, (n.x + n.y) % 3 === 0 ? 'ul-aster' : 'ul-flowers', bx, by + 2); // v2.07 집 앞 꽃밭(노란 꽃 사이사이 해국)
     case 'shrub': return v2Draw(ctx, 'ul-shrub', bx + Math.round((hash(n.x, n.y, 4) - .5) * 8), by + 4); // v2.06 울릉도 낮은 덤불(나무 무더기 둘레)
     case 'tuft': return v2Draw(ctx, pick(['ul-grass-a', 'ul-grass-b', 'ul-clover', 'ul-grass-a'], n.x, n.y, 6), bx + Math.round((hash(n.x, n.y, 7) - .5) * 12), by + 4);
     case 'crag': return v2Draw(ctx, 'plants-crag', (n.x + (n.w || 1) / 2) * T, (n.y + (n.h || 1)) * T);
@@ -62,10 +80,10 @@ export function v2Actor(ctx, n, env) {
   if (n.kind === 'box') return v2Draw(ctx, 'coastal-props-box', bx, by + 4);
   if (n.player) {
     const id = state.avatar === 'boy' ? 'explorer-boy' : 'explorer-girl', v = env.playerAt || n;
-    return v2Person(ctx, id, env.seen(state.dir), motion.walking, time, v.x * T + 16, v.y * T + 28);
+    personShadow(ctx, v.x * T + 16, v.y * T + 28); return v2Person(ctx, id, env.seen(state.dir), motion.walking, time, v.x * T + 16, v.y * T + 28);
   }
   const who = v2Who(n);
-  if (who) return v2Person(ctx, who, env.seen(n.dir || 'down'), !!n.walking, time, (n.drawX ?? n.x) * T + 16, (n.drawY ?? n.y) * T + 28, hash(n.homeX ?? n.x, n.homeY ?? n.y, 5) * 400);
+  if (who) { const px = (n.drawX ?? n.x) * T + 16, py = (n.drawY ?? n.y) * T + 28; personShadow(ctx, px, py); return v2Person(ctx, who, env.seen(n.dir || 'down'), !!n.walking, time, px, py, hash(n.homeX ?? n.x, n.homeY ?? n.y, 5) * 400); }
   return false; // 독도몬(야생·전설·친구)은 예전 도감 그림 그대로
 }
 // 방 안 가구 → 실내 소품(두 칸짜리 가구는 줄의 왼쪽 끝에서 한 번)

@@ -106,10 +106,10 @@ function ulleungGreens(map) {
     const shrubNear = near(x, y, 1, (a, b) => map.decor.some(d => d.kind === 'shrub' && d.x === a && d.y === b)); // 덤불끼리 붙어 울타리 줄이 되지 않게
     if (edge && r < .16 && !shrubNear) { map.decor.push({ kind: 'shrub', x, y }); map.solid.add(k(x, y)); busy.add(k(x, y)); }
     else if (edge && r < .40) { map.decor.push({ kind: 'tuft', x, y }); busy.add(k(x, y)); }
-    else if (!edge && r > .965) { map.decor.push({ kind: 'tuft', x, y }); busy.add(k(x, y)); }
+    // v2.07 넓은 잔디 한가운데에는 아무것도 흩뿌리지 않아요(콜라주처럼 보이지 않게) — 장식은 나무 무더기 둘레에만
   }
-  // 키 큰 풀숲: 나무 무더기 옆에서 시작해 2~6칸짜리 덩어리로(풀밭에서만, 길에 닿지 않게)
-  for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
+  // 키 큰 풀숲: 마을에는 만들지 않아요(v2.07 — 마을엔 야생 우산몬이 없어 풀숲이 쓸모없이 떠 보였어요). 아래는 마을이 아닌 울릉도 지도용
+  if (map.kind !== 'town') for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
     if (!ok(x, y) || hsh(x, y, 77) > .16 || !near(x, y, 3, (a, b) => tree.has(k(a, b)))) continue;
     // 2~3칸 × 2~3칸 덩어리에서 모서리 한두 칸을 빼요(목표 그림의 풀숲처럼 — 십자·ㄱ자 줄이 되지 않게). 다른 풀숲과 붙지 않게 둘레 한 칸은 비워요
     const w = 2 + (hsh(x, y, 81) < .5 ? 1 : 0), h = 2 + (hsh(x, y, 82) < .4 ? 1 : 0), cells = [];
@@ -122,6 +122,11 @@ function ulleungGreens(map) {
 // v2.05 집 앞 덤불(승인 시안처럼): 건물 그림 양옆 맨 아래 칸에 작은 덤불 하나씩(풀밭이고 비어 있을 때만)
 function doorBushes(map) {
   const busy = new Set([...map.keepClear, ...map.solid, ...map.decor.map(d => k(d.x, d.y))]);
+  // v2.07 집 앞 꽃밭: 문 앞 한 줄에서 문 길 양옆 한 칸은 비우고 나머지 칸에 꽃(지나갈 수 있어요) — 집마다 같은 모양이라 마을이 정돈돼 보여요
+  for (const b of [...map.buildings, ...map.structures]) for (let x = b.x; x < b.x + b.w; x++) {
+    const y = b.y + 1, key = k(x, y); if (Math.abs(x - b.portalCol) < 2 || map[y]?.[x] !== TC.GRASS || busy.has(key)) continue;
+    map.decor.push({ kind: 'bed', x, y, look: (b.x + b.y) % 2 }); busy.add(key);
+  }
   for (const b of [...map.buildings, ...map.structures]) for (const x of [b.x - 1, b.x + b.w]) {
     const key = k(x, b.y); if (map[b.y]?.[x] !== TC.GRASS || busy.has(key) || map.cliff?.face.has(key)) continue;
     map.decor.push({ kind: 'planter', x, y: b.y }); map.solid.add(key); busy.add(key);

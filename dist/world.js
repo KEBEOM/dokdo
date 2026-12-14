@@ -158,8 +158,14 @@ export function flowerTiles(map) {
   const busy = new Set(map.keepClear || []); for (const k of map.solid || []) busy.add(k);
   for (const b of [...(map.buildings || []), ...(map.parsed?.structures || map.structures || [])]) for (let y = b.y - 1; y <= b.y + b.h; y++) for (let x = b.x - 1; x <= b.x + b.w; x++) busy.add(`${x},${y}`);
   for (const d of map.decor || []) busy.add(`${d.x},${d.y}`); for (const g of map.ground || []) busy.add(`${g.x},${g.y}`);
-  const out = [];
-  for (let y = 1; y < map.length - 1; y++) for (let x = 1; x < map[0].length - 1; x++) { const k = map[y]?.[x]; if ([0, 2, 3, 4, 5, 6, 7].includes(k) || map.cliff?.face.has(`${x},${y}`) || map.rockTiles?.has(`${x},${y}`) || busy.has(`${x},${y}`)) continue; const r = hashXY(x, y, 17); if (r < .13) out.push([x, y, r < .06]); }
+  const out = [], bedsOnly = map.def?.island === '울릉도' && map.kind === 'town';
+  const anchor = new Set(); for (const d of map.decor || []) if (d.kind === 'tree' || d.kind === 'shrub' || d.kind === 'planter') anchor.add(`${d.x},${d.y}`);
+  for (const b of [...(map.buildings || []), ...(map.parsed?.structures || map.structures || [])]) for (let x = b.x - 2; x <= b.x + b.w + 1; x++) anchor.add(`${x},${b.y}`); // 집 앞줄 양옆
+  const near = (x, y) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if ((i || j) && anchor.has(`${x + i},${y + j}`)) return true; return false; };
+  for (let y = 1; y < map.length - 1; y++) for (let x = 1; x < map[0].length - 1; x++) { const k = map[y]?.[x]; if ([0, 2, 3, 4, 5, 6, 7].includes(k) || map.cliff?.face.has(`${x},${y}`) || map.rockTiles?.has(`${x},${y}`) || busy.has(`${x},${y}`)) continue; const r = hashXY(x, y, 17);
+    if (bedsOnly) { // v2.07 울릉도 마을: 넓은 잔디에 흩뿌리지 않고, 집·나무 무더기·덤불 옆에만 작은 꽃밭(2~4송이 덩어리)
+      if (!near(x, y)) continue; if (r < .34) out.push([x, y, r < .2]); continue; }
+    if (r < .13) out.push([x, y, r < .06]); }
   return out;
 }
 
@@ -270,7 +276,7 @@ export function sceneDrawOrder(people, view, map = createMap(0)) {
   for (const b of map.structures || []) items.push({ scenery: b.kind, building: b, depth: (b.y + b.h) * TILE }); // v0.74 터미널·시가지 집
   for (const d of map.decor) {
     if (d.kind === 'fence' || d.kind === 'rail') { for (let i = 0; i < d.len; i += 2) items.push({ scenery: d.kind, x: d.x + i, y: d.y, w: Math.min(2, d.len - i), depth: d.y * TILE + 27 }); continue; }
-    const depth = { flower: 22, tuft: 22, shrub: 24, tree: 24, beacon: 28, barrier: 27, planter: 29, monument: 32, boat: 70, ferry: -40, rock: 26, crag: 30, tetrapods: 26, railv: 28, ...FURNITURE_DEPTH }[d.kind] ?? 24;
+    const depth = { flower: 22, bed: 22, tuft: 22, shrub: 24, tree: 24, beacon: 28, barrier: 27, planter: 29, monument: 32, boat: 70, ferry: -40, rock: 26, crag: 30, tetrapods: 26, railv: 28, ...FURNITURE_DEPTH }[d.kind] ?? 24;
     items.push({ scenery: d.kind, x: d.x, y: d.y, w: d.w, h: d.h, common: d.common, depth: d.y * TILE + depth });
   }
   return items.sort((a, b) => a.depth - b.depth);

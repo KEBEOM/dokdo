@@ -92,7 +92,7 @@ function paintTerrain(map, s, layer = 'land') { // v2.02 layer: 'water'(바다 �
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isPath(x, y) && inland(x, y)) over('grass-dirt', x, y, () => true);
   // 5. 길(울릉도 마을은 돌 포장, 그 밖은 흙길 47변형)
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isPath(x, y)) { if (false) baseTile('stone', x, y); else over('path-grass', /* v2.05 마을 길도 흙길(시안처럼) */ x, y, (a, b) => !inb(a, b) || ((isPath(a, b) || face(a, b) || map.links?.some(l => l.tiles.has(k(a, b)))) && up(a, b, x, y))); }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = code(x, y); if (v === TC.MONUMENT) baseTile('stone', x, y); else if (v === TC.DOCK) baseTile('wood', x, y); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = code(x, y); if (v === TC.MONUMENT) baseTile('stone', x, y); else if (v === TC.DOCK) { if (V2.autotiles['dock-quay']) over('dock-quay', x, y, (a, b) => code(a, b) === TC.DOCK || (inb(a, b) && land(a, b))); else baseTile('wood', x, y); } } // v2.07 부두 = 콘크리트 판 + 물 쪽 턱
   for (const g of map.ground || []) if (g.kind === 'pebbles' || g.kind === 'helipad') { const r = g.kind === 'helipad' ? 1 : 0; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) baseTile(g.kind === 'helipad' ? 'stone' : 'gravel', g.x + i, g.y + j); }
   // 6. 절벽 벽(v6 확정 화풍): 울릉도 = 풀 턱, 독도 = 회갈색 화산암 낮은 벽. 원화의 왼쪽 끝·가운데(반복)·오른쪽 끝을 줄 길이만큼 이어요.
   //    벽 면 = 그 칸(한 칸 높이), 위쪽 풀·암반 턱은 윗칸에 걸쳐요. 가운데 조각으로 채운 뒤 양 끝 조각의 바깥쪽 절반을 덮어요.
@@ -139,8 +139,11 @@ function tallTile(s, m) {
   let d; try { d = g.getImageData(0, 0, n, n); } catch { tallCache.set(key, null); return null; }
   const hh = (x, y) => { let k = Math.imul(x + 88464, 19349663) ^ Math.imul(y - 44, 73856093); k = Math.imul(k ^ k >>> 15, 0x85ebca6b); return (k ^ k >>> 13) >>> 0; };
   for (let y = 0; y < n; y += 2) for (let x = 0; x < n; x += 2) { // 보완팩 scene.cjs와 같은 가장자리 규칙(2px 단위, 이웃이 풀숲이면 가장자리 없음)
-    const e = Math.min(m & 8 ? 90 : x, m & 2 ? 90 : n - 2 - x, m & 1 ? 90 : y, m & 4 ? 90 : n - 2 - y);
-    if (e <= hh(x >> 2, y >> 2) % 10) for (let j = 0; j < 2; j++) for (let q = 0; q < 2; q++) d.data[((y + j) * n + x + q) * 4 + 3] = 0;
+    let e = Math.min(m & 8 ? 90 : x, m & 2 ? 90 : n - 2 - x, m & 1 ? 90 : y, m & 4 ? 90 : n - 2 - y);
+    // v2.07 바깥 모서리는 크게 둥글게(반지름 24px) — 큰 풀숲이 네모 판처럼 보이지 않게
+    const R = 24, cx = !(m & 8) ? R : !(m & 2) ? n - 2 - R : -1, cy = !(m & 1) ? R : !(m & 4) ? n - 2 - R : -1;
+    if (cx >= 0 && cy >= 0 && ((cx === R ? x < R : x > cx) && (cy === R ? y < R : y > cy))) e = Math.min(e, R - Math.hypot(x - cx, y - cy));
+    if (e <= hh(x >> 2, y >> 2) % 16) for (let j = 0; j < 2; j++) for (let q = 0; q < 2; q++) d.data[((y + j) * n + x + q) * 4 + 3] = 0;
   }
   g.putImageData(d, 0, 0); tallCache.set(key, c); return c;
 }

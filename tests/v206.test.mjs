@@ -21,16 +21,16 @@ await until(() => window.__dokdo.v2.season() != null, 30000);
 const st = await D(() => ({ avatar: window.__dokdo.state.avatar, party: window.__dokdo.state.party.map(m => m.uid), x: window.__dokdo.state.x, y: window.__dokdo.state.y }));
 assert.equal(st.avatar, 'boy'); assert.ok(st.party.includes('m-old-gull'), 'v2.05 저장의 동료(갈매기) 그대로'); assert.deepEqual([st.x, st.y], [36, 14], '저장한 자리');
 
-// ── 2. 보완팩 인물 시트(288×384 = 96 프레임 3×4) · 겨울만 -winter 파일 · 주소에 판 번호(?v=2.06) ──
+// ── 2. v2.07 도감판 인물 시트(576×768 = 192 프레임 3×4, res 4 → 원본 192를 최종 캔버스에 바로) · 주소에 판 번호 ──
 await D(() => window.__dokdo.v2.setSeason('summer')); await page.waitForTimeout(300);
-const boy = reqs.find(u => /characters\/explorer-boy\.png/.test(u)); assert.ok(boy && /\?v=2\.06/.test(boy), `캐시 갱신 주소: ${boy}`);
-const winterReq = reqs.find(u => /characters\/explorer-boy-winter\.png\?v=2\.06/.test(u)); assert.ok(winterReq, '겨울옷 시트를 따로 불러와요(키 끝 -winter)');
-const sheet = fs.readFileSync(path.join(root, 'dist/assets/scenery/v2/characters/explorer-boy-winter.png')); assert.deepEqual([sheet.readUInt32BE(16), sheet.readUInt32BE(20)], [288, 384]);
-for (const n of ['explorer-girl', 'explorer-boy', 'professor']) for (const w of ['', '-winter']) assert.ok(fs.readFileSync(path.join(root, `dist/assets/scenery/v2/characters/${n}${w}.png`)).equals(fs.readFileSync(path.join(root, `art/claude-patch-v206/v2-overlay/assets/scenery/v2/characters/${n}${w}.png`))), `${n}${w}: 받은 파일 그대로`);
-const meta = await D(async () => { const { V2 } = await import('./v2-data.js'); const a = V2.assets['explorer-girl']; return { fs: a.frame_size, pivot: a.pivot, col: a.collider.rect, anim: a.animations, files: a.files }; });
-assert.deepEqual(meta.fs, [48, 48]); assert.deepEqual(meta.pivot, [24, 46]); assert.deepEqual(meta.col, [18, 36, 12, 10]);
+const boy = reqs.find(u => /characters\/explorer-boy\.png/.test(u)); assert.ok(boy && /\?v=2\.0[67]/.test(boy), `캐시 갱신 주소: ${boy}`);
+assert.ok(!reqs.some(u => /characters\/[a-z-]+-winter\.png/.test(u)), '도감판엔 겨울옷이 없어 겨울 파일을 따로 부르지 않아요');
+const sheet = fs.readFileSync(path.join(root, 'dist/assets/scenery/v2/characters/explorer-boy.png')); assert.deepEqual([sheet.readUInt32BE(16), sheet.readUInt32BE(20)], [576, 768]);
+for (const n of ['explorer-girl', 'explorer-boy', 'professor', 'guard', 'researcher']) assert.ok(fs.readFileSync(path.join(root, `dist/assets/scenery/v2/characters/${n}.png`)).equals(fs.readFileSync(path.join(root, `art/motion-hd-v207/sheets/${n}.png`))), `${n}: 받은 파일 그대로`);
+const meta = await D(async () => { const { V2 } = await import('./v2-data.js'); const a = V2.assets['explorer-girl']; return { fs: a.frame_size, res: a.res, pivot: a.pivot, col: a.collider.rect, anim: a.animations, files: a.files }; });
+assert.deepEqual(meta.fs, [48, 48]); assert.equal(meta.res, 4); assert.deepEqual(meta.pivot, [24, 46]); assert.deepEqual(meta.col, [18, 36, 12, 10]);
 assert.deepEqual(meta.anim, { idle: [0], walk: [1, 0, 2, 0], frame_ms: 140 }, '정지 열 0, 걷기 [1,0,2,0] 140ms');
-assert.ok(meta.files.winter.endsWith('explorer-girl-winter') && meta.files.summer.endsWith('explorer-girl') && meta.files.spring === meta.files.summer, '겨울만 다른 파일');
+assert.ok(new Set(Object.values(meta.files)).size === 1, '네 계절 같은 시트');
 
 // ── 3. 도트는 늘 또렷하게, 기기 픽셀 정수 배율 ──
 await page.waitForTimeout(200); assert.equal(await D(() => window.__dokdo.v2.smoothing()), false, '사람 층 부드럽게 끔');
@@ -91,5 +91,5 @@ assert.equal(await D(() => window.__dokdo.v2.follower()), null, '잠수 중엔 �
 await page.keyboard.press('q'); await page.waitForTimeout(800); assert.equal(await D(() => window.__dokdo.people().filter(n => n.deep).length), 0, '물 위에선 안 보여요');
 
 assert.deepEqual(errors, [], '오류 없음');
-console.log(`PASS v2.06: v2.05 저장 불러오기, 보완팩 인물 시트·겨울옷 키·?v=2.06, 도트 또렷(K ${sc.K}), 동료 1.8~2.3칸·머리 겹침 없음(곧은 길·급회전·돌계단), 이름표 숨김/막힘 때 표시, 길 ${wild.length}마리→관찰→다른 자리 재생성, 잠수 ${deep.length}마리`);
+console.log(`PASS v2.06/v2.07: v2.05 저장 불러오기, 도감판 인물 시트(192, res 4)·?v, 도트 또렷(K ${sc.K}), 동료 1.8~2.3칸·머리 겹침 없음(곧은 길·급회전·돌계단), 이름표 숨김/막힘 때 표시, 길 ${wild.length}마리→관찰→다른 자리 재생성, 잠수 ${deep.length}마리`);
 await browser.close(); server.close();

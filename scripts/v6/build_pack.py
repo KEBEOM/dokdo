@@ -183,14 +183,44 @@ autotile('grass-dirt', base['grass'], base['dirt'], {'dark': .62, 'w': 2}, seaso
 pm = json.load(open(os.path.join(PATCH, 'manifest.json'), encoding='utf-8'))['pathOverlay']
 assert [pm['raw_mask_to_index'][str(i)] for i in range(256)] == [raw[str(i)] if isinstance(raw, dict) else raw[i] for i in range(256)], '길 오버레이 규칙표가 달라요'
 os.makedirs(os.path.join(OUT, 'tiles'), exist_ok=True)
-for ss in SEASONS: shutil.copyfile(os.path.join(PATCH, 'terrain', ss, 'path.png'), os.path.join(OUT, f'tiles/path-grass-{ss}.png'))  # 받은 파일 그대로
+def clean_path(src, dst):
+    # v2.07 길 안쪽 정리: 받은 길 오버레이의 가득 찬 칸에는 양옆 가장자리에 같은 자리의 진한 자갈 점이 있어서, 두 칸 이상 넓은 길에서 점선 줄무늬로 이어져요.
+    #  가장자리 테두리(투명한 곳에서 7px 안)는 그대로 두고, 그 안쪽의 진한 점만 바탕색으로 바꾼 뒤 아주 옅은 점을 드문드문 다시 찍어요.
+    im = np.asarray(Image.open(src).convert('RGBA')).copy(); H_, W_ = im.shape[:2]
+    for ty in range(0, H_, TA):
+        for tx in range(0, W_, TA):
+            t = im[ty:ty + TA, tx:tx + TA]; op = t[..., 3] > 0
+            if not op.any(): continue
+            far = op.copy()  # 투명한 곳에서 7px 넘게 떨어진 안쪽(칸 경계는 옆 칸으로 이어진다고 보고 가장자리를 늘려서 깎아요)
+            for _ in range(7):
+                q = np.pad(far, 1, mode='edge'); far = far & q[:-2, 1:-1] & q[2:, 1:-1] & q[1:-1, :-2] & q[1:-1, 2:]
+            cols = t[far][:, :3].astype(int)
+            if not len(cols): continue
+            vals, cnt = np.unique(cols, axis=0, return_counts=True); base_c = vals[cnt.argmax()]
+            dark = far & (t[..., :3].astype(int).sum(-1) < base_c.sum() - 18)
+            t[dark, :3] = base_c
+            for y_ in range(0, TA, 2):  # 옅은 점(2px = 월드 1px)
+                for x_ in range(0, TA, 2):
+                    h = ((x_ * 73856093) ^ (y_ * 19349663) ^ ((ty * 13 + tx) * 83492791)) & 1023
+                    if far[y_, x_] and h < 22: t[y_:y_ + 2, x_:x_ + 2, :3] = np.clip(base_c - 16, 0, 255)
+    Image.fromarray(im).save(dst)
+for ss in SEASONS: clean_path(os.path.join(PATCH, 'terrain', ss, 'path.png'), os.path.join(OUT, f'tiles/path-grass-{ss}.png'))  # 받은 오버레이 + 안쪽 자갈 줄무늬 정리
 manifest['autotiles']['path-grass'] = {'foreground': 'path-grass', 'background': 'grass', 'columns': 8, 'tile_count': 47, 'mask_to_index': m2i, 'raw_mask_to_index': raw,
                                        'season_overlay_files': {ss: f'tiles/path-grass-{ss}.png' for ss in SEASONS}}
-autotile('rock-grass', base['rock'], base['sand'], {'dark': .6, 'w': 2})
-autotile('shore-water', base['sand'], base['water'], {'dark': .86, 'foam': True})
+autotile('rock-grass', base['rock'], base['sand'], {'dark': .6, 'w': 2, 'rc': 19})  # v2.07 모서리를 크게 둥글려 계단처럼 각진 바위 둘레를 부드럽게
+autotile('shore-water', base['sand'], base['water'], {'dark': .86, 'foam': True, 'rc': 19})  # v2.07 해안선 모서리도 둥글게
 autotile('deep-water', base['water-deep'], base['water'], {'light': 1.18})
 autotile('seabed-rock-sand', seabed['seabed-rock'][0], seabed['seabed-sand'][0], {'dark': .62, 'w': 2})
 autotile('wall-floor', solid((58, 46, 64), 3, 1), base['floor-wood'], {'light': 1.5, 'e': 0, 'rc': 0, 'wobble': False})  # 방 벽 두께: 칸에 꽉, 곧은 테두리
+# v2.07 부두(콘크리트 선착장): 판 안쪽은 밋밋한 콘크리트 판(16px마다 줄눈), 물에 닿는 쪽만 밝은 턱 + 진한 테두리 — 08·11 항구 원화의 밝은 회색에 맞춰요
+def quay_texture():
+    rng_ = np.random.default_rng(11); t = np.zeros((TA, TA, 4), np.uint8); t[..., :3] = (196, 194, 204); t[..., 3] = 255
+    for y in range(0, TA, 2):
+        for x in range(0, TA, 2):
+            if rng_.random() < .06: t[y:y + 2, x:x + 2, :3] = (184, 182, 194)
+    t[::32, :, :3] = (170, 168, 182); t[:, ::32, :3] = (176, 174, 188); t[1::32, :, :3] = (214, 212, 222)
+    return Image.fromarray(t)
+autotile('dock-quay', quay_texture(), base['water'], {'dark': .55, 'w': 2, 'e': 0, 'rc': 2, 'wobble': False})
 autotile('rug-floor', rug_in, base['floor-wood'], {'dark': .55, 'w': 2, 'e': 4, 'rc': 3, 'wobble': False})
 
 # ── 인물 ────────────────────────────────────────────────────────────────────
@@ -227,22 +257,21 @@ def char_asset(aid, img):
     rel = save(img, f'characters/{aid}.png')
     A[aid] = {'category': 'character', 'frame_size': [48, 48], 'pivot': [24, 46], 'layout': {'columns': 3, 'rows': 4, 'directions': ['down', 'left', 'right', 'up']},
               'animations': {'idle': [0], 'walk': [1, 0, 2, 0], 'frame_ms': 140}, 'collider': {'type': 'rect', 'rect': [18, 36, 12, 10]}, 'layer': 'actors', 'season_files': seasons_of(rel)}
-# v2.06 탐험대원 둘·박사 = 보완팩 v2-overlay 시트(288×384, 프레임 96 = 논리 48, 발을 맞추려 2px 올린 것). 겨울만 겨울옷 파일(키 끝 -winter)
-OV = 'v2-overlay/assets/scenery/v2/characters'
-for aid in ('explorer-girl', 'explorer-boy', 'professor'):
-    char_asset(aid, patch(f'{OV}/{aid}.png'))
-    for src, dst in ((f'{aid}.png', f'characters/{aid}.png'), (f'{aid}-winter.png', f'characters/{aid}-winter.png')):  # 받은 파일 그대로(바이트 동일)
-        shutil.copyfile(os.path.join(PATCH, OV, src), os.path.join(OUT, dst))
-    A[aid]['season_files']['winter'] = f'characters/{aid}-winter.png'
-# 임시 주민(새 그림이 올 때까지): 새 시트의 옷 색만 바꿔요(팔레트 그대로 바꿔서 점이 깨지지 않게, 크기도 그대로) — temp: true
-TEMP = {'guide': ('explorer-girl', [(5, 45, .55, .3, 78, .9, .85)]),                                  # 주황 → 올리브
-        'guard': ('explorer-boy', [(5, 45, .55, .3, 218, .75, .62), (60, 160, .25, .15, 210, .15, .9)]),  # 주황 → 남색, 초록 배낭 → 회색
-        'fisher': ('explorer-boy', [(5, 45, .55, .3, 50, 1.05, 1.08)]),                                # 주황 → 노란 우비
-        'grandma': ('explorer-girl', [(200, 290, .12, 0, 0, 0, 1.9), (5, 45, .55, .3, 290, .7, .9)]),    # 남색 머리 → 회색, 주황 → 보라
-        'child': ('explorer-boy', [(5, 45, .55, .3, 2, .95, 1.0)])}                                    # 주황 → 빨강
-for aid, (src, rules) in TEMP.items():
-    char_asset(aid, hue_map(rules)(patch(f'{OV}/{src}.png'))); A[aid]['temp'] = True
-    A[aid]['season_files']['winter'] = save(hue_map(rules)(patch(f'{OV}/{src}-winter.png')), f'characters/{aid}-winter.png')
+# v2.07 인물 = 도감판 32명 팩(dokdo-motion-hd, art/motion-hd-v207, 읽기 전용): sheets/ 576×768(3열 × 4행, 프레임 192 = 논리 48의 4배), 발 기준 [24,46](텍스처 [96,184]).
+#  받은 파일 그대로 복사하고 res 4로 등록 → 게임이 원본 텍스처의 192×192를 최종 캔버스에 바로 그려요(중간 축소·확대 없음). loop4/는 같은 그림이라 불러오지 않아요.
+#  팩에 겨울옷이 없어 네 계절 같은 시트(v2.06 겨울옷은 그림체가 달라 뺐어요). 지도에 실제로 나오는 사람만 불러와요(나머지 20명은 art/에 그대로).
+HD = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'motion-hd-v207')
+HD_MAN = json.load(open(os.path.join(HD, 'manifest.json'), encoding='utf-8'))
+assert HD_MAN['frame_size'] == [192, 192] and HD_MAN['logical_size'] == [48, 48] and HD_MAN['logical_pivot'] == [24, 46] and HD_MAN['walk'] == [1, 0, 2, 0] and HD_MAN['frame_ms'] == 140
+HD_USED = ['explorer-girl', 'explorer-boy', 'professor', 'child', 'guide', 'guard', 'fisher', 'grandma', 'researcher', 'photographer', 'tourist', 'lighthouse']
+for act in HD_MAN['actors']:
+    aid = act['id']
+    if aid not in HD_USED: continue
+    os.makedirs(os.path.join(OUT, 'characters'), exist_ok=True); shutil.copyfile(os.path.join(HD, act['file']), os.path.join(OUT, f'characters/{aid}.png'))
+    A[aid] = {'category': 'character', 'res': HD_MAN['scale'], 'frame_size': [48, 48], 'pivot': [24, 46], 'layout': {'columns': 3, 'rows': 4, 'directions': HD_MAN['rows']},
+              'animations': {'idle': [HD_MAN['idle']], 'walk': HD_MAN['walk'], 'frame_ms': HD_MAN['frame_ms']}, 'collider': {'type': 'rect', 'rect': [18, 36, 12, 10]}, 'layer': 'actors',
+              'season_files': {ss: f'characters/{aid}.png' for ss in SEASONS}, 'label': act['label'], 'source': 'dokdo-motion-hd/' + act['file']}
+assert all(a in A for a in HD_USED)
 
 # ── 건물(문 닫힘·열림 → 4장면) ─────────────────────────────────────────────
 DOOR_ART = 104

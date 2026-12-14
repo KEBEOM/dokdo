@@ -1,0 +1,277 @@
+{
+  "name": "독도 탐험대 · 도감판 걷기",
+  "scale": 4,
+  "tile_size": 32,
+  "frame_size": [
+    192,
+    192
+  ],
+  "pivot": [
+    96,
+    184
+  ],
+  "logical_size": [
+    48,
+    48
+  ],
+  "logical_pivot": [
+    24,
+    46
+  ],
+  "rows": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "columns": 3,
+  "walk": [
+    1,
+    0,
+    2,
+    0
+  ],
+  "idle": 0,
+  "frame_ms": 140,
+  "loop4": {
+    "columns": 4,
+    "walk": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "frames_from_main": [
+      0,
+      1,
+      0,
+      2
+    ]
+  },
+  "actors": [
+    {
+      "id": "explorer-girl",
+      "label": "여학생 대원",
+      "file": "sheets/explorer-girl.png",
+      "loop4": "loop4/explorer-girl.png",
+      "right_mirrored": false
+    },
+    {
+      "id": "explorer-boy",
+      "label": "남학생 대원",
+      "file": "sheets/explorer-boy.png",
+      "loop4": "loop4/explorer-boy.png",
+      "right_mirrored": false
+    },
+    {
+      "id": "professor",
+      "label": "김 박사",
+      "file": "sheets/professor.png",
+      "loop4": "loop4/professor.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "child",
+      "label": "마을 어린이",
+      "file": "sheets/child.png",
+      "loop4": "loop4/child.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "guide",
+      "label": "섬 해설사",
+      "file": "sheets/guide.png",
+      "loop4": "loop4/guide.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "guard",
+      "label": "안전요원",
+      "file": "sheets/guard.png",
+      "loop4": "loop4/guard.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "fisher",
+      "label": "어부",
+      "file": "sheets/fisher.png",
+      "loop4": "loop4/fisher.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "grandma",
+      "label": "마을 할머니",
+      "file": "sheets/grandma.png",
+      "loop4": "loop4/grandma.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "captain",
+      "label": "여객선 선장",
+      "file": "sheets/captain.png",
+      "loop4": "loop4/captain.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "deckhand",
+      "label": "갑판원",
+      "file": "sheets/deckhand.png",
+      "loop4": "loop4/deckhand.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "diver",
+      "label": "잠수 조사원",
+      "file": "sheets/diver.png",
+      "loop4": "loop4/diver.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "lighthouse",
+      "label": "등대지기",
+      "file": "sheets/lighthouse.png",
+      "loop4": "loop4/lighthouse.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "researcher",
+      "label": "해양 연구원",
+      "file": "sheets/researcher.png",
+      "loop4": "loop4/researcher.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "birder",
+      "label": "조류 관찰가",
+      "file": "sheets/birder.png",
+      "loop4": "loop4/birder.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "botanist",
+      "label": "식물 연구원",
+      "file": "sheets/botanist.png",
+      "loop4": "loop4/botanist.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "photographer",
+      "label": "사진가",
+      "file": "sheets/photographer.png",
+      "loop4": "loop4/photographer.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "teacher",
+      "label": "인솔 교사",
+      "file": "sheets/teacher.png",
+      "loop4": "loop4/teacher.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "student-a",
+      "label": "기록 담당",
+      "file": "sheets/student-a.png",
+      "loop4": "loop4/student-a.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "student-b",
+      "label": "관찰 담당",
+      "file": "sheets/student-b.png",
+      "loop4": "loop4/student-b.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "student-c",
+      "label": "채집 담당",
+      "file": "sheets/student-c.png",
+      "loop4": "loop4/student-c.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "shopkeeper",
+      "label": "가게 주인",
+      "file": "sheets/shopkeeper.png",
+      "loop4": "loop4/shopkeeper.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "chef",
+      "label": "식당 요리사",
+      "file": "sheets/chef.png",
+      "loop4": "loop4/chef.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "grandpa",
+      "label": "마을 할아버지",
+      "file": "sheets/grandpa.png",
+      "loop4": "loop4/grandpa.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "postman",
+      "label": "우편 배달원",
+      "file": "sheets/postman.png",
+      "loop4": "loop4/postman.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "hiker",
+      "label": "등산객",
+      "file": "sheets/hiker.png",
+      "loop4": "loop4/hiker.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "tourist",
+      "label": "여행객",
+      "file": "sheets/tourist.png",
+      "loop4": "loop4/tourist.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "villain-grunt-m",
+      "label": "몽땅랜드 직원 준",
+      "file": "sheets/villain-grunt-m.png",
+      "loop4": "loop4/villain-grunt-m.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "villain-grunt-f",
+      "label": "몽땅랜드 직원 린",
+      "file": "sheets/villain-grunt-f.png",
+      "loop4": "loop4/villain-grunt-f.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "villain-exec-ink",
+      "label": "잉크 팀장",
+      "file": "sheets/villain-exec-ink.png",
+      "loop4": "loop4/villain-exec-ink.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "villain-exec-crimson",
+      "label": "크림슨 팀장",
+      "file": "sheets/villain-exec-crimson.png",
+      "loop4": "loop4/villain-exec-crimson.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "villain-exec-indigo",
+      "label": "인디고 팀장",
+      "file": "sheets/villain-exec-indigo.png",
+      "loop4": "loop4/villain-exec-indigo.png",
+      "right_mirrored": true
+    },
+    {
+      "id": "villain-leader",
+      "label": "백무 사장",
+      "file": "sheets/villain-leader.png",
+      "loop4": "loop4/villain-leader.png",
+      "right_mirrored": true
+    }
+  ]
+}

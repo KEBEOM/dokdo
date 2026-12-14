@@ -1,0 +1,21 @@
+{
+  "actors": 32,
+  "main_frames": 384,
+  "loop4_cells": 512,
+  "distinct_frames": 384,
+  "lowest_opaque_rows": [
+    183
+  ],
+  "transparent_margin": true,
+  "matching_layouts": true,
+  "canvas_movement_cases": 128,
+  "real_browser_tested": false,
+  "node_canvas_html_controls": [
+    "32 selections",
+    "keyboard",
+    "drag",
+    "direction pad",
+    "zoom",
+    "reset"
+  ]
+}
