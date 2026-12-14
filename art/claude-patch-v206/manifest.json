@@ -1,0 +1,1084 @@
+{
+  "schema": "dokdo-claude-patch/1.0",
+  "base": "dokdo-assets/3.0",
+  "assets": {
+    "explorer-girl": {
+      "category": "character",
+      "frame_size": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        94
+      ],
+      "collider": {
+        "type": "rect",
+        "rect": [
+          36,
+          76,
+          24,
+          18
+        ]
+      },
+      "layer": "actors",
+      "placement_scope": "common",
+      "season_files": {
+        "spring": "characters/explorer-girl/spring.png",
+        "summer": "characters/explorer-girl/summer.png",
+        "autumn": "characters/explorer-girl/autumn.png",
+        "winter": "characters/explorer-girl/winter.png"
+      },
+      "season_policy": "winter-outfit; spring/summer/autumn shared field clothes",
+      "layout": {
+        "columns": 3,
+        "rows": 4,
+        "directions": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ]
+      },
+      "animations": {
+        "idle": [
+          0
+        ],
+        "walk": [
+          1,
+          0,
+          2,
+          0
+        ],
+        "frame_ms": 140
+      },
+      "logical48": {
+        "spring": "logical48/explorer-girl/spring.png",
+        "summer": "logical48/explorer-girl/summer.png",
+        "autumn": "logical48/explorer-girl/autumn.png",
+        "winter": "logical48/explorer-girl/winter.png"
+      },
+      "logical_pivot": [
+        24,
+        47
+      ],
+      "logical_collider": [
+        18,
+        38,
+        12,
+        9
+      ]
+    },
+    "explorer-boy": {
+      "category": "character",
+      "frame_size": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        94
+      ],
+      "collider": {
+        "type": "rect",
+        "rect": [
+          36,
+          76,
+          24,
+          18
+        ]
+      },
+      "layer": "actors",
+      "placement_scope": "common",
+      "season_files": {
+        "spring": "characters/explorer-boy/spring.png",
+        "summer": "characters/explorer-boy/summer.png",
+        "autumn": "characters/explorer-boy/autumn.png",
+        "winter": "characters/explorer-boy/winter.png"
+      },
+      "season_policy": "winter-outfit; spring/summer/autumn shared field clothes",
+      "layout": {
+        "columns": 3,
+        "rows": 4,
+        "directions": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ]
+      },
+      "animations": {
+        "idle": [
+          0
+        ],
+        "walk": [
+          1,
+          0,
+          2,
+          0
+        ],
+        "frame_ms": 140
+      },
+      "logical48": {
+        "spring": "logical48/explorer-boy/spring.png",
+        "summer": "logical48/explorer-boy/summer.png",
+        "autumn": "logical48/explorer-boy/autumn.png",
+        "winter": "logical48/explorer-boy/winter.png"
+      },
+      "logical_pivot": [
+        24,
+        47
+      ],
+      "logical_collider": [
+        18,
+        38,
+        12,
+        9
+      ]
+    },
+    "professor": {
+      "category": "character",
+      "frame_size": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        94
+      ],
+      "collider": {
+        "type": "rect",
+        "rect": [
+          36,
+          76,
+          24,
+          18
+        ]
+      },
+      "layer": "actors",
+      "placement_scope": "common",
+      "season_files": {
+        "spring": "characters/professor/spring.png",
+        "summer": "characters/professor/summer.png",
+        "autumn": "characters/professor/autumn.png",
+        "winter": "characters/professor/winter.png"
+      },
+      "season_policy": "winter-outfit; spring/summer/autumn shared field clothes",
+      "layout": {
+        "columns": 3,
+        "rows": 4,
+        "directions": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ]
+      },
+      "animations": {
+        "idle": [
+          0
+        ],
+        "walk": [
+          1,
+          0,
+          2,
+          0
+        ],
+        "frame_ms": 140
+      },
+      "logical48": {
+        "spring": "logical48/professor/spring.png",
+        "summer": "logical48/professor/summer.png",
+        "autumn": "logical48/professor/autumn.png",
+        "winter": "logical48/professor/winter.png"
+      },
+      "logical_pivot": [
+        24,
+        47
+      ],
+      "logical_collider": [
+        18,
+        38,
+        12,
+        9
+      ]
+    },
+    "tree-broadleaf": {
+      "category": "prop",
+      "frame_size": [
+        128,
+        192
+      ],
+      "pivot": [
+        64,
+        188
+      ],
+      "collider": {
+        "type": "rect",
+        "rect": [
+          32,
+          161,
+          64,
+          27
+        ]
+      },
+      "layer": "objects",
+      "placement_scope": "ulleung",
+      "season_files": {
+        "spring": "props/tree-broadleaf/spring.png",
+        "summer": "props/tree-broadleaf/summer.png",
+        "autumn": "props/tree-broadleaf/autumn.png",
+        "winter": "props/tree-broadleaf/winter.png"
+      },
+      "season_policy": "imagegen-seasonal",
+      "layout": {
+        "columns": 1,
+        "rows": 1
+      }
+    },
+    "flowers-yellow": {
+      "category": "prop",
+      "frame_size": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        60
+      ],
+      "collider": null,
+      "layer": "objects",
+      "placement_scope": "ulleung",
+      "season_files": {
+        "spring": "props/flowers-yellow/spring.png",
+        "summer": "props/flowers-yellow/summer.png",
+        "autumn": "props/flowers-yellow/autumn.png",
+        "winter": "props/flowers-yellow/winter.png"
+      },
+      "season_policy": "selective-vegetation-palette",
+      "layout": {
+        "columns": 1,
+        "rows": 1
+      }
+    },
+    "shrub": {
+      "category": "prop",
+      "frame_size": [
+        96,
+        64
+      ],
+      "pivot": [
+        48,
+        60
+      ],
+      "collider": {
+        "type": "rect",
+        "rect": [
+          24,
+          51,
+          48,
+          9
+        ]
+      },
+      "layer": "objects",
+      "placement_scope": "common",
+      "season_files": {
+        "spring": "props/shrub/spring.png",
+        "summer": "props/shrub/summer.png",
+        "autumn": "props/shrub/autumn.png",
+        "winter": "props/shrub/winter.png"
+      },
+      "season_policy": "imagegen-seasonal",
+      "layout": {
+        "columns": 1,
+        "rows": 1
+      }
+    },
+    "boulder": {
+      "category": "prop",
+      "frame_size": [
+        96,
+        64
+      ],
+      "pivot": [
+        48,
+        60
+      ],
+      "collider": {
+        "type": "rect",
+        "rect": [
+          24,
+          51,
+          48,
+          9
+        ]
+      },
+      "layer": "objects",
+      "placement_scope": "common",
+      "season_files": {
+        "spring": "props/boulder/spring.png",
+        "summer": "props/boulder/summer.png",
+        "autumn": "props/boulder/autumn.png",
+        "winter": "props/boulder/winter.png"
+      },
+      "season_policy": "imagegen-seasonal",
+      "layout": {
+        "columns": 1,
+        "rows": 1
+      }
+    },
+    "sign-blank": {
+      "category": "prop",
+      "frame_size": [
+        64,
+        96
+      ],
+      "pivot": [
+        32,
+        92
+      ],
+      "collider": {
+        "type": "rect",
+        "rect": [
+          16,
+          79,
+          32,
+          13
+        ]
+      },
+      "layer": "objects",
+      "placement_scope": "coast",
+      "season_files": {
+        "spring": "props/sign-blank/spring.png",
+        "summer": "props/sign-blank/summer.png",
+        "autumn": "props/sign-blank/autumn.png",
+        "winter": "props/sign-blank/winter.png"
+      },
+      "season_policy": "selective-vegetation-palette",
+      "layout": {
+        "columns": 1,
+        "rows": 1
+      }
+    },
+    "grass-ledge-middle": {
+      "category": "prop",
+      "frame_size": [
+        128,
+        128
+      ],
+      "pivot": [
+        64,
+        124
+      ],
+      "collider": null,
+      "layer": "objects",
+      "placement_scope": "common",
+      "season_files": {
+        "spring": "props/grass-ledge-middle/spring.png",
+        "summer": "props/grass-ledge-middle/summer.png",
+        "autumn": "props/grass-ledge-middle/autumn.png",
+        "winter": "props/grass-ledge-middle/winter.png"
+      },
+      "season_policy": "selective-vegetation-palette",
+      "layout": {
+        "columns": 1,
+        "rows": 1
+      }
+    },
+    "grass-ledge-left": {
+      "category": "prop",
+      "frame_size": [
+        128,
+        128
+      ],
+      "pivot": [
+        64,
+        124
+      ],
+      "collider": null,
+      "layer": "objects",
+      "placement_scope": "common",
+      "season_files": {
+        "spring": "props/grass-ledge-left/spring.png",
+        "summer": "props/grass-ledge-left/summer.png",
+        "autumn": "props/grass-ledge-left/autumn.png",
+        "winter": "props/grass-ledge-left/winter.png"
+      },
+      "season_policy": "selective-vegetation-palette",
+      "layout": {
+        "columns": 1,
+        "rows": 1
+      }
+    },
+    "grass-ledge-right": {
+      "category": "prop",
+      "frame_size": [
+        128,
+        128
+      ],
+      "pivot": [
+        64,
+        124
+      ],
+      "collider": null,
+      "layer": "objects",
+      "placement_scope": "common",
+      "season_files": {
+        "spring": "props/grass-ledge-right/spring.png",
+        "summer": "props/grass-ledge-right/summer.png",
+        "autumn": "props/grass-ledge-right/autumn.png",
+        "winter": "props/grass-ledge-right/winter.png"
+      },
+      "season_policy": "selective-vegetation-palette",
+      "layout": {
+        "columns": 1,
+        "rows": 1
+      }
+    },
+    "stairs-north": {
+      "category": "prop",
+      "frame_size": [
+        128,
+        128
+      ],
+      "pivot": [
+        64,
+        124
+      ],
+      "collider": null,
+      "layer": "objects",
+      "placement_scope": "common",
+      "season_files": {
+        "spring": "props/stairs-north/spring.png",
+        "summer": "props/stairs-north/summer.png",
+        "autumn": "props/stairs-north/autumn.png",
+        "winter": "props/stairs-north/winter.png"
+      },
+      "season_policy": "selective-vegetation-palette",
+      "layout": {
+        "columns": 1,
+        "rows": 1
+      },
+      "walkable": true,
+      "high_direction": "north",
+      "rotation_allowed": false
+    },
+    "stairs-east": {
+      "category": "prop",
+      "frame_size": [
+        128,
+        128
+      ],
+      "pivot": [
+        64,
+        124
+      ],
+      "collider": null,
+      "layer": "objects",
+      "placement_scope": "common",
+      "season_files": {
+        "spring": "props/stairs-east/spring.png",
+        "summer": "props/stairs-east/summer.png",
+        "autumn": "props/stairs-east/autumn.png",
+        "winter": "props/stairs-east/winter.png"
+      },
+      "season_policy": "selective-vegetation-palette",
+      "layout": {
+        "columns": 1,
+        "rows": 1
+      },
+      "walkable": true,
+      "high_direction": "east",
+      "rotation_allowed": false
+    },
+    "stairs-west": {
+      "category": "prop",
+      "frame_size": [
+        128,
+        128
+      ],
+      "pivot": [
+        64,
+        124
+      ],
+      "collider": null,
+      "layer": "objects",
+      "placement_scope": "common",
+      "season_files": {
+        "spring": "props/stairs-west/spring.png",
+        "summer": "props/stairs-west/summer.png",
+        "autumn": "props/stairs-west/autumn.png",
+        "winter": "props/stairs-west/winter.png"
+      },
+      "season_policy": "selective-vegetation-palette",
+      "layout": {
+        "columns": 1,
+        "rows": 1
+      },
+      "walkable": true,
+      "high_direction": "west",
+      "rotation_allowed": false
+    },
+    "ramp-north": {
+      "category": "prop",
+      "frame_size": [
+        128,
+        128
+      ],
+      "pivot": [
+        64,
+        124
+      ],
+      "collider": null,
+      "layer": "objects",
+      "placement_scope": "common",
+      "season_files": {
+        "spring": "props/ramp-north/spring.png",
+        "summer": "props/ramp-north/summer.png",
+        "autumn": "props/ramp-north/autumn.png",
+        "winter": "props/ramp-north/winter.png"
+      },
+      "season_policy": "selective-vegetation-palette",
+      "layout": {
+        "columns": 1,
+        "rows": 1
+      },
+      "walkable": true,
+      "high_direction": "north",
+      "rotation_allowed": false
+    },
+    "ramp-east": {
+      "category": "prop",
+      "frame_size": [
+        128,
+        128
+      ],
+      "pivot": [
+        64,
+        124
+      ],
+      "collider": null,
+      "layer": "objects",
+      "placement_scope": "common",
+      "season_files": {
+        "spring": "props/ramp-east/spring.png",
+        "summer": "props/ramp-east/summer.png",
+        "autumn": "props/ramp-east/autumn.png",
+        "winter": "props/ramp-east/winter.png"
+      },
+      "season_policy": "selective-vegetation-palette",
+      "layout": {
+        "columns": 1,
+        "rows": 1
+      },
+      "walkable": true,
+      "high_direction": "east",
+      "rotation_allowed": false
+    },
+    "coastal-grass-a": {
+      "category": "prop",
+      "frame_size": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        60
+      ],
+      "collider": null,
+      "layer": "objects",
+      "placement_scope": "dokdo",
+      "season_files": {
+        "spring": "props/coastal-grass-a/spring.png",
+        "summer": "props/coastal-grass-a/summer.png",
+        "autumn": "props/coastal-grass-a/autumn.png",
+        "winter": "props/coastal-grass-a/winter.png"
+      },
+      "season_policy": "selective-vegetation-palette",
+      "layout": {
+        "columns": 1,
+        "rows": 1
+      }
+    },
+    "coastal-grass-b": {
+      "category": "prop",
+      "frame_size": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        60
+      ],
+      "collider": null,
+      "layer": "objects",
+      "placement_scope": "dokdo",
+      "season_files": {
+        "spring": "props/coastal-grass-b/spring.png",
+        "summer": "props/coastal-grass-b/summer.png",
+        "autumn": "props/coastal-grass-b/autumn.png",
+        "winter": "props/coastal-grass-b/winter.png"
+      },
+      "season_policy": "selective-vegetation-palette",
+      "layout": {
+        "columns": 1,
+        "rows": 1
+      }
+    },
+    "coastal-drygrass": {
+      "category": "prop",
+      "frame_size": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        60
+      ],
+      "collider": null,
+      "layer": "objects",
+      "placement_scope": "dokdo",
+      "season_files": {
+        "spring": "props/coastal-drygrass/spring.png",
+        "summer": "props/coastal-drygrass/summer.png",
+        "autumn": "props/coastal-drygrass/autumn.png",
+        "winter": "props/coastal-drygrass/winter.png"
+      },
+      "season_policy": "selective-vegetation-palette",
+      "layout": {
+        "columns": 1,
+        "rows": 1
+      }
+    },
+    "coastal-shrub": {
+      "category": "prop",
+      "frame_size": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        60
+      ],
+      "collider": {
+        "type": "rect",
+        "rect": [
+          16,
+          51,
+          32,
+          9
+        ]
+      },
+      "layer": "objects",
+      "placement_scope": "dokdo",
+      "season_files": {
+        "spring": "props/coastal-shrub/spring.png",
+        "summer": "props/coastal-shrub/summer.png",
+        "autumn": "props/coastal-shrub/autumn.png",
+        "winter": "props/coastal-shrub/winter.png"
+      },
+      "season_policy": "selective-vegetation-palette",
+      "layout": {
+        "columns": 1,
+        "rows": 1
+      }
+    },
+    "coastal-aster-a": {
+      "category": "prop",
+      "frame_size": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        60
+      ],
+      "collider": {
+        "type": "rect",
+        "rect": [
+          16,
+          51,
+          32,
+          9
+        ]
+      },
+      "layer": "objects",
+      "placement_scope": "dokdo",
+      "season_files": {
+        "spring": "props/coastal-aster-a/spring.png",
+        "summer": "props/coastal-aster-a/summer.png",
+        "autumn": "props/coastal-aster-a/autumn.png",
+        "winter": "props/coastal-aster-a/winter.png"
+      },
+      "season_policy": "selective-vegetation-palette",
+      "layout": {
+        "columns": 1,
+        "rows": 1
+      }
+    },
+    "coastal-sedum-a": {
+      "category": "prop",
+      "frame_size": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        60
+      ],
+      "collider": {
+        "type": "rect",
+        "rect": [
+          16,
+          51,
+          32,
+          9
+        ]
+      },
+      "layer": "objects",
+      "placement_scope": "dokdo",
+      "season_files": {
+        "spring": "props/coastal-sedum-a/spring.png",
+        "summer": "props/coastal-sedum-a/summer.png",
+        "autumn": "props/coastal-sedum-a/autumn.png",
+        "winter": "props/coastal-sedum-a/winter.png"
+      },
+      "season_policy": "selective-vegetation-palette",
+      "layout": {
+        "columns": 1,
+        "rows": 1
+      }
+    }
+  },
+  "seasons": [
+    "spring",
+    "summer",
+    "autumn",
+    "winter"
+  ],
+  "tile_size": 64,
+  "logical_tile_size": 32,
+  "pathOverlay": {
+    "tile_count": 47,
+    "columns": 8,
+    "raw_mask_to_index": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4,
+      "5": 5,
+      "6": 6,
+      "7": 7,
+      "8": 8,
+      "9": 9,
+      "10": 10,
+      "11": 11,
+      "12": 12,
+      "13": 13,
+      "14": 14,
+      "15": 15,
+      "16": 0,
+      "17": 1,
+      "18": 2,
+      "19": 16,
+      "20": 4,
+      "21": 5,
+      "22": 6,
+      "23": 17,
+      "24": 8,
+      "25": 9,
+      "26": 10,
+      "27": 18,
+      "28": 12,
+      "29": 13,
+      "30": 14,
+      "31": 19,
+      "32": 0,
+      "33": 1,
+      "34": 2,
+      "35": 3,
+      "36": 4,
+      "37": 5,
+      "38": 20,
+      "39": 21,
+      "40": 8,
+      "41": 9,
+      "42": 10,
+      "43": 11,
+      "44": 12,
+      "45": 13,
+      "46": 22,
+      "47": 23,
+      "48": 0,
+      "49": 1,
+      "50": 2,
+      "51": 16,
+      "52": 4,
+      "53": 5,
+      "54": 20,
+      "55": 24,
+      "56": 8,
+      "57": 9,
+      "58": 10,
+      "59": 18,
+      "60": 12,
+      "61": 13,
+      "62": 22,
+      "63": 25,
+      "64": 0,
+      "65": 1,
+      "66": 2,
+      "67": 3,
+      "68": 4,
+      "69": 5,
+      "70": 6,
+      "71": 7,
+      "72": 8,
+      "73": 9,
+      "74": 10,
+      "75": 11,
+      "76": 26,
+      "77": 27,
+      "78": 28,
+      "79": 29,
+      "80": 0,
+      "81": 1,
+      "82": 2,
+      "83": 16,
+      "84": 4,
+      "85": 5,
+      "86": 6,
+      "87": 17,
+      "88": 8,
+      "89": 9,
+      "90": 10,
+      "91": 18,
+      "92": 26,
+      "93": 27,
+      "94": 28,
+      "95": 30,
+      "96": 0,
+      "97": 1,
+      "98": 2,
+      "99": 3,
+      "100": 4,
+      "101": 5,
+      "102": 20,
+      "103": 21,
+      "104": 8,
+      "105": 9,
+      "106": 10,
+      "107": 11,
+      "108": 26,
+      "109": 27,
+      "110": 31,
+      "111": 32,
+      "112": 0,
+      "113": 1,
+      "114": 2,
+      "115": 16,
+      "116": 4,
+      "117": 5,
+      "118": 20,
+      "119": 24,
+      "120": 8,
+      "121": 9,
+      "122": 10,
+      "123": 18,
+      "124": 26,
+      "125": 27,
+      "126": 31,
+      "127": 33,
+      "128": 0,
+      "129": 1,
+      "130": 2,
+      "131": 3,
+      "132": 4,
+      "133": 5,
+      "134": 6,
+      "135": 7,
+      "136": 8,
+      "137": 34,
+      "138": 10,
+      "139": 35,
+      "140": 12,
+      "141": 36,
+      "142": 14,
+      "143": 37,
+      "144": 0,
+      "145": 1,
+      "146": 2,
+      "147": 16,
+      "148": 4,
+      "149": 5,
+      "150": 6,
+      "151": 17,
+      "152": 8,
+      "153": 34,
+      "154": 10,
+      "155": 38,
+      "156": 12,
+      "157": 36,
+      "158": 14,
+      "159": 39,
+      "160": 0,
+      "161": 1,
+      "162": 2,
+      "163": 3,
+      "164": 4,
+      "165": 5,
+      "166": 20,
+      "167": 21,
+      "168": 8,
+      "169": 34,
+      "170": 10,
+      "171": 35,
+      "172": 12,
+      "173": 36,
+      "174": 22,
+      "175": 40,
+      "176": 0,
+      "177": 1,
+      "178": 2,
+      "179": 16,
+      "180": 4,
+      "181": 5,
+      "182": 20,
+      "183": 24,
+      "184": 8,
+      "185": 34,
+      "186": 10,
+      "187": 38,
+      "188": 12,
+      "189": 36,
+      "190": 22,
+      "191": 41,
+      "192": 0,
+      "193": 1,
+      "194": 2,
+      "195": 3,
+      "196": 4,
+      "197": 5,
+      "198": 6,
+      "199": 7,
+      "200": 8,
+      "201": 34,
+      "202": 10,
+      "203": 35,
+      "204": 26,
+      "205": 42,
+      "206": 28,
+      "207": 43,
+      "208": 0,
+      "209": 1,
+      "210": 2,
+      "211": 16,
+      "212": 4,
+      "213": 5,
+      "214": 6,
+      "215": 17,
+      "216": 8,
+      "217": 34,
+      "218": 10,
+      "219": 38,
+      "220": 26,
+      "221": 42,
+      "222": 28,
+      "223": 44,
+      "224": 0,
+      "225": 1,
+      "226": 2,
+      "227": 3,
+      "228": 4,
+      "229": 5,
+      "230": 20,
+      "231": 21,
+      "232": 8,
+      "233": 34,
+      "234": 10,
+      "235": 35,
+      "236": 26,
+      "237": 42,
+      "238": 31,
+      "239": 45,
+      "240": 0,
+      "241": 1,
+      "242": 2,
+      "243": 16,
+      "244": 4,
+      "245": 5,
+      "246": 20,
+      "247": 24,
+      "248": 8,
+      "249": 34,
+      "250": 10,
+      "251": 38,
+      "252": 26,
+      "253": 42,
+      "254": 31,
+      "255": 46
+    },
+    "mask_to_index": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4,
+      "5": 5,
+      "6": 6,
+      "7": 7,
+      "8": 8,
+      "9": 9,
+      "10": 10,
+      "11": 11,
+      "12": 12,
+      "13": 13,
+      "14": 14,
+      "15": 15,
+      "19": 16,
+      "23": 17,
+      "27": 18,
+      "31": 19,
+      "38": 20,
+      "39": 21,
+      "46": 22,
+      "47": 23,
+      "55": 24,
+      "63": 25,
+      "76": 26,
+      "77": 27,
+      "78": 28,
+      "79": 29,
+      "95": 30,
+      "110": 31,
+      "111": 32,
+      "127": 33,
+      "137": 34,
+      "139": 35,
+      "141": 36,
+      "143": 37,
+      "155": 38,
+      "159": 39,
+      "175": 40,
+      "191": 41,
+      "205": 42,
+      "207": 43,
+      "223": 44,
+      "239": 45,
+      "255": 46
+    },
+    "files": {
+      "spring": "terrain/spring/path.png",
+      "summer": "terrain/summer/path.png",
+      "autumn": "terrain/autumn/path.png",
+      "winter": "terrain/winter/path.png"
+    }
+  },
+  "usan": {
+    "atlas": "usan/atlas.json",
+    "sprites": "usan/dots.png",
+    "species": "usan/species.json",
+    "module": "usan/place.mjs"
+  }
+}

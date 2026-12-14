@@ -6,7 +6,7 @@
 //  · 사람 48×48(발 [24,46]) 보행 [1,0,2,0] 140ms · 건물은 계절별 4장면 문 열기 [0,1,2,3] 110ms
 //  · 계절: 네 계절 그림을 다 불러 둔 뒤 한 프레임에서 바꿔요(섞이지 않게). 흰 필터로 겨울을 흉내 내지 않아요.
 //  · 그림은 모두 원래 크기(1배) — 화면 확대는 game.js가 정수 배율로 해요. 임의 축척 없음.
-import { assetImage } from './assets.js';
+import { assetImage, devSnap } from './assets.js';
 import { V2 } from './v2-data.js';
 import { TILE_CODES as TC } from './maps.js';
 
@@ -38,7 +38,7 @@ const fileOf = (id, s = shown) => A[id]?.files?.[s];
 
 // ── 그리기 도구: 원래 크기, 정수 자리 ──
 // 원본 사각형은 월드 단위로 받아 그림 해상도(r)를 곱하고, 놓는 자리는 월드 단위(1/r 격자에 맞춤)
-function blit(ctx, image, sx, sy, w, h, dx, dy, r = RES) { if (image) ctx.drawImage(image, sx * r, sy * r, w * r, h * r, Math.round(dx * r) / r, Math.round(dy * r) / r, w, h); }
+function blit(ctx, image, sx, sy, w, h, dx, dy, r = RES) { if (!image) return; const [px, py] = devSnap(ctx, dx, dy); ctx.drawImage(image, sx * r, sy * r, w * r, h * r, px, py, w, h); } // v2.06 놓는 자리 = 기기 픽셀(미리 그리는 판은 그림 픽셀)
 // 미리 그려 두는 큰 판(땅·방·바닷속)도 그림 해상도로 — 줄였다 키우지 않아요
 function sheetCanvas(W, H) { const c = document.createElement('canvas'); c.width = W * T * RES; c.height = H * T * RES; const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.scale(RES, RES); return { c, ctx }; }
 // 한 장짜리(소품·초상화): 발 기준점(pivot)을 (x, y)에
@@ -84,20 +84,39 @@ function paintTerrain(map, s, layer = 'land') { // v2.02 layer: 'water'(바다 �
   // 낮은 쪽 풀은 높은 쪽까지 꽉 채우고(틈 없음), 높은 쪽 풀만 가장자리가 물러나 밑의 바위가 테두리로 보여요
   const up = (a, b, x, y) => lv(a, b) >= lv(x, y) || face(a, b);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isGrass(x, y)) over('grass-dirt', x, y, (a, b) => !inb(a, b) || ((isGrass(a, b) || isPath(a, b) || code(a, b) === TC.TALL || face(a, b)) && up(a, b, x, y))); // v2.05 마을: 풀밭이 돌 포장과 만나는 곳에 풀 테두리
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (code(x, y) === TC.TALL && isGrass(x, y)) baseTile('tall-grass', x, y);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (code(x, y) === TC.TALL && isGrass(x, y)) { // v2.06 키 큰 풀 무더기: 가장자리를 점점이 흐트러(네모 칸이 보이지 않게)
+    const m = (code(x, y - 1) === TC.TALL ? 1 : 0) | (code(x + 1, y) === TC.TALL ? 2 : 0) | (code(x, y + 1) === TC.TALL ? 4 : 0) | (code(x - 1, y) === TC.TALL ? 8 : 0), v = tallTile(s, m);
+    if (v) ctx.drawImage(v, x * T, y * T, T, T); else baseTile('tall-grass', x, y); }
+  // v2.06 내륙 길(바다·부두에 닿지 않은 길) 밑에는 잔디를 이어 깔아요 — 길 오버레이의 투명한 가장자리로 모래가 비치지 않게
+  const inland = (x, y) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (inb(x + i, y + j) && !land(x + i, y + j)) return false; return true; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isPath(x, y) && inland(x, y)) over('grass-dirt', x, y, () => true);
   // 5. 길(울릉도 마을은 돌 포장, 그 밖은 흙길 47변형)
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isPath(x, y)) { if (false) baseTile('stone', x, y); else over('path-grass', /* v2.05 마을 길도 흙길(시안처럼) */ x, y, (a, b) => !inb(a, b) || ((isPath(a, b) || face(a, b) || map.links?.some(l => l.tiles.has(k(a, b)))) && up(a, b, x, y))); }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = code(x, y); if (v === TC.MONUMENT) baseTile('stone', x, y); else if (v === TC.DOCK) baseTile('wood', x, y); }
   for (const g of map.ground || []) if (g.kind === 'pebbles' || g.kind === 'helipad') { const r = g.kind === 'helipad' ? 1 : 0; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) baseTile(g.kind === 'helipad' ? 'stone' : 'gravel', g.x + i, g.y + j); }
   // 6. 절벽 벽(v6 확정 화풍): 울릉도 = 풀 턱, 독도 = 회갈색 화산암 낮은 벽. 원화의 왼쪽 끝·가운데(반복)·오른쪽 끝을 줄 길이만큼 이어요.
   //    벽 면 = 그 칸(한 칸 높이), 위쪽 풀·암반 턱은 윗칸에 걸쳐요. 가운데 조각으로 채운 뒤 양 끝 조각의 바깥쪽 절반을 덮어요.
-  if (cl) {
+  if (cl && A['ul-ledge-mid'] && map.def?.island === '울릉도') {
+    // v2.06 울릉도 풀 턱: 보완팩 접합 규격(128 그림 = 월드 64×64, 아래 기준 y=62). 가운데·계단·오르막 조각은 양옆 8px이 같아서 64 간격으로 이으면 이음매가 없어요.
+    //  줄마다 계단 모듈 자리(ox)를 기준으로 64 간격을 맞추고, 모듈 칸도 끊지 않고 이어 그려요(모듈이 위에 덮여요 — 옆에 초록 홈이 생기지 않게).
+    const P = A['ul-ledge-mid'], im = img(P.files[s]);
+    for (const key of cl.face) {
+      const [x, y] = key.split(',').map(Number); if (face(x - 1, y)) continue;
+      let len = 0; while (face(x + len, y)) len++;
+      const x0 = x * T, x1 = (x + len) * T, top = (y + 1) * T - P.pivot[1];
+      const mod = (map.links || []).find(l => l.high === 'north' && A[l.module]?.joins && l.oy === top && l.ox + 32 > x0 && l.ox + 32 < x1);
+      const phase = mod ? mod.ox : x0; let px = phase - Math.ceil((phase - x0) / 64) * 64;
+      ctx.save(); ctx.beginPath(); ctx.rect(x0, top - 8, x1 - x0, 80); ctx.clip();
+      for (; px < x1; px += 64) if (im) ctx.drawImage(im, 0, 0, 128, 128, px, top, 64, 64);
+      ctx.restore();
+    }
+  } else if (cl) {
     const pre = map.def?.island === '울릉도' ? 'ledge' : 'rockwall';
     const piece = n => { const a = A[`${pre}-${n}`]; return a && { a, im: img(a.files[s]) }; };
     const L = piece('left'), M = piece('mid'), Rt = piece('right');
     for (const key of cl.face) {
-      const [x, y] = key.split(',').map(Number); if (face(x - 1, y) && !linkAt(x - 1, y)) continue; if (linkAt(x, y)) continue;
-      let len = 0; while (face(x + len, y) && !linkAt(x + len, y)) len++;
+      const [x, y] = key.split(',').map(Number); if (face(x - 1, y)) continue; // v2.06 계단 칸에서 벽을 끊지 않아요(모듈 옆 알파 여백 뒤로 벽이 이어져요)
+      let len = 0; while (face(x + len, y)) len++;
       if (!M?.im) continue;
       const x0 = x * T, x1 = (x + len) * T, bottom = (y + 1) * T;
       ctx.save(); ctx.beginPath(); ctx.rect(x0, bottom - 3 * T, x1 - x0, 3 * T); ctx.clip();
@@ -111,6 +130,19 @@ function paintTerrain(map, s, layer = 'land') { // v2.02 layer: 'water'(바다 �
   // 7. 계단·오르막(높은 쪽 이름의 독립 원화)
   for (const l of map.links || []) v2Draw(ctx, l.module, l.ox + A[l.module].pivot[0], l.oy + A[l.module].pivot[1], { season: s });
   return c;
+}
+const tallCache = new Map();
+function tallTile(s, m) {
+  const key = `${s}|${m}`; if (tallCache.has(key)) return tallCache.get(key);
+  const b = img(V2.base.files[s]), i = V2.base.names.indexOf('tall-grass'); if (!b || i < 0 || typeof document === 'undefined') return null;
+  const n = T * RES, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.drawImage(b, i * n, 0, n, n, 0, 0, n, n);
+  let d; try { d = g.getImageData(0, 0, n, n); } catch { tallCache.set(key, null); return null; }
+  const hh = (x, y) => { let k = Math.imul(x + 88464, 19349663) ^ Math.imul(y - 44, 73856093); k = Math.imul(k ^ k >>> 15, 0x85ebca6b); return (k ^ k >>> 13) >>> 0; };
+  for (let y = 0; y < n; y += 2) for (let x = 0; x < n; x += 2) { // 보완팩 scene.cjs와 같은 가장자리 규칙(2px 단위, 이웃이 풀숲이면 가장자리 없음)
+    const e = Math.min(m & 8 ? 90 : x, m & 2 ? 90 : n - 2 - x, m & 1 ? 90 : y, m & 4 ? 90 : n - 2 - y);
+    if (e <= hh(x >> 2, y >> 2) % 10) for (let j = 0; j < 2; j++) for (let q = 0; q < 2; q++) d.data[((y + j) * n + x + q) * 4 + 3] = 0;
+  }
+  g.putImageData(d, 0, 0); tallCache.set(key, c); return c;
 }
 export function v2Terrain(ctx, map, view) {
   if (!v2Ready()) return false;
@@ -243,7 +275,7 @@ export function v2Links(map, pickModule) {
       const between = vert ? y > Math.min(low[1], hi[1]) && y < Math.max(low[1], hi[1]) : x > Math.min(low[0], hi[0]) && x < Math.max(low[0], hi[0]) && y >= Math.min(low[1], hi[1]) && y <= Math.max(low[1], hi[1]);
       if (between) tiles.add(k(x, y));
     }
-    links.push({ id: links.length, module, high, low: { x: low[0], y: low[1] }, hi: { x: hi[0], y: hi[1] }, ox, oy, tiles,
+    links.push({ id: links.length, module, kind: a.kind || (module.startsWith('ramp') || module.includes('-ramp-') ? 'ramp' : 'stairs'), high, low: { x: low[0], y: low[1] }, hi: { x: hi[0], y: hi[1] }, ox, oy, tiles, // v2.06 kind: 계단(stairs)·오르막(ramp)
       pts: [[low[0] * T + 16, low[1] * T + 28], [ox + p0[0], oy + p0[1]], [hx, hy], [hi[0] * T + 16, hi[1] * T + 28]] });
   }
   return links;
@@ -283,9 +315,21 @@ export const doorDone = (b, time) => { const a = A[b.v2.id], d = b.v2.door; retu
 export function v2Person(ctx, id, dir, walking, time, fx, fy, phase = 0) {
   const a = A[id]; if (!a) return false; const row = Math.max(0, DIRS.indexOf(dir));
   const col = walking ? a.animations.walk[Math.floor((time + phase) / a.animations.frame_ms) % a.animations.walk.length] : a.animations.idle[0];
-  return v2Draw(ctx, id, Math.round(fx), Math.round(fy), { frame: row * 3 + col });
+  return v2Draw(ctx, id, fx, fy, { frame: row * 3 + col }); // v2.06 소수 자리 그대로 → blit이 기기 픽셀에 맞춰요(카메라와 따로 반올림해 좌우로 떨리지 않게)
 }
 export const V2_ASSETS = A;
+// v2.06 그림의 실제 불투명 영역(월드 해상도, 1 = 보이는 점) — 동료가 머리 위에 겹치는지 잴 때
+const maskCache = new Map();
+export function v2Mask(id, frame = 0, season = shown) {
+  const a = A[id], key = `${id}|${frame}|${season}`; if (maskCache.has(key)) return maskCache.get(key);
+  const im = a && img(a.files[season]); if (!im || typeof document === 'undefined') return null;
+  const [fw, fh] = a.frame_size, r = a.res || RES, cols = a.layout?.columns || 1, c = document.createElement('canvas'); c.width = fw * r; c.height = fh * r;
+  const g = c.getContext('2d'); g.drawImage(im, (frame % cols) * fw * r, Math.floor(frame / cols) * fh * r, fw * r, fh * r, 0, 0, fw * r, fh * r);
+  let d; try { d = g.getImageData(0, 0, fw * r, fh * r).data; } catch { return null; }
+  const m = { w: fw, h: fh, pivot: a.pivot, a: new Uint8Array(fw * fh) };
+  for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) { let on = 0; for (let j = 0; j < r; j++) for (let i = 0; i < r; i++) if (d[((y * r + j) * fw * r + x * r + i) * 4 + 3] > 0) on = 1; m.a[y * fw + x] = on; }
+  maskCache.set(key, m); return m;
+}
 // v2.01 결투·이야기 화면에서 바닥 타일 한 칸(이름: grass, water-deep …)과 초상화 일부를 그려요
 export function v2Tile(ctx, name, x, y, w = T, h = T) { const b = shown && img(V2.base.files[shown]), i = V2.base.names.indexOf(name); if (!b || i < 0) return false; ctx.drawImage(b, i * T * RES, 0, T * RES, T * RES, x, y, w, h); return true; }
 export function v2Portrait(ctx, id, crop, dx, dy, dw, dh) { const a = A[id], im = a && img(a.files[shown || 'spring']); if (!im) return false; ctx.drawImage(im, ...crop, dx, dy, dw, dh); return true; }

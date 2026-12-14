@@ -24,5 +24,7 @@ for (const d of M.MAPS) {
     const a = V2.assets[l.module]; assert.ok(a.low_to_high_path && a.high_edge === l.high, `${l.module} 방향 = 높은 쪽`);
     if (l.high === 'east' || l.high === 'west') assert.ok(l.low.y - l.hi.y >= 1, `${d.id} ${l.module}: 가로 모듈도 높은 착지가 화면 위쪽(투영)`); }
 }
-for (const m of ['stairs-north', 'stairs-south', 'stairs-west', 'stairs-east', 'ramps-north']) assert.ok(mods.has(m), `${m}: 계단 4방향 + 도동항 오르막이 실제 지도에 있어요`); // v2.05 도동항은 언덕 한 줄·오르막 하나(승인 시안)
+for (const m of ['stairs-north', 'stairs-south', 'stairs-west', 'stairs-east', 'ledge-stairs-north']) assert.ok(mods.has(m), `${m}: 계단 4방향 + 도동항 돌계단이 실제 지도에 있어요`); // v2.06 도동항 언덕 길 = 보완팩 돌계단(오르막 ledge-ramp-north는 실제 비탈에만, 지금은 그런 곳이 없어요)
+{ const t0 = w.createMap('town0'); assert.deepEqual(t0.links.map(l => [l.module, l.kind]), [['ledge-stairs-north', 'stairs']], 'v2.06 도동항 언덕 길은 돌계단(종류를 연결마다 적어요)'); assert.equal(V2.assets['ledge-ramp-north'].kind, 'ramp'); for (const id of ['ul-ledge-mid', 'ledge-stairs-north', 'ledge-ramp-north']) assert.ok(V2.assets[id], id); }
+// v2.05 도동항은 언덕 한 줄·오르막 하나(승인 시안)
 console.log(`PASS: v2.00 layout — ${maps} maps reachable (exits, landmarks, doors), ${links} stair/ramp links (${[...mods].sort().join(', ')}), Dokdo real facilities only`);

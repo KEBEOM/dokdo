@@ -14,11 +14,14 @@
 - 원화에 없는 연결(풀-흙, 해안-물, 얕은-깊은 물, 수중 암반-모래, 방 벽 테두리·깔개)은 원화 재질을 47가지 모양으로 오려서 만들어요.
 - 주민 5명(안내원·경비대원·어부·할머니·아이)은 새 그림이 올 때까지 탐험대원·박사 그림의 옷 색만 바꾼 임시본.
 """
-import json, os, sys, math, colorsys
+import json, os, sys, math, colorsys, shutil
 import numpy as np
 from PIL import Image
 
 CELLS, REF, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+# v2.06 Claude 작업용 보완팩(dokdo-claude.zip, 읽기 전용 원본): 인물 시트·겨울옷, 계절 땅·길 오버레이, 접합 보정 언덕·계단·오르막, 계절 소품
+PATCH = sys.argv[4] if len(sys.argv) > 4 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art', 'claude-patch-v206')
+def patch(rel): return Image.open(os.path.join(PATCH, rel)).convert('RGBA')
 R, T = 2, 32                      # 그림 해상도 배수, 월드 타일
 TA = T * R                        # 그림 타일 64
 SEASONS = ['spring', 'summer', 'autumn', 'winter']
@@ -95,10 +98,15 @@ for nm in ['wall-home-upper', 'wall-home-lower', 'wall-office-upper', 'wall-offi
 for nm, ts in seabed.items():
     variants[nm] = []
     for i, t in enumerate([ts[0], ts[1], flip(ts[0]), flip(ts[1])]): add_tile(f'{nm}-{"abcd"[i]}', t); variants[nm].append(f'{nm}-{"abcd"[i]}')
-strip = Image.new('RGBA', (TA * len(sheet), TA))
-for i, t in enumerate(sheet): strip.paste(t, (i * TA, 0))
-rel = save(strip, 'tiles/base.png')
-manifest['base_tiles'] = {'names': names, 'columns': len(names), 'season_files': seasons_of(rel), 'variant_groups': variants, 'aliases': {}}
+# v2.06 풀·짙은 풀·키 큰 풀·흙은 보완팩의 계절 타일(봄·여름·가을·겨울)로 — 나머지 칸은 네 계절 같아요
+PATCH_GROUND = {'grass': 'grass-a', 'grass-dark': 'grass-b', 'tall-grass': 'tall-grass-a', 'dirt': 'dirt-a'}
+season_ground = {ss: {nm: patch(f'tiles/{ss}/individual/{f}.png') for nm, f in PATCH_GROUND.items()} for ss in SEASONS}
+base_files = {}
+for ss in SEASONS:
+    strip = Image.new('RGBA', (TA * len(sheet), TA))
+    for i, t in enumerate(sheet): strip.paste(season_ground[ss].get(names[i], t), (i * TA, 0))
+    base_files[ss] = save(strip, f'tiles/base-{ss}.png')
+manifest['base_tiles'] = {'names': names, 'columns': len(names), 'season_files': base_files, 'variant_groups': variants, 'aliases': {}}
 
 # ── 자동 연결 47변형(원화 재질을 모양대로 오려서) ─────────────────────────────
 raw = ref['autotiles']['grass-dirt']['raw_mask_to_index']; m2i = ref['autotiles']['grass-dirt']['mask_to_index']
@@ -147,7 +155,12 @@ def outer_ring(mask, m, d=2):
         p = np.pad(cur, 1, constant_values=False); grow = p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:] | cur
         out |= grow & ~cur & ~mask; cur = grow
     return out
-def autotile(fam, fg, bg, style):
+def autotile(fam, fg, bg, style, seasonal=None):
+    if seasonal:  # v2.06 계절마다 재질이 다르면 네 장
+        files = {}
+        for ss, im in seasonal.items(): autotile(f'{fam}-{ss}', im, bg, style); files[ss] = manifest['autotiles'].pop(f'{fam}-{ss}')['season_overlay_files'][ss]
+        manifest['autotiles'][fam] = {'foreground': fam, 'background': '', 'columns': 8, 'tile_count': 47, 'season_overlay_files': files, 'mask_to_index': m2i, 'raw_mask_to_index': raw}
+        return
     fga = np.asarray(fg).astype(np.float32); sheet_ = np.zeros((6 * TA, 8 * TA, 4), np.uint8)
     for i in range(47):
         m = canon[i]; mask = shape(m, style.get('e', 12), style.get('rc', 11), style.get('wobble', True)); px = np.zeros((TA, TA, 4), np.float32); px[mask, :3] = fga[mask, :3]; px[mask, 3] = 255
@@ -165,8 +178,14 @@ def solid(color, noise=6, seed=0):
     rng = np.random.default_rng(seed); a = np.zeros((TA, TA, 4), np.float32); a[..., :3] = color; a[..., 3] = 255
     a[..., :3] += rng.integers(-noise, noise + 1, (TA, TA, 1)); return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 rug = cell('18-interior-materials', 3, 3); rug_in = tile(inner_square(rug, .55))
-autotile('grass-dirt', base['grass'], base['dirt'], {'dark': .62, 'w': 2})
-autotile('path-grass', base['dirt'], base['grass'], {'dark': .78, 'w': 1})
+autotile('grass-dirt', base['grass'], base['dirt'], {'dark': .62, 'w': 2}, seasonal={ss: season_ground[ss]['grass'] for ss in SEASONS})
+# v2.06 길: 보완팩의 47변형 투명 오버레이(8열, raw 256 = 우리 규칙표와 같음 — 검사함). 여름본 = v2-overlay/tiles/path-grass.png
+pm = json.load(open(os.path.join(PATCH, 'manifest.json'), encoding='utf-8'))['pathOverlay']
+assert [pm['raw_mask_to_index'][str(i)] for i in range(256)] == [raw[str(i)] if isinstance(raw, dict) else raw[i] for i in range(256)], '길 오버레이 규칙표가 달라요'
+os.makedirs(os.path.join(OUT, 'tiles'), exist_ok=True)
+for ss in SEASONS: shutil.copyfile(os.path.join(PATCH, 'terrain', ss, 'path.png'), os.path.join(OUT, f'tiles/path-grass-{ss}.png'))  # 받은 파일 그대로
+manifest['autotiles']['path-grass'] = {'foreground': 'path-grass', 'background': 'grass', 'columns': 8, 'tile_count': 47, 'mask_to_index': m2i, 'raw_mask_to_index': raw,
+                                       'season_overlay_files': {ss: f'tiles/path-grass-{ss}.png' for ss in SEASONS}}
 autotile('rock-grass', base['rock'], base['sand'], {'dark': .6, 'w': 2})
 autotile('shore-water', base['sand'], base['water'], {'dark': .86, 'foam': True})
 autotile('deep-water', base['water-deep'], base['water'], {'light': 1.18})
@@ -208,15 +227,22 @@ def char_asset(aid, img):
     rel = save(img, f'characters/{aid}.png')
     A[aid] = {'category': 'character', 'frame_size': [48, 48], 'pivot': [24, 46], 'layout': {'columns': 3, 'rows': 4, 'directions': ['down', 'left', 'right', 'up']},
               'animations': {'idle': [0], 'walk': [1, 0, 2, 0], 'frame_ms': 140}, 'collider': {'type': 'rect', 'rect': [18, 36, 12, 10]}, 'layer': 'actors', 'season_files': seasons_of(rel)}
-char_asset('explorer-girl', person_sheet('02-girl')); char_asset('explorer-boy', person_sheet('03-boy')); char_asset('professor', person_sheet('04-professor'))
-# 임시 주민(새 그림이 올 때까지): 옷 색만 바꿔요 — temp: true
-TEMP = {'guide': ('02-girl', [(5, 45, .55, .3, 78, .9, .85)], 1),                                  # 주황 줄 → 올리브
-        'guard': ('03-boy', [(5, 45, .55, .3, 218, .75, .62), (60, 160, .25, .15, 210, .15, .9)], 1),  # 주황 → 남색, 초록 배낭 → 회색
-        'fisher': ('03-boy', [(5, 45, .55, .3, 50, 1.05, 1.08)], 1),                                 # 주황 → 노란 우비
-        'grandma': ('02-girl', [(200, 290, .12, 0, 0, 0, 1.9), (5, 45, .55, .3, 290, .7, .9)], 1),     # 남색 머리 → 회색, 주황 → 보라
-        'child': ('03-boy', [(5, 45, .55, .3, 2, .95, 1.0)], .86)}                                   # 주황 → 빨강, 작게
-for aid, (src, rules, k) in TEMP.items():
-    char_asset(aid, person_sheet(src, PERSON_S * k, hue_map(rules))); A[aid]['temp'] = True
+# v2.06 탐험대원 둘·박사 = 보완팩 v2-overlay 시트(288×384, 프레임 96 = 논리 48, 발을 맞추려 2px 올린 것). 겨울만 겨울옷 파일(키 끝 -winter)
+OV = 'v2-overlay/assets/scenery/v2/characters'
+for aid in ('explorer-girl', 'explorer-boy', 'professor'):
+    char_asset(aid, patch(f'{OV}/{aid}.png'))
+    for src, dst in ((f'{aid}.png', f'characters/{aid}.png'), (f'{aid}-winter.png', f'characters/{aid}-winter.png')):  # 받은 파일 그대로(바이트 동일)
+        shutil.copyfile(os.path.join(PATCH, OV, src), os.path.join(OUT, dst))
+    A[aid]['season_files']['winter'] = f'characters/{aid}-winter.png'
+# 임시 주민(새 그림이 올 때까지): 새 시트의 옷 색만 바꿔요(팔레트 그대로 바꿔서 점이 깨지지 않게, 크기도 그대로) — temp: true
+TEMP = {'guide': ('explorer-girl', [(5, 45, .55, .3, 78, .9, .85)]),                                  # 주황 → 올리브
+        'guard': ('explorer-boy', [(5, 45, .55, .3, 218, .75, .62), (60, 160, .25, .15, 210, .15, .9)]),  # 주황 → 남색, 초록 배낭 → 회색
+        'fisher': ('explorer-boy', [(5, 45, .55, .3, 50, 1.05, 1.08)]),                                # 주황 → 노란 우비
+        'grandma': ('explorer-girl', [(200, 290, .12, 0, 0, 0, 1.9), (5, 45, .55, .3, 290, .7, .9)]),    # 남색 머리 → 회색, 주황 → 보라
+        'child': ('explorer-boy', [(5, 45, .55, .3, 2, .95, 1.0)])}                                    # 주황 → 빨강
+for aid, (src, rules) in TEMP.items():
+    char_asset(aid, hue_map(rules)(patch(f'{OV}/{src}.png'))); A[aid]['temp'] = True
+    A[aid]['season_files']['winter'] = save(hue_map(rules)(patch(f'{OV}/{src}-winter.png')), f'characters/{aid}-winter.png')
 
 # ── 건물(문 닫힘·열림 → 4장면) ─────────────────────────────────────────────
 DOOR_ART = 104
@@ -345,6 +371,31 @@ module('ramps-north', ls(2, 3), 'north', (.5, .92), (.5, .1)); module('ramps-sou
 module('ramps-east', ls(2, 4), 'east', (.1, .9), (.88, .14)); module('ramps-west', ls(2, 1), 'west', (.9, .9), (.12, .14))
 module('stairs-north', cell('10-dokdo-rock-coast', 3, 4), 'north', (.5, .94), (.5, .1)); module('stairs-south', ls(1, 4), 'south', (.5, .1), (.5, .92))
 module('stairs-east', ls(2, 2), 'east', (.1, .9), (.88, .14)); module('stairs-west', ls(2, 1), 'west', (.9, .9), (.12, .14))
+
+# ── v2.06 보완팩: 울릉도 풀밭 소품(계절 4장) · 접합 보정 언덕(128 = 두 칸) · 돌계단·오르막 모듈 ─────
+PM = json.load(open(os.path.join(PATCH, 'manifest.json'), encoding='utf-8'))['assets']
+def patch_prop(aid, pid, src=None, category='prop'):
+    p = PM[pid]; fw, fh = p['frame_size']; files = {}
+    for ss in SEASONS: files[ss] = save(patch(src.format(ss=ss) if src else p['season_files'][ss]), f'props/{aid}-{ss}.png')
+    A[aid] = {'category': category, 'frame_size': [fw // 2, fh // 2], 'pivot': [p['pivot'][0] // 2, p['pivot'][1] // 2], 'layer': 'props', 'season_files': files, 'source': f'dokdo-claude/{pid}'}
+    if p.get('collider'): A[aid]['collider'] = {'type': 'rect', 'rect': [v // 2 for v in p['collider']['rect']]}
+    return A[aid]
+for aid, pid in {'ul-tree': 'tree-broadleaf', 'ul-shrub': 'shrub', 'ul-boulder': 'boulder', 'ul-flowers': 'flowers-yellow', 'ul-aster': 'coastal-aster-a',
+                 'ul-grass-a': 'coastal-grass-a', 'ul-grass-b': 'coastal-grass-b', 'ul-sedum': 'coastal-sedum-a', 'ul-clover': 'coastal-shrub', 'ul-drygrass': 'coastal-drygrass'}.items():
+    patch_prop(aid, pid)
+# 언덕(울릉도 풀 턱): terrain/{계절}의 128×128 접합 규격(아래 기준 y=124, 양옆 8px이 서로 이어져요) — 가운데 조각을 64(월드) 간격으로 이어요
+for aid, pid, src in (('ul-ledge-mid', 'grass-ledge-middle', 'terrain/{ss}/grass-ledge-middle.png'), ('ul-ledge-left', 'grass-ledge-left', None), ('ul-ledge-right', 'grass-ledge-right', None)):
+    patch_prop(aid, pid, src, 'cliff-strip')
+# 계단·오르막(울릉도 언덕): 같은 128 접합 규격. 낮은 착지(면 아래 칸 가운데) → 높은 착지(면 위 칸 가운데)가 프레임 안에 들어오게 아래로 16(월드) 늘려 64×80
+def ledge_module(aid, src, kind):
+    files = {}
+    for ss in SEASONS:
+        can = Image.new('RGBA', (128, 160)); can.alpha_composite(patch(src.format(ss=ss)), (0, 0)); files[ss] = save(can, f'terrain/{aid}-{ss}.png')
+    A[aid] = {'category': 'elevation-module', 'kind': kind, 'frame_size': [64, 80], 'pivot': [32, 62], 'high_edge': 'north', 'low_to_high_path': [[32, 78], [32, 14]],
+              'elevation_delta': 1, 'layer': 'terrain-structures', 'season_files': files, 'joins': 'ul-ledge-mid', 'source': 'dokdo-claude/' + src.split('/')[-1]}
+ledge_module('ledge-stairs-north', 'terrain/{ss}/stairs-north.png', 'stairs'); ledge_module('ledge-ramp-north', 'terrain/{ss}/ramp-north.png', 'ramp')
+for aid in ('ledge-left', 'ledge-mid', 'ledge-right', 'ramps-north', 'ramps-south', 'ramps-east', 'ramps-west', 'plants-broadleaf-tree', 'plants-shrub-small', 'plants-flowers-yellow'):
+    A.pop(aid, None)  # 울릉도 옛 풀 턱·흙 오르막·나무·덤불·꽃은 보완팩 것으로 바꿨어요(독도 바위벽·계단은 그대로)
 
 # 초상화(시작·고르기 화면 UI): 새 원화에 없어서 v2.1 것을 그대로 — 지도 그림이 아니라 res 1
 import shutil

@@ -64,7 +64,7 @@ for (const id of ['route0', 'route2', 'town0']) {
   }
 }
 // v2.05 도동항은 승인 시안처럼 언덕 한 줄 + 오르막 하나(북쪽)만 — 다른 방향 오르막은 지금 지도에 쓰지 않아요
-for (const m of ['stairs-north', 'stairs-south', 'stairs-west', 'stairs-east', 'ramps-north']) assert.ok(tested.has(m), `${m}을 실제 지도에서 확인`);
+for (const m of ['stairs-north', 'stairs-south', 'stairs-west', 'stairs-east', 'ledge-stairs-north']) assert.ok(tested.has(m), `${m}을 실제 지도에서 확인`); // v2.06 도동항 = 보완팩 돌계단
 
 // ── 2. 문: 문 앞에서 위로 → 열기 4장면(110ms) → 다 열린 뒤 실내 → 나오면 문 앞 · 닫기 ──
 await go('town0');
@@ -100,4 +100,4 @@ for (const s of ['spring', 'summer', 'autumn', 'winter']) {
 
 assert.deepEqual(errors, [], 'no browser errors');
 await browser.close(); server.close();
-console.log(`PASS: v2 map assets in the real game — stairs ×4 + 도동항 ramp both ways (side modules climb diagonally: ${Object.entries(yTrace).map(([m, d]) => `${m} Δy ${d.toFixed(1)}`).join(', ')}), door open→room→back→close, Dokdo real facilities only (locked), four seasons swap in place`);
+console.log(`PASS: v2 map assets in the real game — stairs ×4 + 도동항 stone stairs both ways (side modules climb diagonally: ${Object.entries(yTrace).map(([m, d]) => `${m} Δy ${d.toFixed(1)}`).join(', ')}), door open→room→back→close, Dokdo real facilities only (locked), four seasons swap in place`);

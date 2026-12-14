@@ -15,6 +15,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { MONSTERS, isUnique } from './data.js';
 import { blocked } from './world.js';
+import { V2_ASSETS as V2A } from './v2.js';
 
 export const ROAMER_COUNT = 10, RESPAWN_MS = [3000, 6000], STEP_MS = 420, WAIT_MS = [700, 2200];
 export const FIELD_TILES = new Set([1, 3]); // 1 잔디(평야) · 3 풀숲(들판)
@@ -103,8 +104,98 @@ export function timeTalk(name, season, night) {
 }
 
 const walksHere = map => map.kind === 'route' || map.kind === 'meadow' || !!map.diving; // v0.93 잠수하면 마을 바닷속에도
+
+// ── v2.06 우산몬 배치(보완팩 usan/place.mjs의 plan을 옮겨 왔어요) ───────────────────────────────────────────
+//  · 엔진이 먼저 칸을 걸러요(cells): 갈 수 있고(reachable), 막히지 않고, 나무·건물 그림 뒤가 아니고, 길 한가운데·계단·출구가 아닌 칸만.
+//  · 길(route): 육상(잔디·풀숲) · 물가 갯바위(54~56) · 수면(79~81)을 나눠요. 34~66번 바다 생물(갯바위 3종 제외)은 잠수 구역(깊은 물)에만.
+//  · 길 최대 10마리, 잠수 최대 8마리(깊은 물 넓이 규칙 deepCount). 한 마리·짝·세 마리 무리를 섞고, 같은 종은 동시에 2마리까지.
+//  · 아직 안 나온 종을 먼저. 칸이 모자라면 수를 줄여요. 계절·낮밤 조건은 모자라도 풀지 않아요.
+//  · 처음 놓을 때 나와 5칸 이상, 문·계단 착지·부두·출입 지점에서 2칸 넘게, 다른 우산몬과 1.8칸 이상. 다시 나올 때(3~6초 뒤)도 내 눈앞·방금 사라진 자리는 피해요.
+//  · plan은 이미 있는 무리에서 모자란 수만 돌려줘요(매 프레임 다시 뽑지 않아요). 결과 id = 종 번호, 엔진 uid는 따로.
+export const ROUTE_MAX = 10, DIVE_MAX = 8;
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+export function canOccupy(cell, { player, protectedCells = [], taken = [], initial = true }) {
+  const { x, y } = cell;
+  if (!Number.isInteger(x) || !Number.isInteger(y) || cell.blocked || cell.road || cell.hidden || cell.reachable === false) return false;
+  if (player && dist(cell, player) < (initial ? 5 : 1.8)) return false;
+  if (protectedCells.some(p => dist(p, cell) <= (p.radius ?? 2))) return false;
+  return !taken.some(p => dist(p, cell) < (p.clearance ?? 1.8));
+}
+// species: [{ id, habitat, active(때를 타는 종) }] — 이미 때·장소에 맞게 거른 후보. existing: [{ id: 종 번호, x, y }]
+export function plan({ species, cells, cap, existing = [], player, protectedCells = [], rng = Math.random, initial = true, seen = new Set() }) {
+  const want = Math.max(0, cap - existing.length); if (!want || !species.length) return [];
+  const counts = new Map(), used = [], result = [];
+  for (const a of existing) counts.set(a.id, (counts.get(a.id) || 0) + 1);
+  const count = m => counts.get(m.id) || 0;
+  const picks = cells.filter(c => species.some(m => m.habitat === c.habitat) && canOccupy(c, { player, protectedCells, taken: existing, initial }));
+  const weighted = (items, score) => { if (!items.length) return null; const ws = items.map(score); let v = rng() * ws.reduce((a, b) => a + b, 0); for (let i = 0; i < items.length; i++) { v -= ws[i]; if (v <= 0) return items[i]; } return items.at(-1); };
+  let group = 0;
+  while (result.length < want) {
+    const free = picks.filter(c => !used.some(p => dist(c, p) < 1.8) && species.some(m => m.habitat === c.habitat && count(m) < 2));
+    if (!free.length) break;
+    const centers = free.filter(c => !used.some(p => dist(c, p) < 4));
+    const center = weighted(centers.length ? centers : free, c => { const seenHab = used.some(p => p.habitat === c.habitat); return (seenHab ? 1 : 3) * (c.cover === 'tall' ? 1.6 : 1) * (c.edge ? 1.4 : 1) * Math.min(3, ...used.map(p => dist(c, p) / 3)); });
+    const r = rng(), n = Math.min(r < .52 ? 1 : r < .87 ? 2 : 3, want - result.length); group++;
+    let first = null;
+    for (let j = 0; j < n; j++) {
+      const spot = j === 0 ? center : weighted(free.filter(c => c.habitat === center.habitat && dist(c, center) <= 3.25 && !used.some(p => dist(c, p) < 1.8)), () => 1);
+      if (!spot) break;
+      const options = species.filter(m => m.habitat === spot.habitat && count(m) < 2), fresh = options.filter(m => count(m) === 0), unseen = fresh.filter(m => !seen.has(m.id));
+      const mon = (j === 1 && first && count(first) === 1 && rng() < .55) ? first : weighted(unseen.length ? unseen : fresh.length ? fresh : options, m => (m.active ? 2.8 : 1) * (spot.prefer?.includes(m.id) ? 3 : 1));
+      if (!mon) break;
+      if (!j) first = mon;
+      counts.set(mon.id, count(mon) + 1); used.push(spot);
+      result.push({ id: mon.id, x: spot.x, y: spot.y, habitat: mon.habitat, group, roamRadius: mon.habitat === 'shore' ? 1 : mon.habitat === 'sea' ? 4 : 2, waitMs: 700 + Math.floor(rng() * 1501) });
+    }
+  }
+  return result;
+}
+// 후보 종(때가 맞는 것만 — 모자라도 풀지 않아요). 길 = 육상·갯바위·수면, 잠수 = 바다 생물(갯바위 3종 제외)
+export function spawnPool(map, now, diving) {
+  const zone = map.zone ?? 0, hi = Math.min(6, zone + 1);
+  const ids = diving ? MONSTERS.filter(m => m.stage === 1 && !isUnique(m) && SEA.has(m.id) && !SHORE_ONLY.has(m.id)).filter(m => Math.abs(m.zone - Math.min(6, zone)) <= 1).map(m => m.id)
+    : MONSTERS.filter(m => m.stage === 1 && !isUnique(m) && m.zone >= zone && m.zone <= hi && habitat(m.id) !== 'sea').map(m => m.id);
+  const local = diving && ids.length < 4 ? MONSTERS.filter(m => m.stage === 1 && !isUnique(m) && SEA.has(m.id) && !SHORE_ONLY.has(m.id)).map(m => m.id) : ids; // 잠수: 이 장 둘레에 4종이 안 되면 바다 전체(때는 그대로)
+  return local.filter(id => fitsNow(id, now)).map(id => ({ id, habitat: diving ? 'sea' : habitat(id), active: !!WHEN[id] }));
+}
+// 엔진 쪽 칸 거르기: 갈 수 있는 칸(계단 포함 BFS), 그림 뒤(나무 수관·건물 지붕)·배 밑·벽 안·계단 위·출구는 빼요
+export function spawnCells(map, others = [], player = null, diving = false) {
+  const H = map.length, W = map[0].length, key = (x, y) => `${x},${y}`;
+  const start = player || map.spawns?.a || { x: 0, y: 0 }, reach = new Set([key(Math.round(start.x), Math.round(start.y))]), q = [[Math.round(start.x), Math.round(start.y)]];
+  const open = (x, y) => !blocked(map, x, y, [], true);
+  for (let h = 0; h < q.length; h++) { const [x, y] = q[h];
+    for (const l of map.links || []) { const o = l.low.x === x && l.low.y === y ? l.hi : l.hi.x === x && l.hi.y === y ? l.low : null; if (o && !reach.has(key(o.x, o.y))) { reach.add(key(o.x, o.y)); q.push([o.x, o.y]); } }
+    for (const [dx, dy] of N4) { const nx = x + dx, ny = y + dy, k = key(nx, ny); if (!reach.has(k) && open(nx, ny)) { reach.add(k); q.push([nx, ny]); } } }
+  const hidden = new Set();
+  for (const d of map.decor || []) if (d.kind === 'tree') for (let j = 0; j <= 2; j++) for (let i = -1; i <= 1; i++) hidden.add(key(d.x + i, d.y - j)); // 나무 수관 밑
+  for (const b of [...(map.buildings || []), ...(map.structures || [])]) if (b.v2) { const fw = Math.ceil((V2A[b.v2.id]?.frame_size[0] || 0) / 32), fh = Math.ceil((V2A[b.v2.id]?.frame_size[1] || 0) / 32); for (let y = b.y - fh; y <= b.y; y++) for (let x = Math.floor(b.v2.ox / 32); x < Math.floor(b.v2.ox / 32) + fw; x++) hidden.add(key(x, y)); }
+  const stairs = new Set([...(map.cliff?.stairs || [])]); for (const l of map.links || []) for (const t of l.tiles) stairs.add(t);
+  const occupied = new Set(others.flatMap(n => (n.occupied || [n]).map(p => key(Math.round(p.x), Math.round(p.y)))));
+  const edgeOf = (x, y) => N8.some(([a, b]) => { const t = map[y + b]?.[x + a]; return t === 3 || t === 0 || map.rockTiles?.has(key(x + a, y + b)) || (map.decor || []).some(d => d.x === x + a && d.y === y + b && (d.kind === 'tree' || d.kind === 'flower' || d.kind === 'rock')); });
+  const out = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const k = key(x, y); if (map.exits?.has(k) || stairs.has(k) || hidden.has(k) || occupied.has(k)) continue;
+    const habs = diving ? (habitatTile(map, x, y, 'deep') ? ['sea'] : []) : ['land', 'shore', 'surface'].filter(h => habitatTile(map, x, y, h));
+    if (!habs.length) continue;
+    const water = map[y][x] === 0, blk = water ? (map.solid?.has(k) || map.hull?.has(k)) : blocked(map, x, y, [], true);
+    for (const h of habs) out.push({ x, y, habitat: h, road: map[y][x] === 2, blocked: !!blk, hidden: false, reachable: diving || reach.has(k), cover: map[y][x] === 3 ? 'tall' : null, edge: edgeOf(x, y) });
+  }
+  return out;
+}
+// 지켜야 할 자리(반경 2): 출입 지점·출구·계단 착지·문 앞·부두. NPC 자리와 움직이는 곳은 1.5
+export function protectedFor(map, others = []) {
+  const out = [];
+  for (const p of Object.values(map.spawns || {})) out.push({ x: p.x, y: p.y });
+  for (const k of map.exits?.keys() || []) { const [x, y] = k.split(',').map(Number); out.push({ x, y }); }
+  for (const l of map.links || []) { out.push({ x: l.low.x, y: l.low.y }); out.push({ x: l.hi.x, y: l.hi.y }); }
+  for (const b of [...(map.buildings || []), ...(map.structures || [])]) if (b.portalCol !== undefined) out.push({ x: b.portalCol, y: b.y + 1 });
+  for (let y = 0; y < map.length; y++) for (let x = 0; x < map[0].length; x++) if (map[y][x] === 6 && N4.some(([a, b]) => map[y + b]?.[x + a] === 0)) out.push({ x, y }); // 부두(배 대는 곳)
+  for (const n of others) { out.push({ x: n.x, y: n.y, radius: 1.5 }); if (n.homeX != null) out.push({ x: n.homeX, y: n.homeY, radius: 1.5 }); }
+  return out;
+}
+
 export function createRoamers(rng = Math.random, when = () => null) {
-  let list = [], mapId = null, nextSpawn = 0, nextDeep = 0, seq = 0, pausedAt = 0, pausedTotal = 0, friends = [], diving = false, deepWant = 0;
+  let list = [], mapId = null, nextSpawn = 0, nextDeep = 0, seq = 0, pausedAt = 0, pausedTotal = 0, friends = [], diving = false, deepWant = 0, seen = new Set(), gone = [];
   // 멈춘 시간을 뺀 시계: 결투·대화 중에는 흐르지 않아요
   const T = now => (pausedAt || now) - pausedTotal;
   const between = ([a, b]) => a + rng() * (b - a);
@@ -114,43 +205,42 @@ export function createRoamers(rng = Math.random, when = () => null) {
     !list.some(r => r !== self && ((r.x === x && r.y === y) || (r.fromX === x && r.fromY === y && r.moving))) &&
     !(player && ((player.x === x && player.y === y) || (player.toX === x && player.toY === y)));
 
-  function spawn(map, others, player, t, fixed = null) { const now = t;
-    const keep = Object.values(map.spawns || {});
-    // 사는 곳마다 빈자리를 찾아, 자리가 있는 우산몬만 골라요(물이 없는 길엔 물고기가 안 나와요)
-    const spotsFor = hab => { const out = []; for (let y = 0; y < map.length; y++) for (let x = 0; x < map[y].length; x++) {
-      if (!isFree(map, x, y, others, player, null, hab)) continue;
-      if (player && near({ x, y }, player, fixed ? 3 : 5)) continue; // 플레이어 눈앞에서 갑자기 생기지 않게
-      if (keep.some(s => near({ x, y }, s, 2))) continue;        // 길 입구는 비워 둬요
-      out.push({ x, y });
-    } return out; };
-    const byHab = { land: spotsFor('land'), sea: spotsFor('sea'), shore: spotsFor('shore'), surface: spotsFor('surface') };
-    const pool = (fixed ? [fixed] : roamerPool(map.zone, when())).filter(id => byHab[habitat(id)].length || fixed);
-    if (!pool.length) return null;
-    const species = pool[Math.floor(rng() * pool.length)]; let spots = byHab[habitat(species)].length ? byHab[habitat(species)] : byHab.land;
-    if ((habitat(species) === 'sea' || habitat(species) === 'surface') && map.shallow) { const near = spots.filter(p => map.shallow.has(`${p.x},${p.y}`)); if (near.length && rng() < .5) spots = near; } // 절반은 물가 가까이, 절반은 깊은 바닷속
+  // v2.06 plan으로 모자란 수만 놓아요(처음: initial, 다시 나올 때: 내 눈앞·방금 사라진 자리 피하기)
+  function fill(map, others, player, now, deep, initial) {
+    const mine = list.filter(r => !!r.deep === deep && r.kind === 'wild'), cap = deep ? Math.min(DIVE_MAX, deepWant) : ROUTE_MAX;
+    if (mine.length >= cap) return [];
+    const species = spawnPool(map, when(), deep); if (!species.length) return [];
+    const recent = gone.filter(g => now - g.t < 20000).map(g => ({ x: g.x, y: g.y, radius: 3 }));
+    const protect = [...protectedFor(map, others), ...recent];
+    const cells = spawnCells(map, others, player, deep).filter(c => !list.some(r => (r.x === c.x && r.y === c.y) || (r.moving && r.fromX === c.x && r.fromY === c.y)));
+    const existing = list.filter(r => !!r.deep === deep).map(r => ({ id: r.species, x: r.x, y: r.y }));
+    const me = player ? { x: Math.round(player.x), y: Math.round(player.y) } : null;
+    const out = plan({ species, cells, cap, existing, player: me, protectedCells: protect, rng, initial: true, seen });
+    if (!initial && me) for (let i = out.length - 1; i >= 0; i--) if (dist(out[i], me) < 5) out.splice(i, 1); // 다시 나올 때도 눈앞에서 갑자기 생기지 않게
+    const batch = ++seq;
+    for (const p of out) {
+      const m = MONSTERS.find(m => m.id === p.id); seen.add(p.id);
+      list.push({ uid: `${map.id}:${deep ? 'deep' : 'wild'}-${++seq}`, id: 'wild', kind: 'wild', ...(deep ? { deep: true } : {}), species: p.id, name: m.name, x: p.x, y: p.y, fromX: p.x, fromY: p.y, dir: 'down', moving: null, nextMove: now + p.waitMs, bornAt: now, group: `${batch}:${p.group}`, home: { x: p.x, y: p.y }, roam: p.roamRadius });
+    }
+    return out;
+  }
+  // 나리분지 첫 동료 후보(김박사가 데려온 30마리): 야생 거르기로 빼지 않고, 간격만(내게서 3칸, 서로 1.8칸 — 자리가 모자라면 간격을 줄여서) 맞춰요
+  function spawnFriend(map, others, player, now, id) {
+    const find = hab => { const out = []; for (let y = 0; y < map.length; y++) for (let x = 0; x < map[y].length; x++) { if (!isFree(map, x, y, others, player, null, hab)) continue; if (player && near({ x, y }, player, 3)) continue; out.push({ x, y }); } return out; };
+    let spots = find(habitat(id)); if (!spots.length) spots = find('land'); // 사는 곳(물가·물속)이 없으면 풀밭(예전과 같아요)
     if (!spots.length) return null;
-    const p = spots[Math.floor(rng() * spots.length)];
-    const m = MONSTERS.find(m => m.id === species);
-    const kind = fixed ? 'friend' : 'wild';
-    const r = { uid: `${map.id}:${kind}-${++seq}`, id: kind, kind, species, name: m.name, x: p.x, y: p.y, fromX: p.x, fromY: p.y, dir: 'down', moving: null, nextMove: now + between(WAIT_MS), bornAt: now };
+    const spaced = [1.8, 1.2, 0].map(g => spots.filter(p => !list.some(r => dist(r, p) < g))).find(a => a.length) || spots;
+    const p = spaced[Math.floor(rng() * spaced.length)], m = MONSTERS.find(m => m.id === id);
+    const r = { uid: `${map.id}:friend-${++seq}`, id: 'friend', kind: 'friend', species: id, name: m.name, x: p.x, y: p.y, fromX: p.x, fromY: p.y, dir: 'down', moving: null, nextMove: now + between(WAIT_MS), bornAt: now };
     list.push(r); return r;
   }
-
-  // v0.93 바닷속 우산몬 한 마리: 깊은 물 빈칸(내 둘레 4칸 밖)에. deep 표시 — 잠수했을 때만 보이고 부딪혀요
-  function spawnDeep(map, others, player, now) {
-    const spots = []; for (let y = 0; y < map.length; y++) for (let x = 0; x < map[0].length; x++) { if (!isFree(map, x, y, others, player, null, 'deep')) continue; if (player && near({ x, y }, player, 4)) continue; spots.push({ x, y }); }
-    const pool = deepPool(map.zone, when()); if (!spots.length || !pool.length) return null;
-    const species = pool[Math.floor(rng() * pool.length)], p = spots[Math.floor(rng() * spots.length)], m = MONSTERS.find(m => m.id === species);
-    const r = { uid: `${map.id}:deep-${++seq}`, id: 'wild', kind: 'wild', deep: true, species, name: m.name, x: p.x, y: p.y, fromX: p.x, fromY: p.y, dir: 'down', moving: null, nextMove: now + between(WAIT_MS), bornAt: now };
-    list.push(r); return r;
-  }
-  // 지도가 바뀌면 새로 채워요. 마을·건물 안에서는 아무도 없어요.
+  // 지도가 바뀌면 새로 채워요. 마을·건물 안에서는 아무도 없어요(잠수하면 바닷속만).
   function sync(map, others, player, time) {
     if (map.id === mapId) return;
     const now = T(time);
-    mapId = map.id; list = []; nextSpawn = now + between(RESPAWN_MS); nextDeep = 0; deepWant = deepCount(map);
-    if (map.kind === 'route') for (let i = 0; i < ROAMER_COUNT; i++) spawn(map, others, player, now);
-    if (map.kind === 'meadow') for (const id of friends) spawn(map, others, player, now, id);
+    mapId = map.id; list = []; gone = []; seen = new Set(); nextSpawn = now + between(RESPAWN_MS); nextDeep = 0; deepWant = deepCount(map);
+    if (map.kind === 'route') fill(map, others, player, now, false, true);
+    if (map.kind === 'meadow') for (const id of friends) spawnFriend(map, others, player, now, id);
   }
 
   function update(map, others, player, now, paused) {
@@ -160,22 +250,23 @@ export function createRoamers(rng = Math.random, when = () => null) {
     if (pausedAt) { pausedTotal += now - pausedAt; pausedAt = 0; }
     now = T(now);
     // v0.69 때가 지난 우산몬(밤이 끝난 볼락 등)은 내게서 멀리 있을 때 조용히 떠나요. 빈자리는 지금 때에 맞는 우산몬이 채워요.
-    if (map.kind === 'route') { const w = when(); const gone = list.filter(r => r.kind === 'wild' && !r.moving && !fitsNow(r.species, w) && !(player && near(r, player, 6))); if (gone.length) list = list.filter(r => !gone.includes(r)); }
+    if (map.kind === 'route') { const w = when(); const old = list.filter(r => r.kind === 'wild' && !r.moving && !fitsNow(r.species, w) && !(player && near(r, player, 6))); if (old.length) list = list.filter(r => !old.includes(r)); }
     for (const r of list) {
       if (r.moving && now - r.moving.t0 >= STEP_MS) r.moving = null;
       if (r.moving || now < r.nextMove) continue;
-      const order = DIRS.slice().sort(() => rng() - .5);
       if (r.deep && !diving) continue; // 물 위에 있을 땐 바닷속 우산몬은 쉬어요
-      const step = order.find(([dx, dy]) => isFree(map, r.x + dx, r.y + dy, others, player, r, r.deep ? 'deep' : habitat(r.species)));
+      const order = DIRS.slice().sort(() => rng() - .5), hab = r.deep ? 'deep' : habitat(r.species);
+      // 무리 둘레(roam 반경)를 벗어나지 않고, 계단·출구 칸으로 들어가지 않아요. 움직이는 동안 떠난 칸과 갈 칸을 둘 다 차지해요(isFree가 fromX·fromY도 봐요)
+      const step = order.find(([dx, dy]) => { const nx = r.x + dx, ny = r.y + dy; if (r.home && Math.hypot(nx - r.home.x, ny - r.home.y) > (r.roam || 2) + .5) return false; if (map.links?.some(l => l.tiles.has(`${nx},${ny}`))) return false; return isFree(map, nx, ny, others, player, r, hab); });
       r.nextMove = now + STEP_MS + between(WAIT_MS);
       if (!step || rng() < .25) continue;                        // 가끔은 제자리에서 두리번
       const [dx, dy, dir] = step;
       r.dir = dir; r.fromX = r.x; r.fromY = r.y; r.x += dx; r.y += dy; r.moving = { t0: now };
     }
-    if (map.kind === 'route' && list.filter(r => !r.deep).length < ROAMER_COUNT && now >= nextSpawn) { spawn(map, others, player, now); nextSpawn = now + between(RESPAWN_MS); }
+    if (map.kind === 'route' && list.filter(r => !r.deep && r.kind === 'wild').length < ROUTE_MAX && now >= nextSpawn) { fill(map, others, player, now, false, false); nextSpawn = now + between(RESPAWN_MS); }
     if (diving && deepWant) { const have = list.filter(r => r.deep).length; // 처음 잠수하면 한꺼번에, 그 뒤엔 결투로 사라진 만큼 잠시 뒤에
-      if (!nextDeep) { for (let i = have; i < deepWant; i++) spawnDeep(map, others, player, now); nextDeep = now + between(RESPAWN_MS); }
-      else if (have < deepWant && now >= nextDeep) { spawnDeep(map, others, player, now); nextDeep = now + between(RESPAWN_MS); } }
+      if (!nextDeep) { fill(map, others, player, now, true, true); nextDeep = now + between(RESPAWN_MS); }
+      else if (have < Math.min(DIVE_MAX, deepWant) && now >= nextDeep) { fill(map, others, player, now, true, false); nextDeep = now + between(RESPAWN_MS); } }
   }
 
   // 그릴 위치(칸 사이를 부드럽게)와 함께
@@ -187,9 +278,9 @@ export function createRoamers(rng = Math.random, when = () => null) {
     });
   }
   const at = (x, y) => list.find(r => r.x === x && r.y === y && (!r.deep || diving)) || null;
-  // 결투가 끝난 우산몬은 사라지고, 잠시 뒤 다른 자리에 새로 나타나요.
-  function remove(uid, time = 0) { const now = T(time); list = list.filter(r => r.uid !== uid); nextSpawn = now + between(RESPAWN_MS); }
-  function reset() { list = []; mapId = null; pausedAt = 0; pausedTotal = 0; }
+  // 결투가 끝난 우산몬은 사라지고, 잠시 뒤(3~6초, 멈춘 시간 빼고) 다른 자리에 새로 나타나요 — 방금 사라진 자리 둘레는 20초 동안 피해요
+  function remove(uid, time = 0) { const now = T(time), r = list.find(r => r.uid === uid); if (r) gone.push({ x: r.x, y: r.y, t: now }); list = list.filter(r => r.uid !== uid); nextSpawn = now + between(RESPAWN_MS); if (r?.deep) nextDeep = now + between(RESPAWN_MS); }
+  function reset() { list = []; mapId = null; pausedAt = 0; pausedTotal = 0; gone = []; }
   // 초원의 우산몬 목록(종 번호). 바꾸면 다음 sync 때 새로 놓여요.
   function setFriends(ids) { friends = [...ids]; mapId = null; }
   return { sync, update, snapshot, at, remove, reset, setFriends, get count() { return list.length; }, get list() { return list; } };

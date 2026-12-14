@@ -1,13 +1,18 @@
 import {getSpecies} from './data.js';
-import {drawAsset,monsterAssetKey,assetStatus,assetImage} from './assets.js';
+import {drawAsset,monsterAssetKey,assetStatus,assetImage,devSnap} from './assets.js';
 import {MONSTER_DOTS} from './monster-dots.js';
 // Pending or failed assets never display the retired monster design.
 // v0.91 지도용 우산몬: 원래 도트를 정수 배로 키운 그림을 1:1로(512 그림을 44px로 줄이면 도트가 빠지거나 굵기가 들쭉날쭉해요). 자리·크기는 drawMonster(…, size)와 같은 상자 기준
 export const fieldMonsterFrame=id=>MONSTER_DOTS.frames[monsterAssetKey(id).slice(9)]||null;
 export function drawMonsterField(ctx,id,x,y,size=44,t=0){
  const f=fieldMonsterFrame(id),img=f&&assetImage(MONSTER_DOTS.key);if(!img)return drawMonster(ctx,id,x,y,size,t);
- const k=size/512,cx=Math.round(x+f[5]*k),fy=Math.round(y+f[6]*k);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,f[0],f[1],f[2],f[3],cx-Math.floor(f[2]/2),fy-f[3],f[2],f[3]);ctx.restore();return true;
+ const k=size/512,[dx,dy]=devSnap(ctx,x+f[5]*k-Math.floor(f[2]/2),y+f[6]*k-f[3]);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,f[0],f[1],f[2],f[3],dx,dy,f[2],f[3]);ctx.restore();return true; // v2.06 소수 자리 → 기기 픽셀에 맞춤
 }
+// v2.06 지도용 우산몬 도트의 불투명 영역(월드 1px 단위)과 그려지는 자리(drawMonsterField와 같은 계산)
+const dotMasks=new Map();
+export function fieldMonsterMask(id){const key=String(id);if(dotMasks.has(key))return dotMasks.get(key);const f=fieldMonsterFrame(id),img=f&&assetImage(MONSTER_DOTS.key);if(!img||typeof document==='undefined')return null;
+ const c=document.createElement('canvas');c.width=f[2];c.height=f[3];const g=c.getContext('2d');g.drawImage(img,f[0],f[1],f[2],f[3],0,0,f[2],f[3]);let d;try{d=g.getImageData(0,0,f[2],f[3]).data;}catch{return null;}
+ const m={w:f[2],h:f[3],f,a:new Uint8Array(f[2]*f[3])};for(let i=0;i<m.a.length;i++)m.a[i]=d[i*4+3]>0?1:0;dotMasks.set(key,m);return m;}
 export function drawMonster(ctx,id,x,y,size=64,t=0,back=false){
  const key=monsterAssetKey(id);if(drawAsset(ctx,key,x,y,size))return true;
  ctx.save();ctx.fillStyle=assetStatus(key)==='failed'?'#ad8060':'#789b93';

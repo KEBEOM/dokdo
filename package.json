@@ -12,7 +12,8 @@
     "build:offline": "node scripts/build-offline.mjs",
     "test:screens": "node tests/screens.test.mjs",
     "test:offline": "node scripts/build-offline.mjs && node tests/flow.test.mjs --offline",
-    "test:v2": "node tests/v2.test.mjs"
+    "test:v2": "node tests/v2.test.mjs",
+    "test:v206": "node tests/v206.test.mjs && node scripts/v206/dump-roamers.mjs docs/v2.06-roamers-dump.json"
   },
   "devDependencies": {
     "playwright": "1.63.0"

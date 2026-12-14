@@ -12,13 +12,17 @@ export function assetImage(key){
     const entry={image:new Image(),ready:false,failed:false};cache.set(key,entry);
     entry.image.onload=()=>{entry.ready=true;entry.failed=false;for(const fn of listeners)fn(key);};
     entry.image.onerror=()=>{entry.ready=false;entry.failed=true;for(const fn of listeners)fn(key);};
-    entry.image.src=globalThis.DOKDOMON_EMBEDDED_ASSETS?.[key]||PLAYER_SHEETS[key]||`assets/${key}${/\.(png|jpe?g|webp)$/i.test(key)?'':'.png'}`;
+    entry.image.src=globalThis.DOKDOMON_EMBEDDED_ASSETS?.[key]||PLAYER_SHEETS[key]||`assets/${key}${/\.(png|jpe?g|webp)$/i.test(key)?'':'.png'}?v=${ASSET_VER}`;
   }
   const entry=cache.get(key);if(!entry.ready)return null;
   if(!tintFn)return entry.image;
   if(entry.tag!==tintTag){entry.tag=tintTag;try{entry.tinted=tintFn(key,entry.image)||entry.image;}catch{entry.tinted=entry.image;}}
   return entry.tinted;
 }
+// v2.06 그리는 자리를 기기 픽셀에 맞춰요: 이동 좌표는 소수 그대로 두고, 카메라·배율을 거친 마지막 자리만 정수 픽셀로(도트가 흔들리거나 번지지 않게)
+export function devSnap(ctx,x,y){const m=ctx.getTransform?.();if(!m||m.b||m.c||!m.a||!m.d)return [Math.round(x),Math.round(y)];return [(Math.round(m.a*x+m.e)-m.e)/m.a,(Math.round(m.d*y+m.f)-m.f)/m.d];}
+// 그림 주소에 붙이는 판 번호(새 그림을 바꿔 넣으면 브라우저가 옛 그림을 다시 쓰지 않게)
+export const ASSET_VER='2.06';
 export function drawAsset(ctx,key,x,y,width,height=width){
   const image=assetImage(key);if(!image)return false;
   const iw=image.naturalWidth||image.width,ih=image.naturalHeight||image.height;

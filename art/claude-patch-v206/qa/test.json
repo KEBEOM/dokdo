@@ -1,0 +1,20 @@
+{
+  "frames": 144,
+  "roster": 100,
+  "graphics": 107,
+  "trials": 896,
+  "placed": 7808,
+  "habitats": {
+    "sea": 3584,
+    "land": 3825,
+    "surface": 281,
+    "shore": 118
+  },
+  "groupSizes": [
+    1,
+    2,
+    3
+  ],
+  "found": 92,
+  "status": "pass"
+}

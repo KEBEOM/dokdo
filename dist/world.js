@@ -178,7 +178,7 @@ export function cameraFor(view, width = 768, height = 480, focus = null, dims = 
 
 export function drawWorld(ctx, map, state, view, time, target = null, motion = { walking: false, distance: 0 }, viewport = { width: 768, height: 480, labels: true }, people = npcs(map, state.progress[state.zone], state.flags)) {
   // v2.01 그림은 받은 맵 에셋 팩(v2)과 우산몬 그림만 써요. 팩을 다 불러오기 전에는 바탕만(예전 그림 없음)
-  const { width, height } = viewport, room = map.kind === 'room', cam0 = cameraFor(view, width, height, room ? map.focus : null, { w: map[0].length, h: map.length }), camX = Math.round(cam0.x * 2) / 2, camY = Math.round(cam0.y * 2) / 2; // 정수 픽셀 카메라
+  const { width, height } = viewport, room = map.kind === 'room', cam0 = cameraFor(view, width, height, room ? map.focus : null, { w: map[0].length, h: map.length }), sn = viewport.snap || 2, camX = Math.round(cam0.x * sn) / sn, camY = Math.round(cam0.y * sn) / sn; // v2.06 카메라는 기기 픽셀(1/K) 격자에
   ctx.clearRect(0, 0, width, height); ctx.fillStyle = room ? '#1a1712' : map.diving ? '#0d3a4a' : '#1d5d6e'; ctx.fillRect(0, 0, width, height);
   ctx.save(); ctx.translate(-camX, -camY);
   const vw = { x: camX, y: camY, width, height };
@@ -270,7 +270,7 @@ export function sceneDrawOrder(people, view, map = createMap(0)) {
   for (const b of map.structures || []) items.push({ scenery: b.kind, building: b, depth: (b.y + b.h) * TILE }); // v0.74 터미널·시가지 집
   for (const d of map.decor) {
     if (d.kind === 'fence' || d.kind === 'rail') { for (let i = 0; i < d.len; i += 2) items.push({ scenery: d.kind, x: d.x + i, y: d.y, w: Math.min(2, d.len - i), depth: d.y * TILE + 27 }); continue; }
-    const depth = { flower: 22, tree: 24, beacon: 28, barrier: 27, planter: 29, monument: 32, boat: 70, ferry: -40, rock: 26, crag: 30, tetrapods: 26, railv: 28, ...FURNITURE_DEPTH }[d.kind] ?? 24;
+    const depth = { flower: 22, tuft: 22, shrub: 24, tree: 24, beacon: 28, barrier: 27, planter: 29, monument: 32, boat: 70, ferry: -40, rock: 26, crag: 30, tetrapods: 26, railv: 28, ...FURNITURE_DEPTH }[d.kind] ?? 24;
     items.push({ scenery: d.kind, x: d.x, y: d.y, w: d.w, h: d.h, common: d.common, depth: d.y * TILE + depth });
   }
   return items.sort((a, b) => a.depth - b.depth);

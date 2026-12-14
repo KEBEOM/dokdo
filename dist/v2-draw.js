@@ -1,4 +1,5 @@
 // v2.00 물건·건물·명소·사람 그리기(v2 팩). 발 기준점 = 칸 아래쪽(발 y로 앞뒤를 정해요).
+// v2.06 울릉도 식생 = 보완팩(dokdo-claude) 활엽수·덤불·바위·노란 꽃·해국·풀 무더기(계절 4장).
 // 식생: 울릉도 = 활엽수·소나무·동백·바람나무, 독도 = 나무를 심지 않아요(풀·섬기린초 노랑·해국 보라·갯까치수염 흰꽃·바위).
 // 이름 있는 바위 명소: 팩의 ‘이름 없는 바위 디자인’을 모양으로 골라 이름 붙이지 않아요 — 명소 순서대로 돌려 쓰고, 안내에 ‘양식화’라고 적어요.
 import { v2Draw, v2DrawPart, v2Building, v2Person, v2Ready, V2_ASSETS as A } from './v2.js';
@@ -34,13 +35,15 @@ export function v2Actor(ctx, n, env) {
       if (dok) return v2Draw(ctx, pick(['plants-boulder', 'dokdo-shrub', 'coast-crevice'], n.x, n.y, 1), bx, by + 4);
       const tree = (x, y) => map.decor.some(d => d.kind === 'tree' && d.x === x && d.y === y), forest = tree(n.x - 1, n.y) || tree(n.x + 1, n.y) || tree(n.x, n.y - 1) || tree(n.x, n.y + 1);
       if (forest && !(n.y % 2 === 0 && (n.x + (n.y % 4 === 0 ? 0 : 1)) % 2 === 0)) return true;
-      return v2Draw(ctx, 'plants-broadleaf-tree', bx + Math.round((hash(n.x, n.y, 9) - .5) * 8), by + 4 + (forest ? 16 : 0) + Math.round((hash(n.x, n.y, 8) - .5) * 6));
+      return v2Draw(ctx, 'ul-tree', bx + Math.round((hash(n.x, n.y, 9) - .5) * 10), by + 4 + (forest ? 16 : 0) + Math.round((hash(n.x, n.y, 8) - .5) * 8)); // v2.06 보완팩 활엽수(계절 4장)
     }
-    case 'flower': return v2Draw(ctx, pick(dok ? ['coast-haeguk-a', 'coast-haeguk-b', 'coast-sedum', 'coast-succulent', 'coast-grass-a', 'coast-grass-b', 'coast-mugwort', 'coast-creeper'] : ['plants-flowers-yellow', 'plants-flowers-yellow', 'coast-grass-a', 'coast-grass-b'], n.x, n.y, 2), bx, by + 4);
-    case 'rock': return v2Draw(ctx, pick(['plants-stone-small', 'coast-crevice'], n.x, n.y, 3), bx, by + 4);
+    case 'flower': return v2Draw(ctx, pick(dok ? ['coast-haeguk-a', 'coast-haeguk-b', 'coast-sedum', 'coast-succulent', 'coast-grass-a', 'coast-grass-b', 'coast-mugwort', 'coast-creeper'] : ['ul-flowers', 'ul-flowers', 'ul-aster', 'ul-grass-a', 'ul-grass-b', 'ul-clover', 'ul-sedum'], n.x, n.y, 2), bx, by + 4);
+    case 'rock': return v2Draw(ctx, dok ? pick(['plants-stone-small', 'coast-crevice'], n.x, n.y, 3) : 'ul-boulder', bx, by + 4);
+    case 'shrub': return v2Draw(ctx, 'ul-shrub', bx + Math.round((hash(n.x, n.y, 4) - .5) * 8), by + 4); // v2.06 울릉도 낮은 덤불(나무 무더기 둘레)
+    case 'tuft': return v2Draw(ctx, pick(['ul-grass-a', 'ul-grass-b', 'ul-clover', 'ul-grass-a'], n.x, n.y, 6), bx + Math.round((hash(n.x, n.y, 7) - .5) * 12), by + 4);
     case 'crag': return v2Draw(ctx, 'plants-crag', (n.x + (n.w || 1) / 2) * T, (n.y + (n.h || 1)) * T);
     case 'tetrapods': return v2Draw(ctx, 'plants-stone-small', bx, by + 4);
-    case 'planter': return v2Draw(ctx, 'plants-shrub-small', bx, by + 4);
+    case 'planter': return v2Draw(ctx, dok ? 'dokdo-shrub' : 'ul-shrub', bx, by + 4);
     case 'barrier': case 'fence': case 'rail': { const w = n.w || 1, a = A['coastal-props-rail'], step = (a?.frame_size[0] || 32) - 4; for (let px = n.x * T; px < (n.x + w) * T - 4; px += step) v2Draw(ctx, 'coastal-props-rail', px + step / 2 + 2, n.y * T + 30); return true; }
     case 'railv': return v2Draw(ctx, 'rail-post', bx, by + 2);
     case 'monument': return v2Draw(ctx, 'equip-marker', bx, by + 4);
@@ -59,10 +62,10 @@ export function v2Actor(ctx, n, env) {
   if (n.kind === 'box') return v2Draw(ctx, 'coastal-props-box', bx, by + 4);
   if (n.player) {
     const id = state.avatar === 'boy' ? 'explorer-boy' : 'explorer-girl', v = env.playerAt || n;
-    return v2Person(ctx, id, env.seen(state.dir), motion.walking, time, Math.round(v.x * T + 16), Math.round(v.y * T + 28));
+    return v2Person(ctx, id, env.seen(state.dir), motion.walking, time, v.x * T + 16, v.y * T + 28);
   }
   const who = v2Who(n);
-  if (who) return v2Person(ctx, who, env.seen(n.dir || 'down'), !!n.walking, time, bx, by, hash(n.homeX ?? n.x, n.homeY ?? n.y, 5) * 400);
+  if (who) return v2Person(ctx, who, env.seen(n.dir || 'down'), !!n.walking, time, (n.drawX ?? n.x) * T + 16, (n.drawY ?? n.y) * T + 28, hash(n.homeX ?? n.x, n.homeY ?? n.y, 5) * 400);
   return false; // 독도몬(야생·전설·친구)은 예전 도감 그림 그대로
 }
 // 방 안 가구 → 실내 소품(두 칸짜리 가구는 줄의 왼쪽 끝에서 한 번)

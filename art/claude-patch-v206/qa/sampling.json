@@ -1,0 +1,299 @@
+[
+  {
+    "seed": 697,
+    "zone": 5,
+    "season": "summer",
+    "night": false,
+    "diving": false,
+    "out": [
+      {
+        "id": 27,
+        "x": 22,
+        "y": 15,
+        "habitat": "land",
+        "group": 1,
+        "roamRadius": 2,
+        "waitMs": 1402
+      },
+      {
+        "id": 92,
+        "x": 1,
+        "y": 23,
+        "habitat": "land",
+        "group": 2,
+        "roamRadius": 2,
+        "waitMs": 998
+      },
+      {
+        "id": 26,
+        "x": 1,
+        "y": 20,
+        "habitat": "land",
+        "group": 2,
+        "roamRadius": 2,
+        "waitMs": 777
+      },
+      {
+        "id": 28,
+        "x": 26,
+        "y": 12,
+        "habitat": "land",
+        "group": 3,
+        "roamRadius": 2,
+        "waitMs": 1275
+      },
+      {
+        "id": 32,
+        "x": 19,
+        "y": 12,
+        "habitat": "land",
+        "group": 4,
+        "roamRadius": 2,
+        "waitMs": 1796
+      },
+      {
+        "id": 33,
+        "x": 19,
+        "y": 10,
+        "habitat": "land",
+        "group": 4,
+        "roamRadius": 2,
+        "waitMs": 1043
+      },
+      {
+        "id": 30,
+        "x": 22,
+        "y": 13,
+        "habitat": "land",
+        "group": 4,
+        "roamRadius": 2,
+        "waitMs": 1772
+      },
+      {
+        "id": 31,
+        "x": 7,
+        "y": 8,
+        "habitat": "land",
+        "group": 5,
+        "roamRadius": 2,
+        "waitMs": 2055
+      },
+      {
+        "id": 29,
+        "x": 8,
+        "y": 5,
+        "habitat": "land",
+        "group": 5,
+        "roamRadius": 2,
+        "waitMs": 2142
+      },
+      {
+        "id": 95,
+        "x": 8,
+        "y": 10,
+        "habitat": "land",
+        "group": 5,
+        "roamRadius": 2,
+        "waitMs": 861
+      }
+    ]
+  },
+  {
+    "seed": 698,
+    "zone": 5,
+    "season": "summer",
+    "night": false,
+    "diving": false,
+    "out": [
+      {
+        "id": 33,
+        "x": 22,
+        "y": 15,
+        "habitat": "land",
+        "group": 1,
+        "roamRadius": 2,
+        "waitMs": 1458
+      },
+      {
+        "id": 33,
+        "x": 20,
+        "y": 16,
+        "habitat": "land",
+        "group": 1,
+        "roamRadius": 2,
+        "waitMs": 1011
+      },
+      {
+        "id": 31,
+        "x": 11,
+        "y": 6,
+        "habitat": "land",
+        "group": 2,
+        "roamRadius": 2,
+        "waitMs": 1446
+      },
+      {
+        "id": 31,
+        "x": 13,
+        "y": 6,
+        "habitat": "land",
+        "group": 2,
+        "roamRadius": 2,
+        "waitMs": 1080
+      },
+      {
+        "id": 30,
+        "x": 1,
+        "y": 13,
+        "habitat": "land",
+        "group": 3,
+        "roamRadius": 2,
+        "waitMs": 2083
+      },
+      {
+        "id": 95,
+        "x": 2,
+        "y": 15,
+        "habitat": "land",
+        "group": 3,
+        "roamRadius": 2,
+        "waitMs": 1294
+      },
+      {
+        "id": 96,
+        "x": 22,
+        "y": 8,
+        "habitat": "land",
+        "group": 4,
+        "roamRadius": 2,
+        "waitMs": 1675
+      },
+      {
+        "id": 32,
+        "x": 27,
+        "y": 14,
+        "habitat": "land",
+        "group": 5,
+        "roamRadius": 2,
+        "waitMs": 726
+      },
+      {
+        "id": 92,
+        "x": 17,
+        "y": 19,
+        "habitat": "land",
+        "group": 6,
+        "roamRadius": 2,
+        "waitMs": 1658
+      },
+      {
+        "id": 28,
+        "x": 9,
+        "y": 15,
+        "habitat": "land",
+        "group": 7,
+        "roamRadius": 2,
+        "waitMs": 2094
+      }
+    ]
+  },
+  {
+    "seed": 699,
+    "zone": 5,
+    "season": "summer",
+    "night": false,
+    "diving": false,
+    "out": [
+      {
+        "id": 30,
+        "x": 23,
+        "y": 15,
+        "habitat": "land",
+        "group": 1,
+        "roamRadius": 2,
+        "waitMs": 1514
+      },
+      {
+        "id": 30,
+        "x": 24,
+        "y": 13,
+        "habitat": "land",
+        "group": 1,
+        "roamRadius": 2,
+        "waitMs": 1658
+      },
+      {
+        "id": 33,
+        "x": 9,
+        "y": 5,
+        "habitat": "land",
+        "group": 2,
+        "roamRadius": 2,
+        "waitMs": 2127
+      },
+      {
+        "id": 27,
+        "x": 8,
+        "y": 15,
+        "habitat": "land",
+        "group": 3,
+        "roamRadius": 2,
+        "waitMs": 1611
+      },
+      {
+        "id": 96,
+        "x": 1,
+        "y": 10,
+        "habitat": "land",
+        "group": 4,
+        "roamRadius": 2,
+        "waitMs": 841
+      },
+      {
+        "id": 95,
+        "x": 4,
+        "y": 10,
+        "habitat": "land",
+        "group": 4,
+        "roamRadius": 2,
+        "waitMs": 2040
+      },
+      {
+        "id": 28,
+        "x": 16,
+        "y": 16,
+        "habitat": "land",
+        "group": 5,
+        "roamRadius": 2,
+        "waitMs": 2070
+      },
+      {
+        "id": 32,
+        "x": 15,
+        "y": 22,
+        "habitat": "land",
+        "group": 6,
+        "roamRadius": 2,
+        "waitMs": 817
+      },
+      {
+        "id": 29,
+        "x": 12,
+        "y": 21,
+        "habitat": "land",
+        "group": 6,
+        "roamRadius": 2,
+        "waitMs": 1834
+      },
+      {
+        "id": 93,
+        "x": 27,
+        "y": 19,
+        "habitat": "land",
+        "group": 7,
+        "roamRadius": 2,
+        "waitMs": 2187
+      }
+    ]
+  }
+]

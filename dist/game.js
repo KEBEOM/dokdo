@@ -1,6 +1,6 @@
 import { V2ON, v2Season, v2Preload, v2Ready, v2Shown, linkFrom, linkPoint, linkLength, linkFacing, doorDone } from './v2.js';
 import { v2Disclaimer, v2Who } from './v2-draw.js';
-import { V2_ASSETS, v2Person } from './v2.js';
+import { V2_ASSETS, v2Person, v2Mask } from './v2.js';
 import { createStoryPlayer } from './v2-story.js';
 import { V2 } from './v2-data.js';
 // v2.01 그림은 받은 맵 에셋 팩(v2)과 우산몬 그림만: 3D 보기·옛 결투 화면·옛 인물 그림을 지웠어요(아래는 그 자리를 비워 두는 이름들)
@@ -31,6 +31,7 @@ import { whenNote, timeTalk } from './roamers.js';
 import { TRAITS, TRAIT_KINDS, traitOf } from './traits.js';
 import { createNPCMotion } from './npc-motion.js';
 import { createRoamers } from './roamers.js';
+import { fieldMonsterMask } from './sprites.js';
 import { MOVE_DURATION, moveView } from './movement.js';
 import { selectBattleQuestion, shuffledChoices, quizFormat, oxShown } from './battle-quiz.js';
 import { pickRecord } from './records.js';
@@ -40,7 +41,7 @@ import { MAPS, getMapDef, townId, nextMapId, prevMapId } from './maps.js';
 import { OPENING, GUIDE, LEGEND, arrivalScene, VILLAIN_TALES, BOSS_REVEAL, BOSS_FALL, TREE_JOINS, EPILOGUE, FERRY, FERRY_AGAIN, ISLAND_BOAT } from './story.js';
 import { josa } from './text.js';
 
-const VERSION = '2.05';
+const VERSION = '2.06';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -129,7 +130,7 @@ function resizeScene() {
   sceneWidth = Math.ceil(w / sceneScale); sceneHeight = Math.ceil(h / sceneScale);
   canvas.width = sceneWidth; canvas.height = sceneHeight; canvas.style.width = sceneWidth * sceneScale + 'px'; canvas.style.height = sceneHeight * sceneScale + 'px'; ctx.imageSmoothingEnabled = false;
   actorPixelRatio = Math.min(3, Math.max(1, window.devicePixelRatio || 1)); // v2.00 땅과 같은 기기 픽셀 격자(사람 층이 따로 흐려지지 않게)
-  actorCanvas.width = Math.ceil(w * actorPixelRatio); actorCanvas.height = Math.ceil(h * actorPixelRatio); actorCanvas.style.width = w + 'px'; actorCanvas.style.height = h + 'px';
+  actorCanvas.width = Math.ceil(w * actorPixelRatio); actorCanvas.height = Math.ceil(h * actorPixelRatio); actorCtx.imageSmoothingEnabled = false; /* v2.06 캔버스 크기를 바꾸면 설정이 풀려서 다시 꺼요 */ actorCanvas.style.width = w + 'px'; actorCanvas.style.height = h + 'px';
   const gq = [.6, 1, Math.min(1.5, actorPixelRatio)][gfxQ] ?? 1; // HD-2D 그리는 해상도(품질 따라)
   glCanvas.width = Math.ceil(sceneWidth * sceneScale * gq); glCanvas.height = Math.ceil(sceneHeight * sceneScale * gq); glCanvas.style.width = canvas.style.width; glCanvas.style.height = canvas.style.height;
 }
@@ -155,20 +156,21 @@ function exitLabels() {
 let climbHintUntil = 0;
 function climbLabels() {
   const c = map.cliff; if (!c || map.kind === 'room') return [];
-  const out = [], seen = new Set(), stairs = new Set(c.stairs || []);
-  for (const k of stairs) { if (seen.has(k)) continue; const q = [k], grp = []; seen.add(k);
-    while (q.length) { const cur = q.pop(); grp.push(cur.split(',').map(Number)); const [x, y] = grp.at(-1); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nk = `${x + a},${y + b}`; if (stairs.has(nk) && !seen.has(nk)) { seen.add(nk); q.push(nk); } } }
-    const gx = grp.reduce((t, p) => t + p[0], 0) / grp.length, gy = grp.reduce((t, p) => t + p[1], 0) / grp.length;
-    out.push({ name: '계단', x: gx * TILE + 16, y: gy * TILE + 16, lift: 30, climb: { x: gx, y: gy } }); }
+  const out = [];
+  // v2.06 계단·오르막 연결(map.links)마다 이름: 돌계단 = ‘계단’, 비탈 = ‘오르막’(오르막을 계단이라 부르지 않아요)
+  for (const l of map.links || []) { const gx = (l.low.x + l.hi.x) / 2, gy = (l.low.y + l.hi.y) / 2; out.push({ name: l.kind === 'ramp' ? '오르막' : '계단', x: gx * TILE + 16, y: gy * TILE + 16, lift: 30, climb: { x: gx, y: gy } }); }
   for (const k of c.ladders || []) { const [x, y] = k.split(',').map(Number); out.push({ name: '사다리', x: x * TILE + 16, y: y * TILE + 4, lift: 40, climb: { x, y } }); }
   return out;
 }
+// v2.06 길 안내 이름표(계단·오르막·사다리): 기본은 절벽에 막혔을 때만 잠깐. 설정에서 ‘늘 보기’(접근성)를 고를 수 있어요
+let climbTagsAlways = false; try { climbTagsAlways = localStorage.getItem('dokdo-climbtags') === 'always'; } catch { /* 기본 */ }
+const climbTagLabel = () => climbTagsAlways ? '늘 보기(접근성)' : '막혔을 때만';
 function climbHint(nx, ny) { // 절벽에 부딪혔을 때(높이가 다른 칸으로 가려 할 때)
   const c = map.cliff; if (!c || map.kind === 'room' || !(c.stairs?.size || c.ladders?.size)) return;
   const lv = (x, y) => c.base.get(`${x},${y}`) || 0, fx = Math.round(view.x), fy = Math.round(view.y);
   if (lv(nx, ny) === lv(fx, fy) && !c.face?.has?.(`${nx},${ny}`)) return;
   const now = performance.now(), first = climbHintUntil < now - 6000; climbHintUntil = now + 4500;
-  if (first && !climbHint.toldOn?.has(map.id)) { (climbHint.toldOn ||= new Set()).add(map.id); toast('높은 곳으로는 ‘계단’이나 ‘사다리’로 올라가요. 가까운 곳에 이름표를 띄웠어요.'); }
+  if (first && !climbHint.toldOn?.has(map.id)) { (climbHint.toldOn ||= new Set()).add(map.id); toast('높은 곳으로는 계단·오르막·사다리로 올라가요. 가까운 곳에 이름표를 띄웠어요.'); }
 }
 function paintWorldLabels(people = liveNPCs()) {
   const key = map.id + state.badges.length + '|' + people.map(n => n.uid).join('|');
@@ -197,7 +199,7 @@ function paintWorldLabels(people = liveNPCs()) {
     const at = fixed ? toScreen(n.x, n.y, n.lift || 0) : toScreen(px * TILE + 16, py * TILE + 28, 48 + 24); // 48 = 캐릭터 키, 그 위 ‘!’ 표시보다 위쪽
     const x = Math.round(at.x * sceneScale), y = Math.round(at.y * sceneScale);
     const onScreen = x >= 0 && x <= sceneWidth * sceneScale && y >= 20 && y < sceneHeight * sceneScale - 25;
-    const shown = onScreen && (n.exit || (n.climb && !talking && !map.diving && (near(n.climb.x, n.climb.y, 4) || (performance.now() < climbHintUntil && near(n.climb.x, n.climb.y, 12)))) || (!n.climb && !talking && (n.building ? n === doorNear : n.sign ? n === signNear && !map.diving : n.uid === closest && !map.diving)));
+    const shown = onScreen && (n.exit || (n.climb && !talking && !map.diving && ((climbTagsAlways && near(n.climb.x, n.climb.y, 4)) || (performance.now() < climbHintUntil && near(n.climb.x, n.climb.y, 12)))) || (!n.climb && !talking && (n.building ? n === doorNear : n.sign ? n === signNear && !map.diving : n.uid === closest && !map.diving)));
     n.el.hidden = !onScreen; n.el.classList.toggle('show', shown);
     if (onScreen) { const half = (n.el.offsetWidth || n.name.length * 14 + 20) / 2; n.el.style.left = Math.round(Math.max(half + 5, Math.min(sceneWidth * sceneScale - half - 5, x))) + 'px'; n.el.style.top = y + 'px'; }
   }
@@ -1087,7 +1089,7 @@ function frame(now) {
   if (!cutscenes.active() && !battle) {
     const walking = (!!moving || freeWalking) && !busy(), people = liveNPCs();
     const target = path.length ? { x: path.at(-1)[0], y: path.at(-1)[1] } : null, motion = { walking, distance: walkDistance }, K = sceneScale * actorPixelRatio;
-    actorCtx.setTransform(1, 0, 0, 1, 0, 0); actorCtx.clearRect(0, 0, actorCanvas.width, actorCanvas.height); actorCtx.save();
+    actorCtx.setTransform(1, 0, 0, 1, 0, 0); actorCtx.clearRect(0, 0, actorCanvas.width, actorCanvas.height); actorCtx.imageSmoothingEnabled = false; actorCtx.save(); // v2.06 restore 뒤에도 꺼진 채로
     if (hdOn()) {
       // v0.79 HD-2D: 땅 그림(지도 전체, 2D와 같은 그림) → WebGL이 땅·절벽·건물 그림 판·물결·사람 판을 진짜 3D 공간에 세워요
       glCanvas.hidden = false; setPixelSnap(false);
@@ -1110,9 +1112,9 @@ function frame(now) {
     } else { // WebGL이 안 되는 기기: 2D로 그려요
       glCanvas.hidden = true; setPixelSnap(true); nightLamps = [];
       // v2.05 땅도 사람 층(기기 픽셀 해상도)에 그려요 — 2배 해상도 그림(타일 64px)을 줄였다 CSS로 키우지 않게
-      actorCtx.imageSmoothingEnabled = K % (V2.res || 1) !== 0 && K < (V2.res || 1); // 그림보다 작게 보일 때만 부드럽게 줄여요
+      actorCtx.imageSmoothingEnabled = false; // v2.06 도트 그림은 어떤 배율에서도 부드럽게 하지 않아요(크기가 바뀐 뒤에도 매 프레임 다시 꺼요)
       actorCtx.scale(K, K);
-      camera = drawWorld(actorCtx, map, state, view, now, target, motion, { width: sceneWidth, height: sceneHeight, labels: false, actors: false, seabed: map.diving }, people);
+      camera = drawWorld(actorCtx, map, state, view, now, target, motion, { width: sceneWidth, height: sceneHeight, labels: false, actors: false, seabed: map.diving, snap: K }, people); // v2.06 카메라를 기기 픽셀(1/K)에 맞춰요
       actorCtx.translate(-camera.x, -camera.y);
       { const f = followerActor(now); drawActors(actorCtx, state, view, now, motion, map.diving ? people.filter(n => !n.actor) : f ? [...people, f] : people, map); } // v0.87 바닷속엔 사람이 없어요 · v2.04 따라 걷는 우산몬
       lamp = { x: view.x * TILE + 16 - camera.x, y: view.y * TILE + 8 - camera.y, r: 120 };
@@ -1844,12 +1846,13 @@ function exportLearning() {
 function download(fileName, content, type = 'application/json') { const blob = new Blob([content], { type }), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = fileName; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
 function showMenu() {
   if (battle) { toast('결투를 마친 뒤 메뉴를 열어 주세요.'); return; }
-  openModal(head('모험 메뉴', `DOKDO EXPLORERS · BUILD ${VERSION}`) + `<div class="sound-settings" aria-label="소리 설정"><strong>소리</strong><label><span>배경음악</span><input id="musicVol" type="range" min="0" max="100" step="5" value="${Math.round(audioPrefs().music * 100)}"></label><label><span>효과음</span><input id="sfxVol" type="range" min="0" max="100" step="5" value="${Math.round(audioPrefs().sfx * 100)}"></label><label><span>주변 소리</span><input id="ambVol" type="range" min="0" max="100" step="5" value="${Math.round(audioPrefs().amb * 100)}" title="바람·파도·비·발소리"></label><button id="soundToggle" class="neutral">${isOn() ? '소리 끄기' : '소리 켜기'}</button><label class="music-pick"><span>배경음악 듣기</span><select id="musicPick"><option value="">지금 있는 곳의 음악</option>${Object.entries(TRACKS).map(([id, t]) => `<option value="${id}">${t.name}</option>`).join('')}</select></label></div><div class="sound-settings hand-settings" aria-label="조작 설정"><strong>조작 손</strong><button id="handToggle" class="neutral">${handLabel()}</button></div><div class="sound-settings hand-settings" aria-label="계절 설정"><strong>계절</strong><select id="seasonPick" aria-label="계절 고르기"><option value="flow">시간 따라 바뀌기 · 한 계절 5분</option><option value="auto">달력 따라 (지금 ${SEASON_NAME[seasonOfMonth(new Date().getMonth())]})</option>${['spring', 'summer', 'autumn', 'winter'].map(s => `<option value="${s}">${SEASON_ICON[s]} ${SEASON_NAME[s]}</option>`).join('')}</select></div><div class="sound-settings hand-settings" aria-label="낮과 밤 설정"><strong>낮·밤</strong><select id="dayPick" aria-label="낮과 밤"><option value="flow">흐르기 · 하루 2분 30초</option><option value="day">항상 낮</option></select></div><div class="sound-settings hand-settings" aria-label="날씨 설정"><strong>날씨</strong><select id="weatherPick" aria-label="날씨"><option value="flow">바뀌기 · 비와 눈이 와요</option><option value="clear">늘 맑음</option></select></div><div class="sound-settings hand-settings" aria-label="그래픽 품질"><strong>그래픽</strong><select id="gfxPick" aria-label="그래픽 품질"><option value="0">낮음 · 가볍게(오래된 기기)</option><option value="1">보통</option><option value="2">높음 · 빛 먼지·물 반짝임</option></select></div><div class="sound-settings hand-settings" aria-label="시야"><strong>시야</strong><select id="viewPick" aria-label="시야(화면에 보이는 넓이)">${Object.entries(VIEW_LABEL).map(([k, l]) => `<option value="${k}">${l}${k === 'wide' ? ' · 기본' : ''}</option>`).join('')}</select></div><div class="settings-grid"><button id="menuSave" class="neutral" ${!state.started ? 'disabled' : ''}>▣ 지금 저장하기</button><button id="exportSave" class="neutral" ${!state.started ? 'disabled' : ''}>↓ 저장 파일 내려받기</button><label class="neutral">↑ 저장 파일 불러오기 <input id="importSave" type="file" accept="application/json,.json"></label><button id="menuLearn" class="neutral">✎ 공부 수첩 · 배움의 기록 내보내기</button><button id="menuSources" class="neutral">학습 자료와 출처</button><button id="menuHelp" class="neutral">조작 방법</button><button id="menuOpening" class="neutral" ${!state.started ? 'disabled' : ''}>오프닝 다시 보기</button><button id="menuTutorial" class="neutral" ${!state.started ? 'disabled' : ''}>튜토리얼 다시 하기</button><button id="menuAvatar" class="neutral" ${!state.started ? 'disabled' : ''}>탐험대원 바꾸기</button><button id="restartBtn" class="neutral danger">새로운 모험</button></div><p class="footer-note">진행은 현재 브라우저에 저장돼요. 다른 기기에서는 저장 파일을 불러와 이어갈 수 있어요. 서버에 학생 이름이나 기록을 전송하지 않아요.</p>`, () => {
+  openModal(head('모험 메뉴', `DOKDO EXPLORERS · BUILD ${VERSION}`) + `<div class="sound-settings" aria-label="소리 설정"><strong>소리</strong><label><span>배경음악</span><input id="musicVol" type="range" min="0" max="100" step="5" value="${Math.round(audioPrefs().music * 100)}"></label><label><span>효과음</span><input id="sfxVol" type="range" min="0" max="100" step="5" value="${Math.round(audioPrefs().sfx * 100)}"></label><label><span>주변 소리</span><input id="ambVol" type="range" min="0" max="100" step="5" value="${Math.round(audioPrefs().amb * 100)}" title="바람·파도·비·발소리"></label><button id="soundToggle" class="neutral">${isOn() ? '소리 끄기' : '소리 켜기'}</button><label class="music-pick"><span>배경음악 듣기</span><select id="musicPick"><option value="">지금 있는 곳의 음악</option>${Object.entries(TRACKS).map(([id, t]) => `<option value="${id}">${t.name}</option>`).join('')}</select></label></div><div class="sound-settings hand-settings" aria-label="조작 설정"><strong>조작 손</strong><button id="handToggle" class="neutral">${handLabel()}</button></div><div class="sound-settings hand-settings" aria-label="길 안내 이름표"><strong>계단 이름표</strong><button id="climbTagToggle" class="neutral">${climbTagLabel()}</button></div><div class="sound-settings hand-settings" aria-label="계절 설정"><strong>계절</strong><select id="seasonPick" aria-label="계절 고르기"><option value="flow">시간 따라 바뀌기 · 한 계절 5분</option><option value="auto">달력 따라 (지금 ${SEASON_NAME[seasonOfMonth(new Date().getMonth())]})</option>${['spring', 'summer', 'autumn', 'winter'].map(s => `<option value="${s}">${SEASON_ICON[s]} ${SEASON_NAME[s]}</option>`).join('')}</select></div><div class="sound-settings hand-settings" aria-label="낮과 밤 설정"><strong>낮·밤</strong><select id="dayPick" aria-label="낮과 밤"><option value="flow">흐르기 · 하루 2분 30초</option><option value="day">항상 낮</option></select></div><div class="sound-settings hand-settings" aria-label="날씨 설정"><strong>날씨</strong><select id="weatherPick" aria-label="날씨"><option value="flow">바뀌기 · 비와 눈이 와요</option><option value="clear">늘 맑음</option></select></div><div class="sound-settings hand-settings" aria-label="그래픽 품질"><strong>그래픽</strong><select id="gfxPick" aria-label="그래픽 품질"><option value="0">낮음 · 가볍게(오래된 기기)</option><option value="1">보통</option><option value="2">높음 · 빛 먼지·물 반짝임</option></select></div><div class="sound-settings hand-settings" aria-label="시야"><strong>시야</strong><select id="viewPick" aria-label="시야(화면에 보이는 넓이)">${Object.entries(VIEW_LABEL).map(([k, l]) => `<option value="${k}">${l}${k === 'wide' ? ' · 기본' : ''}</option>`).join('')}</select></div><div class="settings-grid"><button id="menuSave" class="neutral" ${!state.started ? 'disabled' : ''}>▣ 지금 저장하기</button><button id="exportSave" class="neutral" ${!state.started ? 'disabled' : ''}>↓ 저장 파일 내려받기</button><label class="neutral">↑ 저장 파일 불러오기 <input id="importSave" type="file" accept="application/json,.json"></label><button id="menuLearn" class="neutral">✎ 공부 수첩 · 배움의 기록 내보내기</button><button id="menuSources" class="neutral">학습 자료와 출처</button><button id="menuHelp" class="neutral">조작 방법</button><button id="menuOpening" class="neutral" ${!state.started ? 'disabled' : ''}>오프닝 다시 보기</button><button id="menuTutorial" class="neutral" ${!state.started ? 'disabled' : ''}>튜토리얼 다시 하기</button><button id="menuAvatar" class="neutral" ${!state.started ? 'disabled' : ''}>탐험대원 바꾸기</button><button id="restartBtn" class="neutral danger">새로운 모험</button></div><p class="footer-note">진행은 현재 브라우저에 저장돼요. 다른 기기에서는 저장 파일을 불러와 이어갈 수 있어요. 서버에 학생 이름이나 기록을 전송하지 않아요.</p>`, () => {
     $('#musicVol').oninput = e => setVolume('music', e.target.value / 100);
     $('#musicPick').onchange = e => { musicPreview = e.target.value || null; if (musicPreview && !isOn()) { setOn(true); $('#soundToggle').textContent = '소리 끄기'; updateUI(); } };
     $('#ambVol').oninput = e => setVolume('amb', e.target.value / 100); $('#ambVol').onchange = () => footstep(currentSeason() === 'winter' ? 'snow' : 'grass');
     $('#sfxVol').oninput = e => setVolume('sfx', e.target.value / 100); $('#sfxVol').onchange = () => sfx('correct');
     $('#handToggle').onclick = e => { setHand(!leftHanded); e.target.textContent = handLabel(); };
+    $('#climbTagToggle').onclick = e => { climbTagsAlways = !climbTagsAlways; try { localStorage.setItem('dokdo-climbtags', climbTagsAlways ? 'always' : 'blocked'); } catch { /* 괜찮아요 */ } e.target.textContent = climbTagLabel(); labelKey = ''; };
     $('#weatherPick').value = weatherChoice(); $('#weatherPick').onchange = e => { setWeather(e.target.value); $('#weather').textContent = weatherText(); };
     $('#viewPick').value = viewPick; $('#viewPick').onchange = e => { setViewZoom(e.target.value); toast(`시야: ${VIEW_LABEL[viewPick]} — ${viewPick === 'near' ? '가까이 크게 보여요' : viewPick === 'normal' ? '예전 크기예요' : '더 넓게 보여요'}.`); };
     $('#gfxPick').value = String(gfxQ); $('#gfxPick').onchange = e => { setQuality(e.target.value); toast(['그래픽 낮음: 가볍게 그려요(그림자·화면 효과 끔).', '그래픽 보통으로 그려요.', '그래픽 높음: 선명하게, 빛 먼지와 물 반짝임까지 그려요.'][gfxQ]); };
@@ -1939,6 +1942,8 @@ if (typeof location !== 'undefined' && new URLSearchParams(location.search).has(
       get climb() { return climb ? { module: climb.l.module, up: climb.up } : null; }, get door() { return doorWait ? doorWait.b.name : null; }, season: () => v2Shown(), ready: () => v2Ready(), setSeason: v => setSeason(v),
       teleport(x, y, dir = 'down') { settleMovement(); path = []; pathAction = null; state.x = x; state.y = y; state.dir = dir; view = { x, y }; freePos = null; },
       blocked: (x, y) => blocked(map, x, y, liveNPCs()), view: () => ({ ...view }),
+      follower: () => follow ? { x: follow.x, y: follow.y, dir: follow.dir, hits: followerHitsHead(view.x, view.y, follow.x, follow.y, (state.party[state.active] || state.party[0])?.id) } : null, // v2.06 검사용
+      smoothing: () => actorCtx.imageSmoothingEnabled, scale: () => ({ K: sceneScale * actorPixelRatio, sceneScale, dpr: actorPixelRatio }),
     },
     fpProbe(face) { if (!fp) return null; const ns = liveNPCs().filter(n => n.kind === 'wild' && n.species != null); if (!ns.length) return null;
       const n = ns.sort((a, b) => Math.hypot(a.x - view.x, a.y - view.y) - Math.hypot(b.x - view.x, b.y - view.y))[0], wx = (n.drawX ?? n.x) * TILE + 16, wz = (n.drawY ?? n.y) * TILE + 28;
@@ -2001,25 +2006,48 @@ function pokeMenuKey(e) {
   return true;
 }
 
-// ── v2.04 따라 걷는 우산몬(하트골드·소울실버처럼): 앞장선 동료가 한 칸 뒤에서 내 발자국을 따라와요 ──
+// ── v2.06 따라 걷는 우산몬(동료): 내가 실제로 지나온 자취를 따라 약 1.8~2.3칸 뒤에 와요 ──
+//  · 급하게 돌면 자취 길이와 곧은 거리를 둘 다 봐요(곧은 거리 1.5칸 미만이면 조금 더 뒤로).
+//  · 내 머리와 동료 그림의 실제 불투명 점이 겹치면 더 뒤의 안전한 자리로. 계단·문을 지나는 동안 안전한 자리가 없으면 잠깐 숨었다가 착지 뒤 다시 나와요.
+//  · 자취(내가 걸은 칸)만 따라가서 벽을 뚫거나 건너편으로 순간이동하지 않아요. 잠수 중엔 숨어요. 야생 우산몬과는 다른 것(kind 'friend', follower).
+const FOLLOW = { min: 1.8, want: 2.0, max: 2.3, far: 4.2, straight: 1.5 };
 let trail = [], trailMap = null, follow = null;
+function followerHitsHead(px, py, fx, fy, species) { // 월드 픽셀 기준 마스크 겹침(내 머리 = 그림 위쪽 26줄)
+  const pm = v2Mask(state.avatar === 'boy' ? 'explorer-boy' : 'explorer-girl', Math.max(0, ['down', 'left', 'right', 'up'].indexOf(seenDir(0, state.dir))) * 3), dm = fieldMonsterMask(species);
+  const P = { x: px * TILE + 16, y: py * TILE + 28 }, F = { x: fx * TILE + 16, y: fy * TILE + 28 };
+  if (!pm || !dm) return Math.abs(P.x - F.x) < 26 && F.y < P.y && P.y - F.y < 48; // 그림을 아직 못 읽었으면 상자 어림
+  const p0x = Math.round(P.x - pm.pivot[0]), p0y = Math.round(P.y - pm.pivot[1]), k = 44 / 512, f = dm.f;
+  const d0x = Math.round(F.x - 22 + f[5] * k - Math.floor(f[2] / 2)), d0y = Math.round(F.y - 40 + f[6] * k - f[3]); // paintActor: (x*32-6, y*32-12) 자리 · 크기 44
+  for (let y = 0; y < 26; y++) for (let x = 0; x < pm.w; x++) { if (!pm.a[y * pm.w + x]) continue; const dx = p0x + x - d0x, dy = p0y + y - d0y;
+    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const u = dx + i, v = dy + j; if (u >= 0 && v >= 0 && u < dm.w && v < dm.h && dm.a[v * dm.w + u]) return true; } } // 2px 여유
+  return false;
+}
 function followerActor(now) {
   const buddy = state.party[state.active] || state.party[0];
   if (!buddy || !state.started || map.diving || fp) { trail = []; follow = null; return null; }
   const here = { x: view.x, y: view.y }, last = trail[trail.length - 1];
-  if (trailMap !== map || !last || Math.hypot(last.x - here.x, last.y - here.y) > 2.5) { // 새 지도·순간이동: 내 뒤쪽 칸에서 시작
-    trailMap = map; const back = { up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0] }[state.dir] || [0, 1];
-    const bx = state.x + back[0], by = state.y + back[1], ok = map[by]?.[bx] !== undefined && !blocked(map, bx, by, []);
-    trail = [ok ? { x: bx, y: by } : { ...here }, here]; follow = null;
-  } else if (last.x !== here.x || last.y !== here.y) trail.push(here);
-  let need = 1, px = here.x, py = here.y, fx = null, fy = null;
-  for (let i = trail.length - 2; i >= 0; i--) {
-    const q = trail[i], d = Math.hypot(px - q.x, py - q.y);
-    if (d >= need) { const t = need / d; fx = px + (q.x - px) * t; fy = py + (q.y - py) * t; trail = trail.slice(Math.max(0, i - 1)); break; }
-    need -= d; px = q.x; py = q.y;
+  if (trailMap !== map || !last || Math.hypot(last.x - here.x, last.y - here.y) > 2.5) { // 새 지도·순간이동: 내 뒤쪽 빈칸(같은 높이, 두 칸 → 한 칸)에서 시작
+    trailMap = map; const back = { up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0] }[state.dir] || [0, 1], lv = (x, y) => map.cliff?.base.get(`${x},${y}`) || 0;
+    const free = (x, y) => map[y]?.[x] !== undefined && !blocked(map, x, y, []) && lv(x, y) === lv(state.x, state.y);
+    const b1 = { x: state.x + back[0], y: state.y + back[1] }, b2 = { x: state.x + 2 * back[0], y: state.y + 2 * back[1] };
+    trail = free(b1.x, b1.y) ? (free(b2.x, b2.y) ? [b2, b1, here] : [b1, here]) : [{ ...here }, here]; follow = null;
+  } else if (Math.hypot(last.x - here.x, last.y - here.y) > .02) trail.push(here);
+  // 자취를 따라 뒤로 s칸 간 자리
+  const at = s => { let need = s, px = here.x, py = here.y; for (let i = trail.length - 2; i >= 0; i--) { const q = trail[i], d = Math.hypot(px - q.x, py - q.y); if (d >= need) { const t = need / d; return { x: px + (q.x - px) * t, y: py + (q.y - py) * t, i }; } need -= d; px = q.x; py = q.y; } return null; };
+  let spot = null;
+  for (let s = FOLLOW.min; s <= FOLLOW.far + 1e-6; s += .05) {
+    const p = at(s); if (!p) break;
+    if (Math.hypot(p.x - here.x, p.y - here.y) < FOLLOW.straight) continue; // 급회전: 곧은 거리도 충분해야
+    if (followerHitsHead(here.x, here.y, p.x, p.y, buddy.id)) continue;
+    spot = p; if (s >= FOLLOW.want - .05 || s >= FOLLOW.max) break; // 2칸쯤에서 멈춰요(1.8~2.3)
   }
-  if (fx === null) { fx = trail[0].x; fy = trail[0].y; }
-  if (Math.hypot(fx - here.x, fy - here.y) < .5) return null; // 아직 내 자리와 겹치면 안 그려요
+  { let len = 0; for (let i = trail.length - 1; i > 0; i--) { len += Math.hypot(trail[i].x - trail[i - 1].x, trail[i].y - trail[i - 1].y); if (len > FOLLOW.far + 1.5) { trail = trail.slice(i - 1); break; } } } // 자취는 필요한 만큼만
+  if (!spot) { // 아직 자취가 짧거나(막 출발) 계단·문을 지나는 중: 겹치지 않는 맨 끝 자리, 그것도 없으면 잠깐 숨어요
+    const end = trail[0], ok = end && Math.hypot(end.x - here.x, end.y - here.y) >= 1 && !followerHitsHead(here.x, here.y, end.x, end.y, buddy.id) && !climb && !doorWait;
+    if (!ok) { follow = null; return null; }
+    spot = end;
+  }
+  const fx = spot.x, fy = spot.y;
   const prev = follow || { x: fx, y: fy, dir: 'down' }, mx = fx - prev.x, my = fy - prev.y, walking = Math.abs(mx) + Math.abs(my) > .001;
   const dir = !walking ? prev.dir : Math.abs(mx) > Math.abs(my) ? (mx > 0 ? 'right' : 'left') : (my > 0 ? 'down' : 'up');
   follow = { x: fx, y: fy, dir: (dir === 'up' || dir === 'down') ? (prev.hdir || 'left') : dir, hdir: (dir === 'left' || dir === 'right') ? dir : (prev.hdir || 'left') };
