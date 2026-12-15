@@ -1,0 +1,24 @@
+Create one image: Harbor town buildings for Dodong port on Ulleungdo island.
+
+STYLE (keep identical for every sheet):
+Pixel art in the exact look of Nintendo DS Pokémon HeartGold/SoulSilver and Pokémon Black/White overworld graphics.
+- Top-down 3/4 overworld view: camera looks down at about 60 degrees, so objects show their front face plus a little of their top.
+- True pixel art with large, clearly visible square pixels. Hard edges only: NO anti-aliasing, NO blur, NO soft gradients, NO noise or dithering, NO painterly texture, NO 3D render look.
+- Limited palette: at most 10-12 colors per object. Bright, clean, friendly colors like the DS Pokémon games.
+- Every object has a 1-pixel dark outline in a darker shade of its own color (not pure black).
+- Light comes from the top-left. Simple cel shading: 1 highlight tone, 1 base tone, 1-2 shadow tones per material.
+- Background: one solid flat color #FF00FF (pure magenta) filling everything that is not an object. Never use magenta or pink-purple inside an object.
+- Objects are separated by wide empty magenta gaps (at least the width of one object part). Nothing touches or overlaps.
+- No drop shadow on the background, no ground patch under objects unless asked, no text, no letters, no numbers, no labels, no grid lines, no frame, no watermark, no signature.
+
+CONTENT: 8 separate objects in DS Pokémon overworld town style (like New Bark Town / Cherrygrove City houses), arranged in 2 rows x 4 columns, evenly spaced, in this exact order. Sizes in art pixels (width x height). No text or letters anywhere; signs are blank colored panels.
+1. small ferry terminal: two-story building with a big glass front, light-gray walls, teal roof, a wide entrance (96x80)
+2. house with a red tiled roof, cream walls, wooden door, two windows (64x64)
+3. house with a blue metal roof, white walls, small porch (64x64)
+4. small seaside shop with a striped awning and a blank sign panel (64x64)
+5. small white lighthouse with a red top, on a rocky base (32x64)
+6. hillside observatory: small round building with big windows and a viewing balcony (64x64)
+7. squid-drying rack: wooden poles with rows of white dried squid hanging (48x32)
+8. wooden park bench (32x16)
+
+OUTPUT: one PNG image, wide enough that every object has clear magenta space around it. Large chunky pixels (each art pixel drawn as a sharp square block of about 6-8 screen pixels). Exactly the objects listed, nothing else.

@@ -1,0 +1,20 @@
+Create one image: Boats for an island harbor.
+
+STYLE (keep identical for every sheet):
+Pixel art in the exact look of Nintendo DS Pokémon HeartGold/SoulSilver and Pokémon Black/White overworld graphics.
+- Top-down 3/4 overworld view: camera looks down at about 60 degrees, so objects show their front face plus a little of their top.
+- True pixel art with large, clearly visible square pixels. Hard edges only: NO anti-aliasing, NO blur, NO soft gradients, NO noise or dithering, NO painterly texture, NO 3D render look.
+- Limited palette: at most 10-12 colors per object. Bright, clean, friendly colors like the DS Pokémon games.
+- Every object has a 1-pixel dark outline in a darker shade of its own color (not pure black).
+- Light comes from the top-left. Simple cel shading: 1 highlight tone, 1 base tone, 1-2 shadow tones per material.
+- Background: one solid flat color #FF00FF (pure magenta) filling everything that is not an object. Never use magenta or pink-purple inside an object.
+- Objects are separated by wide empty magenta gaps (at least the width of one object part). Nothing touches or overlaps.
+- No drop shadow on the background, no ground patch under objects unless asked, no text, no letters, no numbers, no labels, no grid lines, no frame, no watermark, no signature.
+
+CONTENT: 4 separate objects floating on water, DS Pokémon overworld style, each with only a thin white foam line at the waterline (no open sea drawn; the rest stays magenta). Arrange in one row, evenly spaced, in this order. Sizes in art pixels (width x height):
+1. passenger ferry, white hull with a navy stripe, two decks with windows, seen from the side-top (128x64)
+2. small fishing boat, white and blue, small cabin (64x40)
+3. squid-fishing boat with rows of round white lamp bulbs hanging over the deck (64x48)
+4. red-and-white buoy (16x16)
+
+OUTPUT: one PNG image, wide enough that every object has clear magenta space around it. Large chunky pixels (each art pixel drawn as a sharp square block of about 6-8 screen pixels). Exactly the objects listed, nothing else.

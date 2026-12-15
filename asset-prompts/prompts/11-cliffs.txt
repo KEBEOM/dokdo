@@ -1,0 +1,39 @@
+Create one image: Rocky cliff and ledge tileset for an island.
+
+STYLE (keep identical for every sheet):
+Pixel art in the exact look of Nintendo DS Pokémon HeartGold/SoulSilver and Pokémon Black/White overworld graphics.
+- Top-down 3/4 overworld view: camera looks down at about 60 degrees, so objects show their front face plus a little of their top.
+- True pixel art with large, clearly visible square pixels. Hard edges only: NO anti-aliasing, NO blur, NO soft gradients, NO noise or dithering, NO painterly texture, NO 3D render look.
+- Limited palette: at most 10-12 colors per object. Bright, clean, friendly colors like the DS Pokémon games.
+- Every object has a 1-pixel dark outline in a darker shade of its own color (not pure black).
+- Light comes from the top-left. Simple cel shading: 1 highlight tone, 1 base tone, 1-2 shadow tones per material.
+- Background: one solid flat color #FF00FF (pure magenta) filling everything that is not an object. Never use magenta or pink-purple inside an object.
+- Objects are separated by wide empty magenta gaps (at least the width of one object part). Nothing touches or overlaps.
+- No drop shadow on the background, no ground patch under objects unless asked, no text, no letters, no numbers, no labels, no grid lines, no frame, no watermark, no signature.
+
+TILE RULES (these are ground tiles, not objects):
+- Each tile is a perfectly square 16x16-art-pixel tile that completely fills its square (no magenta inside the square).
+- Tiles sit in a strict grid of 4 columns x 4 rows, every tile the same size, separated by an even magenta gap about one quarter of a tile wide.
+- Ground tiles have NO outline around the tile edge and must tile seamlessly: the left edge continues into the right edge and the top into the bottom.
+- Flat top-down view of the ground, exactly like HeartGold/SoulSilver route tiles.
+
+CONTENT: 16 cliff tiles in this exact order (left to right, top to bottom), in the style of HeartGold mountain/route cliffs: warm brown-gray volcanic rock with darker horizontal layers and crevices, a strip of green grass lip on the top edges, light from the top-left.
+1-9 form a 3x3 raised plateau when placed together (row by row):
+1. top-left corner of the plateau top (grass lip on top and left)
+2. top edge (grass lip on top)
+3. top-right corner
+4. left side
+5. center of plateau top (plain rock/grass top, tileable)
+6. right side
+7. bottom-left: front rock face of the cliff (vertical wall seen from the front)
+8. bottom: front rock face, tileable left-right
+9. bottom-right: front rock face
+10. inner corner top-left
+11. inner corner top-right
+12. inner corner bottom-left
+13. inner corner bottom-right
+14. one-way jump ledge, left end (low grassy ledge like in Pokémon routes)
+15. one-way jump ledge, middle (tileable left-right)
+16. one-way jump ledge, right end
+
+OUTPUT: one square PNG image with exactly these 16 tiles in a 4x4 grid on a magenta (#FF00FF) background. Large chunky pixels (each art pixel a sharp square block of about 8 screen pixels). Nothing else in the image.

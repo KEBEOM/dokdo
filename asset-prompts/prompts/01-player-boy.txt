@@ -1,0 +1,23 @@
+Create one image: Player character sprite sheet: a 12-year-old Korean boy explorer.
+
+STYLE (keep identical for every sheet):
+Pixel art in the exact look of Nintendo DS Pokémon HeartGold/SoulSilver and Pokémon Black/White overworld graphics.
+- Top-down 3/4 overworld view: camera looks down at about 60 degrees, so objects show their front face plus a little of their top.
+- True pixel art with large, clearly visible square pixels. Hard edges only: NO anti-aliasing, NO blur, NO soft gradients, NO noise or dithering, NO painterly texture, NO 3D render look.
+- Limited palette: at most 10-12 colors per object. Bright, clean, friendly colors like the DS Pokémon games.
+- Every object has a 1-pixel dark outline in a darker shade of its own color (not pure black).
+- Light comes from the top-left. Simple cel shading: 1 highlight tone, 1 base tone, 1-2 shadow tones per material.
+- Background: one solid flat color #FF00FF (pure magenta) filling everything that is not an object. Never use magenta or pink-purple inside an object.
+- Objects are separated by wide empty magenta gaps (at least the width of one object part). Nothing touches or overlaps.
+- No drop shadow on the background, no ground patch under objects unless asked, no text, no letters, no numbers, no labels, no grid lines, no frame, no watermark, no signature.
+
+CONTENT: overworld walking sprite sheet of ONE character, drawn exactly like a DS Pokémon protagonist overworld sprite.
+Character: 12-year-old Korean boy, short black hair, red-and-white cap worn forward, navy short-sleeve explorer vest over a white T-shirt, khaki shorts, small yellow backpack, red sneakers. Big head, small body (about 2.5 heads tall), friendly face.
+LAYOUT: a grid of 4 rows x 3 columns, 12 poses total, all the same size and scale, evenly spaced, each pose centered in its cell.
+- Row 1: facing DOWN (toward the viewer): standing, walking with left foot forward, walking with right foot forward.
+- Row 2: facing LEFT: standing, walking step A, walking step B.
+- Row 3: facing RIGHT: standing, walking step A, walking step B (mirror of row 2 is fine).
+- Row 4: facing UP (back to the viewer): standing, walking step A, walking step B.
+Each pose is about 16 pixels wide and 24 pixels tall in art pixels, standing on the bottom of its cell. Same character in every pose: identical colors, outfit and proportions.
+
+OUTPUT: one PNG image, wide enough that every object has clear magenta space around it. Large chunky pixels (each art pixel drawn as a sharp square block of about 6-8 screen pixels). Exactly the objects listed, nothing else.

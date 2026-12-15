@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+.DS_Store
+.vercel/
+__pycache__/
+*.pyc
+screens/
+walk-stuck.png
+tests/shots-v2/

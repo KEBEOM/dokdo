@@ -1,0 +1,23 @@
+Create one image: Six NPC overworld sprites, four directions each.
+
+STYLE (keep identical for every sheet):
+Pixel art in the exact look of Nintendo DS Pokémon HeartGold/SoulSilver and Pokémon Black/White overworld graphics.
+- Top-down 3/4 overworld view: camera looks down at about 60 degrees, so objects show their front face plus a little of their top.
+- True pixel art with large, clearly visible square pixels. Hard edges only: NO anti-aliasing, NO blur, NO soft gradients, NO noise or dithering, NO painterly texture, NO 3D render look.
+- Limited palette: at most 10-12 colors per object. Bright, clean, friendly colors like the DS Pokémon games.
+- Every object has a 1-pixel dark outline in a darker shade of its own color (not pure black).
+- Light comes from the top-left. Simple cel shading: 1 highlight tone, 1 base tone, 1-2 shadow tones per material.
+- Background: one solid flat color #FF00FF (pure magenta) filling everything that is not an object. Never use magenta or pink-purple inside an object.
+- Objects are separated by wide empty magenta gaps (at least the width of one object part). Nothing touches or overlaps.
+- No drop shadow on the background, no ground patch under objects unless asked, no text, no letters, no numbers, no labels, no grid lines, no frame, no watermark, no signature.
+
+CONTENT: overworld sprites of 6 different non-player characters, DS Pokémon NPC style, same scale as a DS Pokémon trainer sprite (about 16x24 art pixels each).
+LAYOUT: a grid of 6 rows x 4 columns, 24 sprites. Each ROW is one character; the 4 COLUMNS are: facing down (toward viewer), facing left, facing right, facing up (back view). All standing still, evenly spaced, same scale.
+- Row 1: professor - Korean man in his 50s, gray hair, round glasses, white lab coat over a light-blue shirt, brown trousers.
+- Row 2: island guide - young Korean woman, short black hair, green park-ranger vest with a small badge, beige cap, hiking boots.
+- Row 3: fisherman - Korean man in his 40s, tanned skin, navy knit cap, yellow rain jacket, black rubber boots.
+- Row 4: grandmother - elderly Korean woman, gray permed hair, purple flower-pattern blouse, gray baggy pants, holding nothing.
+- Row 5: island child - Korean boy about 8, buzz-cut black hair, striped orange T-shirt, blue shorts.
+- Row 6: lighthouse/coast staff - Korean man in his 30s, navy uniform jacket with no emblem, navy cap, gray trousers (generic uniform, no real logos).
+
+OUTPUT: one PNG image, wide enough that every object has clear magenta space around it. Large chunky pixels (each art pixel drawn as a sharp square block of about 6-8 screen pixels). Exactly the objects listed, nothing else.
