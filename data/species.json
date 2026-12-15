@@ -1,0 +1,2311 @@
+[
+ {
+  "id": 1,
+  "name": "해국",
+  "group": "국화과 여러해살이풀",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Aster spathulifolius",
+  "look": "잎이 두껍고 털이 많아 바닷바람과 소금기를 잘 견뎌요. 9~10월에 연보라 꽃이 피어요.",
+  "home": "바닷가 바위틈과 비탈",
+  "dokdo": "가을이면 동도를 보랏빛으로 덮는 독도의 대표 꽃이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "해국",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 2,
+  "name": "땅채송화",
+  "group": "돌나물과 여러해살이풀",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Sedum oryzifolium",
+  "look": "통통한 잎에 물을 저장해 가뭄에 강해요. 여름에 노란 별 모양 꽃이 피어요.",
+  "home": "바닷가 바위 위, 흙이 얇은 곳",
+  "dokdo": "독도에서 흔히 볼 수 있는 대표 식물이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "땅채송화",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 3,
+  "name": "섬기린초",
+  "group": "돌나물과 여러해살이풀",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Sedum takesimense",
+  "look": "두툼한 잎이 줄기에 촘촘히 나고, 여름에 노란 꽃이 모여 피어요.",
+  "home": "바닷가와 산의 바위 겉",
+  "dokdo": "울릉도에서만 자라는 울릉도 특산식물이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "섬기린초",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 4,
+  "name": "초종용",
+  "group": "열당과 여러해살이풀(기생 식물)",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Orobanche coerulescens",
+  "look": "잎에 초록색(엽록소)이 없어 쑥 같은 다른 식물의 뿌리에 붙어 양분을 얻어요. 연보라 꽃이 이삭처럼 피어요.",
+  "home": "바닷가 모래땅",
+  "dokdo": "독도 생물종 목록에 실린 식물이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "초종용",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 5,
+  "name": "도깨비고비",
+  "group": "양치식물(고사리 무리)",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Cyrtomium falcatum",
+  "look": "꽃이 피지 않고 잎 뒷면의 포자로 번식해요. 잎이 두껍고 윤이 나며 겨울에도 푸르러요.",
+  "home": "바닷가 바위틈",
+  "dokdo": "독도 생물종 목록에 실린 고사리 무리예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "도깨비고비",
+   "by": "한국학중앙연구원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 6,
+  "name": "번행초",
+  "group": "번행초과 여러해살이풀",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Tetragonia tetragonoides",
+  "look": "잎이 두껍고 통통하며 노란 작은 꽃이 잎겨드랑이에 피어요. 나물로 먹기도 해요.",
+  "home": "바닷가 모래땅과 바위 둘레",
+  "dokdo": "독도에 자라는 식물로 소개돼요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "번행초",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 7,
+  "name": "갯괴불주머니",
+  "group": "현호색과 두해살이풀",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Corydalis platycarpa",
+  "look": "노란 꽃이 길쭉한 주머니 모양으로 모여 피어요.",
+  "home": "바닷가 모래땅과 풀밭",
+  "dokdo": "독도 생물종 목록에 실린 식물이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "갯괴불주머니",
+   "by": "경북사이버독도학교",
+   "license": "공공누리4"
+  }
+ },
+ {
+  "id": 8,
+  "name": "갯까치수염",
+  "group": "앵초과 두해살이풀",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Lysimachia mauritiana",
+  "look": "잎이 두껍고 윤이 나며, 여름에 흰 작은 꽃이 줄기 끝에 모여 피어요.",
+  "home": "바닷가 바위틈",
+  "dokdo": "독도에 자라는 식물로 소개돼요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "갯까치수염",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 9,
+  "name": "갯제비쑥",
+  "group": "국화과 여러해살이풀(쑥 무리)",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Artemisia japonica subsp. littoricola",
+  "look": "잎이 깊게 갈라지고, 늦여름부터 작은 꽃이 이삭처럼 달려요.",
+  "home": "바닷가 모래땅과 바위 둘레",
+  "dokdo": "독도 생물종 목록에 실린 쑥 무리예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "갯제비쑥",
+   "by": "경북사이버독도학교",
+   "license": "공공누리4"
+  }
+ },
+ {
+  "id": 10,
+  "name": "술패랭이꽃",
+  "group": "석죽과 여러해살이풀",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Dianthus longicalyx",
+  "look": "분홍 꽃잎 끝이 술처럼 잘게 갈라져요. 여름에 피어요.",
+  "home": "산과 바닷가 풀밭",
+  "dokdo": "독도 생물종 목록에 실린 식물이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "술패랭이꽃",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 11,
+  "name": "섬초롱꽃",
+  "group": "초롱꽃과 여러해살이풀",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Campanula takesimana",
+  "look": "종 모양 꽃이 아래를 보고 피어요. 흰색이나 연보라 바탕에 자주색 점이 있어요.",
+  "home": "바닷가와 산기슭",
+  "dokdo": "울릉도 특산식물로 알려져 있고, 독도 생물종 목록에도 실려 있어요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "섬초롱꽃",
+   "by": "한국수목원정원관리원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 12,
+  "name": "섬괴불나무",
+  "group": "인동과 떨기나무",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Lonicera insularis",
+  "look": "늦봄에 흰 꽃이 피었다가 노랗게 변하고, 가을에 빨간 열매가 달려요.",
+  "home": "바닷가 비탈과 숲 가장자리",
+  "dokdo": "독도에 자라는 나무로 소개돼요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "섬괴불나무",
+   "by": "경북사이버독도학교",
+   "license": "공공누리4"
+  }
+ },
+ {
+  "id": 13,
+  "name": "참나리",
+  "group": "백합과 여러해살이풀",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Lilium lancifolium",
+  "look": "주황 꽃잎에 검은 점이 있고 꽃잎이 뒤로 말려요. 잎겨드랑이의 까만 살눈으로도 번식해요.",
+  "home": "산과 바닷가 풀밭",
+  "dokdo": "독도 생물종 목록에 실린 식물이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "참나리",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 14,
+  "name": "왕김의털",
+  "group": "벼과 여러해살이풀",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Festuca rubra",
+  "look": "가늘고 긴 잎이 다발로 자라요.",
+  "home": "바닷가 바위와 풀밭",
+  "dokdo": "독도 생물종 목록에 실린 풀이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "왕김의털",
+   "by": "경북사이버독도학교",
+   "license": "공공누리4"
+  }
+ },
+ {
+  "id": 15,
+  "name": "개밀",
+  "group": "벼과 여러해살이풀",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Agropyron tsukushiense var. transiens",
+  "look": "잎이 길쭉하고 이삭이 길게 달려요.",
+  "home": "바닷가 풀밭",
+  "dokdo": "독도 생물종 목록에 실린 풀이에요. 바닷가 풀밭을 이뤄요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "개밀",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 16,
+  "name": "닭의장풀",
+  "group": "닭의장풀과 한해살이풀",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Commelina communis",
+  "look": "파란 꽃잎 두 장이 귀처럼 펼쳐져요. 아침에 피었다가 낮에 오므라들어요.",
+  "home": "길가와 풀밭",
+  "dokdo": "독도 생물종 목록에 실린 풀이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "닭의장풀",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 17,
+  "name": "왕호장근",
+  "group": "마디풀과 여러해살이풀",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Fallopia sachalinensis",
+  "look": "줄기에 마디가 있고 사람 키보다 크게 자라요. 여름에 흰 작은 꽃이 모여 피어요.",
+  "home": "산비탈과 바닷가",
+  "dokdo": "독도에 자라는 식물로 소개돼요. 울릉도에도 많아요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "왕호장근",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 18,
+  "name": "사철나무",
+  "group": "노박덩굴과 늘푸른 떨기나무",
+  "area": "육지",
+  "legendary": true,
+  "sci": "Euonymus japonicus",
+  "look": "겨울에도 잎이 푸르고 두꺼워요. 가을에 주황 열매가 열려요.",
+  "home": "바닷가 바위 비탈",
+  "dokdo": "동도 절벽에서 100년 넘게 바닷바람을 견딘 독도 사철나무는 2012년 천연기념물로 지정됐어요.",
+  "protect": "천연기념물(독도 사철나무)",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)",
+   "국가유산청 천연기념물 정보"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "독도 사철나무",
+   "by": "국토해양부",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 19,
+  "name": "동백나무",
+  "group": "차나무과 늘푸른 나무",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Camellia japonica",
+  "look": "겨울부터 이른 봄까지 붉은 꽃이 피어요. 동박새가 꿀을 먹으며 꽃가루를 옮겨 줘요.",
+  "home": "따뜻한 바닷가 숲",
+  "dokdo": "울릉도 숲에 많고, 독도에 자라는 나무로도 소개돼요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "동백나무",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 20,
+  "name": "보리밥나무",
+  "group": "보리수나무과 늘푸른 떨기나무",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Elaeagnus macrophylla",
+  "look": "잎 뒷면이 은빛으로 반짝여요. 가을에 꽃이 피고 이듬해 봄에 빨간 열매가 익어요.",
+  "home": "바닷가 비탈",
+  "dokdo": "독도에 자라는 나무로 소개돼요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "식물",
+  "credit": {
+   "name": "보리밥나무",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 21,
+  "name": "독도장님노린재",
+  "group": "노린재목 장님노린재 무리",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Campylomma lividicorne",
+  "look": "몸길이가 몇 mm밖에 안 되는 아주 작은 노린재예요. 장님노린재 무리는 홑눈이 없어 이런 이름이 붙었어요.",
+  "home": "풀밭",
+  "dokdo": "이름에 ‘독도’가 들어간 노린재로, 독도 생물종 목록에 실려 있어요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "곤충",
+  "credit": {
+   "name": "독도장님노린재",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 22,
+  "name": "애꽃노린재",
+  "group": "노린재목 꽃노린재 무리",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Orius sauteri",
+  "look": "아주 작은 노린재로, 진딧물이나 총채벌레 같은 작은 벌레를 잡아먹어요.",
+  "home": "꽃과 풀 위",
+  "dokdo": "독도 생물종 목록에 실린 곤충이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "곤충",
+  "credit": {
+   "name": "애꽃노린재",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 23,
+  "name": "애긴노린재",
+  "group": "노린재목 긴노린재 무리",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Nysius plebejus",
+  "look": "작은 노린재로, 풀씨의 즙을 빨아 먹어요.",
+  "home": "풀밭",
+  "dokdo": "독도 생물종 목록에 실린 곤충이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "곤충",
+  "credit": {
+   "name": "애긴노린재",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 24,
+  "name": "된장잠자리",
+  "group": "잠자리목",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Pantala flavescens",
+  "look": "몸이 누런 된장 빛이에요. 바다를 건너 아주 먼 거리를 날아 이동해요.",
+  "home": "들판과 바닷가 하늘",
+  "dokdo": "여름에 바다를 건너와 독도에서도 볼 수 있어요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "곤충",
+  "credit": {
+   "name": "된장잠자리",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 25,
+  "name": "풀색노린재",
+  "group": "노린재목 노린재 무리",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Nezara antennata",
+  "look": "몸이 초록색이에요. 위험하면 고약한 냄새를 풍겨요.",
+  "home": "풀과 나무 위",
+  "dokdo": "독도 생물종 목록에 실린 곤충이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "곤충",
+  "credit": {
+   "name": "풀색노린재",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 26,
+  "name": "남생이잎벌레",
+  "group": "딱정벌레목 잎벌레 무리",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Cassida nebulosa",
+  "look": "몸 가장자리가 넓게 퍼져 남생이(거북) 등딱지처럼 보여요. 잎을 갉아 먹어요.",
+  "home": "풀밭(명아주 등)",
+  "dokdo": "독도 생물종 목록에 실린 곤충이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "곤충",
+  "credit": {
+   "name": "남생이잎벌레",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 27,
+  "name": "칠성무당벌레",
+  "group": "딱정벌레목 무당벌레 무리",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Coccinella septempunctata",
+  "look": "빨간 등에 검은 점이 7개 있어요. 진딧물을 잡아먹어요.",
+  "home": "풀밭과 밭",
+  "dokdo": "독도 생물종 목록에 실린 곤충이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "곤충",
+  "credit": {
+   "name": "칠성무당벌레",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 28,
+  "name": "노랑나비",
+  "group": "나비목 흰나비 무리",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Colias erate",
+  "look": "노란 날개를 가진 나비로, 꽃을 찾아 꿀을 빨아요.",
+  "home": "들판과 풀밭",
+  "dokdo": "노랑나비 무리는 바다를 건너 섬에도 날아와요. 독도 기록은 확인이 필요해요.",
+  "protect": "",
+  "nibr": false,
+  "check": "목록집에서 이름을 찾지 못했어요",
+  "src": [],
+  "kind": "곤충",
+  "credit": {
+   "name": "노랑나비",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 29,
+  "name": "배검은꼬마개미",
+  "group": "벌목 개미 무리",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Monomorium intrudens",
+  "look": "몸이 아주 작은 개미로, 이름처럼 배 쪽이 검어요.",
+  "home": "땅과 바위틈",
+  "dokdo": "독도 생물종 목록에 실린 곤충이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "곤충",
+  "credit": {
+   "name": "배검은꼬마개미",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 30,
+  "name": "쟈바꽃등에",
+  "group": "파리목 꽃등에 무리",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Allograpta javana",
+  "look": "벌처럼 생겼지만 파리 무리예요. 애벌레는 진딧물을 먹어요.",
+  "home": "꽃 위",
+  "dokdo": "독도 생물종 목록에 실린 곤충이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "곤충",
+  "credit": {
+   "name": "쟈바꽃등에",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 31,
+  "name": "호리꽃등에",
+  "group": "파리목 꽃등에 무리",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Episyrphus balteatus",
+  "look": "배에 주황색과 검은색 띠가 있어요. 꽃 위에서 공중에 멈춰 날 수 있어요. 애벌레는 진딧물을 먹어요.",
+  "home": "꽃 위",
+  "dokdo": "독도 생물종 목록에 실린 곤충이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "곤충",
+  "credit": {
+   "name": "호리꽃등에",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 32,
+  "name": "명아주나무이",
+  "group": "노린재목 나무이 무리",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Heterotrioza chenopodii",
+  "look": "매미를 닮은 아주 작은 곤충으로, 명아주 같은 식물의 즙을 빨아 먹어요.",
+  "home": "명아주가 자라는 풀밭",
+  "dokdo": "독도 생물종 목록에 실린 곤충이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "곤충",
+  "credit": {
+   "name": "명아주나무이",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 33,
+  "name": "꼬마남생이무당벌레",
+  "group": "딱정벌레목 무당벌레 무리",
+  "area": "육지",
+  "legendary": false,
+  "sci": "Propylea japonica",
+  "look": "작은 무당벌레로, 노란 바탕에 검은 무늬가 있어요. 진딧물을 잡아먹어요.",
+  "home": "풀밭과 밭",
+  "dokdo": "독도 생물종 목록에 실린 곤충이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "곤충",
+  "credit": {
+   "name": "꼬마남생이무당벌레",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 34,
+  "name": "돌돔",
+  "group": "농어목 돌돔과 바닷물고기",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Oplegnathus fasciatus",
+  "look": "어릴 때 몸에 검은 줄무늬가 뚜렷해요. 이빨이 붙어 부리처럼 단단해서 성게·소라를 깨 먹어요.",
+  "home": "바위가 많은 바닷가",
+  "dokdo": "독도 생물종 목록에 실린 물고기예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "물고기",
+  "credit": {
+   "name": "돌돔",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 35,
+  "name": "자리돔",
+  "group": "농어목 자리돔과 바닷물고기",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Chromis notata",
+  "look": "손바닥보다 작은 물고기로, 큰 무리를 지어 헤엄쳐요.",
+  "home": "따뜻한 물이 드는 바위 바다",
+  "dokdo": "독도 생물종 목록에 실린 물고기예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "물고기",
+  "credit": {
+   "name": "자리돔",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 36,
+  "name": "벵에돔",
+  "group": "농어목 황줄깜정이과 바닷물고기",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Girella punctata",
+  "look": "몸이 검푸르고, 바위에 붙은 해조류를 뜯어 먹어요.",
+  "home": "갯바위 둘레",
+  "dokdo": "독도 생물종 목록에 실린 물고기예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "물고기",
+  "credit": {
+   "name": "벵에돔",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 37,
+  "name": "볼락",
+  "group": "쏨뱅이목 양볼락과 바닷물고기",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Sebastes inermis",
+  "look": "눈이 크고, 밤에 먹이를 찾아 움직여요. 알 대신 새끼를 낳아요.",
+  "home": "바위가 많은 바다",
+  "dokdo": "독도 생물종 목록에 실린 물고기예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "물고기",
+  "credit": {
+   "name": "볼락",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 38,
+  "name": "조피볼락",
+  "group": "쏨뱅이목 양볼락과 바닷물고기(우럭)",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Sebastes schlegelii",
+  "look": "입이 크고 바위틈에 숨어 지내요. 알 대신 새끼를 낳아요.",
+  "home": "바위가 많은 바다",
+  "dokdo": "독도에 사는 주요 생물로 소개돼요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "물고기",
+  "credit": {
+   "name": "조피볼락",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 39,
+  "name": "개볼락",
+  "group": "쏨뱅이목 양볼락과 바닷물고기",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Sebastes pachycephalus",
+  "look": "사는 곳에 따라 몸 색이 다양해요. 바위틈에 숨어 지내요.",
+  "home": "바위틈",
+  "dokdo": "독도 생물종 목록에 실린 물고기예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "물고기",
+  "credit": {
+   "name": "개볼락",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 40,
+  "name": "넙치",
+  "group": "가자미목 넙치과 바닷물고기(광어)",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Paralichthys olivaceus",
+  "look": "두 눈이 몸의 한쪽(왼쪽)에 몰려 있어요. 모래 바닥에 납작 엎드려 몸 색을 바꿔 숨어요.",
+  "home": "모래·자갈 바닥",
+  "dokdo": "독도 생물종 목록에 실린 물고기예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "물고기",
+  "credit": {
+   "name": "넙치",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 41,
+  "name": "노래미",
+  "group": "쏨뱅이목 쥐노래미과 바닷물고기",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Hexagrammos agrammus",
+  "look": "몸 색이 주변 바위·해조류와 비슷해 잘 숨어요.",
+  "home": "해조류가 많은 바위 바다",
+  "dokdo": "독도 생물종 목록에 실린 물고기예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "물고기",
+  "credit": {
+   "name": "노래미",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 42,
+  "name": "놀래기",
+  "group": "농어목 놀래기과 바닷물고기",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Halichoeres tenuispinnis",
+  "look": "몸 색이 화려하고, 밤에는 모래 속에 들어가 잠을 자요.",
+  "home": "바위와 모래가 섞인 바다",
+  "dokdo": "독도 생물종 목록에 실린 물고기예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "물고기",
+  "credit": {
+   "name": "놀래기",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 43,
+  "name": "용치놀래기",
+  "group": "농어목 놀래기과 바닷물고기",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Halichoeres poecilopterus",
+  "look": "자라면서 암컷에서 수컷으로 바뀌는 물고기로 알려져 있어요. 밤에는 모래 속에서 자요.",
+  "home": "바위와 모래가 섞인 바다",
+  "dokdo": "독도 생물종 목록에 실린 물고기예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "물고기",
+  "credit": {
+   "name": "용치놀래기",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 44,
+  "name": "범돔",
+  "group": "농어목 범돔과 바닷물고기",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Microcanthus strigatus",
+  "look": "노란 몸에 검은 줄무늬가 비스듬히 나 있어요.",
+  "home": "따뜻한 물이 드는 바위 바다",
+  "dokdo": "독도 생물종 목록에 실린 물고기예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "물고기",
+  "credit": {
+   "name": "범돔",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 45,
+  "name": "능성어",
+  "group": "농어목 바리과 바닷물고기",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Epinephelus septemfasciatus",
+  "look": "몸에 짙은 가로띠가 있고, 바위굴에 숨어 지내요.",
+  "home": "바위가 많은 깊은 바다",
+  "dokdo": "독도 생물종 목록에 실린 물고기예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "물고기",
+  "credit": {
+   "name": "능성어",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 46,
+  "name": "붉바리",
+  "group": "농어목 바리과 바닷물고기",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Epinephelus akaara",
+  "look": "붉은 몸에 주황 점이 흩어져 있어요. 바위틈에 숨어 지내요.",
+  "home": "바위가 많은 바다",
+  "dokdo": "독도 생물종 목록에 실린 물고기예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "물고기",
+  "credit": {
+   "name": "붉바리",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 47,
+  "name": "복섬",
+  "group": "복어목 참복과 바닷물고기",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Takifugu niphobles",
+  "look": "작은 복어로, 위험하면 몸을 공처럼 부풀려요. 몸에 독이 있어 함부로 먹으면 위험해요.",
+  "home": "바닷가 얕은 곳",
+  "dokdo": "독도 생물종 목록에 실린 물고기예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "물고기",
+  "credit": {
+   "name": "복섬",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 48,
+  "name": "말쥐치",
+  "group": "복어목 쥐치과 바닷물고기",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Thamnaconus modestus",
+  "look": "몸이 납작하고 껍질이 단단하며, 등에 굵은 가시가 있어요.",
+  "home": "바위가 있는 바다",
+  "dokdo": "독도 생물종 목록에 실린 물고기예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "물고기",
+  "credit": {
+   "name": "말쥐치",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 49,
+  "name": "혹돔",
+  "group": "농어목 놀래기과 바닷물고기",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Semicossyphus reticulatus",
+  "look": "다 자란 수컷은 이마가 혹처럼 크게 튀어나와요. 단단한 이빨로 조개나 성게를 먹어요.",
+  "home": "바위가 많은 바다",
+  "dokdo": "독도 생물종 목록에 실린 물고기예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "물고기",
+  "credit": {
+   "name": "혹돔",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 50,
+  "name": "방어",
+  "group": "농어목 전갱이과 바닷물고기",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Seriola quinqueradiata",
+  "look": "등이 푸르고 몸이 매끈해요. 계절 따라 넓은 바다를 오가는 회유성 물고기예요.",
+  "home": "넓은 바다",
+  "dokdo": "독도 바다의 주요 생물로 소개돼요. 겨울에 살이 올라요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "물고기",
+  "credit": {
+   "name": "방어",
+   "by": "국립수산과학원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 51,
+  "name": "청황베도라치",
+  "group": "농어목 청베도라치 무리 바닷물고기",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Springerichthys bapturus",
+  "look": "손가락만 한 작은 물고기로, 바위틈에 숨어 지내요.",
+  "home": "바위틈",
+  "dokdo": "독도 생물종 목록에 실린 물고기예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "물고기",
+  "credit": {
+   "name": "청황베도라치",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 52,
+  "name": "참문어",
+  "group": "연체동물 문어 무리",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Octopus vulgaris",
+  "look": "다리가 8개이고 빨판이 있어요. 몸 색을 바꾸고 먹물을 뿜어 숨어요.",
+  "home": "바위틈",
+  "dokdo": "독도 생물종 목록에 실려 있고, 독도 바다의 문어로 소개돼요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "연체동물",
+  "credit": {
+   "name": "참문어",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 53,
+  "name": "왕전복",
+  "group": "연체동물 전복 무리",
+  "area": "바다",
+  "legendary": false,
+  "sci": "",
+  "look": "바위에 붙어 해조류를 갉아 먹어요. 껍데기에 숨구멍이 한 줄로 나 있어요.",
+  "home": "해조류가 많은 바위",
+  "dokdo": "독도 바다에 전복이 산다고 소개돼요(왕전복이라는 종인지는 확인 필요).",
+  "protect": "",
+  "nibr": false,
+  "check": "목록집에서 ‘왕전복’을 찾지 못했어요",
+  "src": [],
+  "kind": "연체동물",
+  "credit": {
+   "name": "왕전복",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 54,
+  "name": "홍합",
+  "group": "연체동물 홍합 무리",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Mytilus coruscus",
+  "look": "실 같은 족사로 바위에 단단히 붙어요. 바닷물을 걸러 작은 먹이를 먹어요.",
+  "home": "물결이 닿는 바위",
+  "dokdo": "독도 생물종 목록에 실려 있고, 독도에 사는 주요 생물로 소개돼요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "연체동물",
+  "credit": {
+   "name": "홍합",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 55,
+  "name": "바위게",
+  "group": "갑각류 바위게 무리",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Pachygrapsus crassipes",
+  "look": "등딱지가 네모나고, 옆으로 재빠르게 걸어요.",
+  "home": "물가 바위",
+  "dokdo": "독도 생물종 목록에 실린 게예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "갑각류",
+  "credit": {
+   "name": "바위게",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 56,
+  "name": "거북손",
+  "group": "갑각류 따개비 무리",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Pollicipes mitella",
+  "look": "거북의 손을 닮아 이런 이름이 붙었어요. 바위에 무리 지어 붙어 덩굴 같은 다리로 먹이를 걸러 먹어요. 울릉도에서는 ‘보찰’이라고도 불러요.",
+  "home": "파도가 부딪치는 바위틈",
+  "dokdo": "독도 생물종 목록에 실려 있어요. 독도의 ‘보찰바위’ 이름이 거북손에서 왔다고 소개돼요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "갑각류",
+  "credit": {
+   "name": "거북손",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 57,
+  "name": "돌기해삼",
+  "group": "극피동물 해삼 무리",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Apostichopus japonicus",
+  "look": "몸에 돌기가 나 있어요. 바닥의 찌꺼기와 작은 생물을 먹어 바다를 깨끗하게 해요.",
+  "home": "바위와 모래 바닥",
+  "dokdo": "독도 생물종 목록에 실려 있고, 독도 바다의 해삼으로 소개돼요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "극피동물",
+  "credit": {
+   "name": "돌기해삼",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 58,
+  "name": "말똥성게",
+  "group": "극피동물 성게 무리",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Hemicentrotus pulcherrimus",
+  "look": "짧은 가시가 빽빽해요. 해조류를 갉아 먹어요. 너무 많아지면 바다숲이 사라지는 갯녹음이 생겨요.",
+  "home": "바위 바다",
+  "dokdo": "독도 생물종 목록에 실린 성게예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "극피동물",
+  "credit": {
+   "name": "말똥성게",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 59,
+  "name": "보라성게",
+  "group": "극피동물 성게 무리",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Heliocidaris crassispina",
+  "look": "굵고 긴 보랏빛 가시가 있어요. 해조류를 갉아 먹어요.",
+  "home": "바위 바다",
+  "dokdo": "독도 생물종 목록에 실린 성게예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "극피동물",
+  "credit": {
+   "name": "보라성게",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 60,
+  "name": "아무르불가사리",
+  "group": "극피동물 불가사리 무리",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Asterias amurensis",
+  "look": "팔이 5개예요. 조개를 감싸 열고 먹이를 먹어요.",
+  "home": "바위와 모래 바닥",
+  "dokdo": "독도 생물종 목록에 실린 불가사리예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "극피동물",
+  "credit": {
+   "name": "아무르불가사리",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 61,
+  "name": "유착나무돌산호",
+  "group": "자포동물 돌산호 무리",
+  "area": "바다",
+  "legendary": false,
+  "sci": "",
+  "look": "단단한 뼈대를 만들고, 촉수로 바닷물 속 작은 먹이를 잡아요.",
+  "home": "바위 바다",
+  "dokdo": "독도 생물종 목록(2015)에서는 이 이름을 찾지 못했어요. 독도 기록은 확인이 필요해요.",
+  "protect": "",
+  "nibr": false,
+  "check": "목록집에서 이름을 찾지 못했어요",
+  "src": [],
+  "kind": "자포동물",
+  "credit": {
+   "name": "유착나무돌산호",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 62,
+  "name": "보석말미잘",
+  "group": "자포동물 말미잘 무리",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Corynactis viridis",
+  "look": "작은 말미잘로, 분홍·초록·주황 등 색이 보석처럼 다양해요.",
+  "home": "바위 바다",
+  "dokdo": "독도 생물종 목록에 실린 말미잘이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "자포동물",
+  "credit": {
+   "name": "보석말미잘",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 63,
+  "name": "미역",
+  "group": "갈조류(바닷말)",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Undaria pinnatifida",
+  "look": "겨울부터 봄까지 자라요. 미역국을 끓여 먹는 바로 그 미역이에요.",
+  "home": "바위 바다",
+  "dokdo": "독도 생물종 목록에 실려 있어요. 독도에는 미역을 많이 따던 ‘미역바위’도 있어요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "해조류",
+  "credit": {
+   "name": "미역",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 64,
+  "name": "감태",
+  "group": "갈조류(바닷말)",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Ecklonia cava",
+  "look": "줄기와 넓은 잎으로 바닷속에 숲(바다숲)을 이뤄요. 물고기가 숨고 알을 낳는 곳이 돼요.",
+  "home": "조금 깊은 바위 바다",
+  "dokdo": "독도 생물종 목록에 실린 바닷말이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "해조류",
+  "credit": {
+   "name": "감태",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 65,
+  "name": "대황",
+  "group": "갈조류(바닷말)",
+  "area": "바다",
+  "legendary": false,
+  "sci": "Eisenia bicyclis",
+  "look": "줄기 끝에서 잎이 두 갈래로 갈라져요. 감태와 함께 바다숲을 이뤄요.",
+  "home": "바위 바다",
+  "dokdo": "독도 생물종 목록에 실린 바닷말이에요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "해조류",
+  "credit": {
+   "name": "대황",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 66,
+  "name": "독도새우",
+  "group": "갑각류 새우 무리(여러 종을 함께 부르는 이름)",
+  "area": "바다",
+  "legendary": false,
+  "sci": "",
+  "look": "독도 둘레의 깊고 찬 바다에 사는 새우들을 함께 부르는 이름이에요.",
+  "home": "깊고 찬 바다",
+  "dokdo": "독도 생물종 목록에는 도화새우 무리가 실려 있어요. ‘독도새우’는 한 종의 이름이 아니에요.",
+  "protect": "",
+  "nibr": false,
+  "check": "‘독도새우’는 여러 새우를 함께 부르는 이름이에요(목록집에는 도화새우 무리)",
+  "src": [],
+  "kind": "갑각류",
+  "credit": {
+   "name": "도화새우",
+   "by": "국립생물자원관",
+   "license": "공공누리3",
+   "note": "독도새우로 불리는 새우 가운데 하나"
+  }
+ },
+ {
+  "id": 67,
+  "name": "괭이갈매기",
+  "group": "갈매기 무리 바닷새",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Larus crassirostris",
+  "look": "고양이처럼 ‘야옹’ 하고 울어요. 꼬리에 검은 띠가 있어요.",
+  "home": "바닷가 바위와 섬",
+  "dokdo": "독도에서 가장 많이 볼 수 있는 새예요. 봄부터 여름까지 섬 곳곳에서 무리 지어 알을 낳고 새끼를 길러요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "괭이갈매기",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 68,
+  "name": "소쩍새",
+  "group": "올빼미 무리",
+  "area": "하늘",
+  "legendary": true,
+  "sci": "Otus sunia",
+  "look": "머리에 귀처럼 솟은 깃이 있는 작은 올빼미예요. 밤에 ‘소쩍 소쩍’ 울어요.",
+  "home": "산과 숲",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "천연기념물",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)",
+   "국가유산청 천연기념물 정보"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "소쩍새",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 69,
+  "name": "슴새",
+  "group": "슴새 무리 바닷새",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Calonectris leucomelas",
+  "look": "먼바다에서 지내다가 땅에 판 굴 둥지로 밤에 돌아와요.",
+  "home": "바다와 섬의 비탈",
+  "dokdo": "괭이갈매기와 함께 독도에서 번식하는 바닷새로 소개돼요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "슴새",
+   "by": "강원특별자치도",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 70,
+  "name": "뿔쇠오리",
+  "group": "바다오리 무리 바닷새",
+  "area": "하늘",
+  "legendary": true,
+  "sci": "Synthliboramphus wumizusume",
+  "look": "번식기에 머리에 검은 깃이 솟는 작은 바다오리예요.",
+  "home": "바다와 바위섬",
+  "dokdo": "독도에서 번식이 확인된 새예요.",
+  "protect": "천연기념물 · 멸종위기 야생생물 Ⅱ급",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)",
+   "국가유산청 천연기념물 정보",
+   "환경부 멸종위기 야생생물 목록"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "뿔쇠오리",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 71,
+  "name": "매",
+  "group": "매 무리 맹금류",
+  "area": "하늘",
+  "legendary": true,
+  "sci": "Falco peregrinus",
+  "look": "높은 하늘에서 먹이를 향해 아주 빠르게 내리꽂으며 사냥해요. 바닷가 절벽에 둥지를 틀어요.",
+  "home": "바닷가 절벽",
+  "dokdo": "독도 생물종 목록에 실린 새예요. 멸종위기 Ⅰ급이라 특별히 보호해요.",
+  "protect": "천연기념물 · 멸종위기 야생생물 Ⅰ급",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)",
+   "국가유산청 천연기념물 정보",
+   "환경부 멸종위기 야생생물 목록"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "매",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 72,
+  "name": "황조롱이",
+  "group": "매 무리 맹금류",
+  "area": "하늘",
+  "legendary": true,
+  "sci": "Falco tinnunculus",
+  "look": "공중에 멈춘 듯 날개를 파닥이며(정지비행) 땅 위의 먹이를 찾아요.",
+  "home": "들판과 절벽",
+  "dokdo": "독도에서 볼 수 있는 맹금류로 소개돼요.",
+  "protect": "천연기념물",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)",
+   "국가유산청 천연기념물 정보"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "황조롱이",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 73,
+  "name": "물수리",
+  "group": "물수리 무리 맹금류",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Pandion haliaetus",
+  "look": "물 위로 내리꽂아 발로 물고기를 낚아채요.",
+  "home": "바다와 강 하구",
+  "dokdo": "독도 생물종 목록에 실린 새예요. 멸종위기 Ⅱ급이라 보호해요.",
+  "protect": "멸종위기 야생생물 Ⅱ급",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)",
+   "환경부 멸종위기 야생생물 목록"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "물수리",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 74,
+  "name": "말똥가리",
+  "group": "수리 무리 맹금류",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Buteo buteo",
+  "look": "넓은 날개로 하늘을 빙빙 돌며 들쥐 같은 먹이를 찾아요.",
+  "home": "들판과 숲 가장자리",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "말똥가리",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 75,
+  "name": "고니",
+  "group": "오리 무리 물새",
+  "area": "하늘",
+  "legendary": true,
+  "sci": "Cygnus columbianus",
+  "look": "온몸이 하얀 큰 새로, 겨울을 나러 우리나라에 와요.",
+  "home": "호수와 강 하구",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "천연기념물 · 멸종위기 야생생물 Ⅱ급",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)",
+   "국가유산청 천연기념물 정보",
+   "환경부 멸종위기 야생생물 목록"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "고니",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 76,
+  "name": "흑두루미",
+  "group": "두루미 무리",
+  "area": "하늘",
+  "legendary": true,
+  "sci": "Grus monacha",
+  "look": "몸이 회흑색이고 목이 흰 두루미예요. 겨울을 나러 와요.",
+  "home": "논과 습지",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "천연기념물 · 멸종위기 야생생물 Ⅱ급",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)",
+   "국가유산청 천연기념물 정보",
+   "환경부 멸종위기 야생생물 목록"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "흑두루미",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 77,
+  "name": "황로",
+  "group": "백로 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Bubulcus ibis",
+  "look": "번식기에 머리와 목이 주황빛(황갈색)으로 물들어요. 소 둘레에서 놀란 곤충을 잡아먹기도 해요.",
+  "home": "논과 풀밭",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "황로",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 78,
+  "name": "검은댕기해오라기",
+  "group": "백로 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Butorides striata",
+  "look": "머리에 검은 댕기가 있어요. 물가에서 꼼짝 않고 기다리다 물고기를 잡아요.",
+  "home": "물가",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "검은댕기해오라기",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 79,
+  "name": "민물가마우지",
+  "group": "가마우지 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Phalacrocorax carbo",
+  "look": "물속으로 잠수해 물고기를 잡고, 날개를 펴서 말려요.",
+  "home": "바다와 강",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "민물가마우지",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 80,
+  "name": "쇠가마우지",
+  "group": "가마우지 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Phalacrocorax pelagicus",
+  "look": "몸이 가는 가마우지로, 바닷가 절벽에서 지내요.",
+  "home": "바닷가 절벽",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "쇠가마우지",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 81,
+  "name": "아비",
+  "group": "아비 무리 물새",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Gavia stellata",
+  "look": "물속 깊이 잠수해 물고기를 잡아요. 다리가 몸 뒤쪽에 있어 땅에서는 걷기가 서툴러요.",
+  "home": "겨울 바다",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "아비",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 82,
+  "name": "메추라기",
+  "group": "꿩 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Coturnix japonica",
+  "look": "몸이 둥글고 작은 새로, 풀숲 땅 위에서 지내요.",
+  "home": "풀밭",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "메추라기",
+   "by": "강원특별자치도",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 83,
+  "name": "검은가슴물떼새",
+  "group": "물떼새 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Pluvialis fulva",
+  "look": "먼 거리를 이동하는 나그네새예요. 여름 깃에서는 배가 검어요.",
+  "home": "갯벌과 풀밭",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "검은가슴물떼새",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 84,
+  "name": "꺅도요",
+  "group": "도요 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Gallinago gallinago",
+  "look": "긴 부리로 진흙 속의 먹이를 찾아요. 날아오를 때 ‘꺅’ 하고 울어요.",
+  "home": "논과 습지",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "꺅도요",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 85,
+  "name": "깝작도요",
+  "group": "도요 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Actitis hypoleucos",
+  "look": "꼬리를 위아래로 까딱거리며 걸어요.",
+  "home": "물가 바위와 강가",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "깝작도요",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 86,
+  "name": "꼬까도요",
+  "group": "도요 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Arenaria interpres",
+  "look": "알록달록한 깃을 가졌고, 돌을 뒤집어 먹이를 찾아요.",
+  "home": "바닷가 바위와 갯벌",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "꼬까도요",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 87,
+  "name": "청호반새",
+  "group": "물총새 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Halcyon pileata",
+  "look": "파란 날개와 붉은 부리가 눈에 띄어요. 물고기와 곤충을 잡아먹어요.",
+  "home": "물가와 숲",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "청호반새",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 88,
+  "name": "물총새",
+  "group": "물총새 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Alcedo atthis",
+  "look": "작고 파란 새로, 물속으로 뛰어들어 물고기를 잡아요.",
+  "home": "물가",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "물총새",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 89,
+  "name": "후투티",
+  "group": "후투티 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Upupa epops",
+  "look": "머리 깃을 부채처럼 펼쳐요. 긴 부리로 땅속 벌레를 찾아요.",
+  "home": "풀밭과 마을 둘레",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "후투티",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 90,
+  "name": "꾀꼬리",
+  "group": "꾀꼬리 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Oriolus chinensis",
+  "look": "노란 몸에 검은 눈선이 있고, 맑고 고운 소리로 울어요.",
+  "home": "산과 숲",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "꾀꼬리",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 91,
+  "name": "박새",
+  "group": "박새 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Parus major",
+  "look": "검은 머리와 흰 뺨, 가슴의 검은 넥타이 무늬가 특징이에요.",
+  "home": "숲과 마을",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "박새",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 92,
+  "name": "상모솔새",
+  "group": "상모솔새 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Regulus regulus",
+  "look": "우리나라에서 가장 작은 새 가운데 하나로, 머리 위에 노란 줄이 있어요.",
+  "home": "침엽수 숲",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "상모솔새",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 93,
+  "name": "섬개개비",
+  "group": "개개비 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Locustella pleskei",
+  "look": "섬의 덤불에서 지내는 작은 새예요.",
+  "home": "섬의 덤불",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "멸종위기 야생생물 Ⅱ급",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)",
+   "환경부 멸종위기 야생생물 목록"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "섬개개비",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 94,
+  "name": "칼새",
+  "group": "칼새 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Apus pacificus",
+  "look": "날개가 낫처럼 길고 휘었어요. 하늘을 날며 곤충을 잡고, 절벽 틈에 둥지를 지어요.",
+  "home": "하늘과 바닷가 절벽",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "칼새",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 95,
+  "name": "귀제비",
+  "group": "제비 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Cecropis daurica",
+  "look": "허리가 붉은빛이에요. 진흙으로 호리병 모양 둥지를 지어요.",
+  "home": "마을과 들판",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "귀제비",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 96,
+  "name": "딱새",
+  "group": "딱새 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Phoenicurus auroreus",
+  "look": "수컷은 배가 주황빛이고 날개에 흰 점이 있어요. 꼬리를 까딱이며 ‘딱딱’ 소리를 내요.",
+  "home": "마을과 숲 가장자리",
+  "dokdo": "독도에서 볼 수 있는 새로 소개돼요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "딱새",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 97,
+  "name": "호랑지빠귀",
+  "group": "지빠귀 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Zoothera aurea",
+  "look": "깃에 호랑이 같은 무늬가 있어요. 밤에 ‘휘-’ 하고 가늘게 울어요.",
+  "home": "산과 숲",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "호랑지빠귀",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 98,
+  "name": "개똥지빠귀",
+  "group": "지빠귀 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Turdus eunomus",
+  "look": "겨울을 나러 오는 새로, 무리 지어 다녀요.",
+  "home": "숲과 들판",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "개똥지빠귀",
+   "by": "국립생태원",
+   "license": "공공누리1"
+  }
+ },
+ {
+  "id": 99,
+  "name": "되새",
+  "group": "되새 무리",
+  "area": "하늘",
+  "legendary": false,
+  "sci": "Fringilla montifringilla",
+  "look": "가슴이 주황빛이에요. 겨울에 큰 무리를 지어 찾아와요.",
+  "home": "숲과 들판",
+  "dokdo": "독도 생물종 목록에 실린 새예요.",
+  "protect": "",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)"
+  ],
+  "kind": "조류",
+  "credit": {
+   "name": "되새",
+   "by": "국립생물자원관",
+   "license": "공공누리3"
+  }
+ },
+ {
+  "id": 100,
+  "name": "강치",
+  "group": "바다사자 무리 바다 포유류",
+  "area": "전설",
+  "legendary": true,
+  "sci": "Zalophus japonicus",
+  "look": "강치는 바다사자를 부르던 우리 이름이에요. 바위에 올라 쉬고 새끼를 길렀어요.",
+  "home": "울릉도·독도 바닷가 바위",
+  "dokdo": "울릉도와 독도가 가장 큰 서식지였지만 1900년대 초 남획으로 사라졌어요. 국제자연보전연맹(IUCN)은 1990년대 중반 절멸종으로 분류했어요.",
+  "protect": "해양보호생물(2007) · 절멸",
+  "nibr": true,
+  "check": "",
+  "src": [
+   "국립생물자원관 「독도 생물종 목록집」(2015)",
+   "해양수산부 해양보호생물",
+   "IUCN 적색목록"
+  ],
+  "kind": "포유류",
+  "credit": {
+   "name": "강치",
+   "by": "위키백과",
+   "license": "CC BY-SA 3.0",
+   "note": "한국독도바다사자(강치) 박제 · 일본 오사카 덴노지 동물원"
+  }
+ }
+]

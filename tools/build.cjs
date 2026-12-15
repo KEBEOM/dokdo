@@ -1,0 +1,30 @@
+const fs=require('fs'),path=require('path')
+process.chdir(path.join(__dirname,'..'))
+const read=p=>fs.readFileSync(p,'utf8'),json=p=>JSON.parse(read(p))
+const fields=json('data/fields.json'),names=json('data/actors.json').actors.map(a=>a.label)
+const clean=s=>s.replace(/^import .+$/gm,'').replace(/^export /gm,'')
+const parts={STORY:read('src/story.js')+'\n'+read('src/moments.js'),SCORE:'const score=(()=>{\n'+clean(read('src/music-data.js')+'\n'+read('src/audio.js'))+'\nreturn {sfx,music,jingle,setOn}})()',DOTS:clean(read('src/monster-dots.js')),WILD:read('src/wild.js'),SITES:read('src/sites.js'),ALBUM:read('src/album.js'),GAME:read('game.js'),APP:read('app.js'),KIT:read('ui/kit.js'),SKIN:read('ui/skin.css'),THEME:read('ui/trip.css')}
+function build(single,file){
+ const url=p=>{
+  if(!fs.existsSync(p))throw Error(p)
+  if(!single)return p
+  const fmt={jpg:'image/jpeg',png:'image/png',webp:'image/webp',ogg:'audio/ogg',woff2:'font/woff2'}[p.split('.').pop()]
+  return 'data:'+fmt+';base64,'+fs.readFileSync(p).toString('base64')
+ }
+ const imgs={skyLetter:url('ui/letter.webp'),skySchool:url('ui/classroom.webp'),uiMain:url('ui/camera.webp'),uiAlt:url('ui/voyage.webp'),uiLogo:url('ui/title-logo.webp'),wild:url('media/monsters/dots.png')},thumbs={},audio={},photos={},sprites={}
+ for(let name of fs.readdirSync('ui/cuts'))imgs['cs_'+name.split('.')[0]]=url('ui/cuts/'+name)
+ for(let id in fields){imgs[id]=url('media/map/'+id+'.webp');thumbs[id]=url('media/thumb/'+id+'.webp')}
+ names.forEach((n,i)=>imgs['c'+i]=url('media/actors/'+i+'.webp'))
+ for(let i=1;i<=100;i++){
+  const n=String(i).padStart(3,'0')
+  photos[i]=url('media/photos/'+n+'.jpg')
+ }
+ for(let file of fs.readdirSync('audio'))audio[file.split('.')[0]]=url('audio/'+file)
+ const data={imgs,thumbs,names,audio,photos,sprites,species:json('data/species.json'),lines:json('ui/lines.json')}
+ const payload='const DATA='+JSON.stringify(data)+',FIELDS='+JSON.stringify(fields)+',COAST='+read('data/dokdo-coast.json')+';'
+ let html=read('template.html').replace('</head>','</head>\n<!-- '+read('media/fonts/Galmuri-OFL.md')+' -->\n')
+ for(const [id,s] of Object.entries({...parts,FONT:url('media/fonts/Galmuri11.woff2'),PAYLOAD:payload}))html=html.replace('/*'+id+'*/',()=>s)
+ new Function(html.split('<script>')[1].split('</script>')[0])
+ fs.writeFileSync(file,html);console.log(file,fs.statSync(file).size)
+}
+build(false,'index.html');build(true,process.argv[2]||'../dokdo-moments.html')

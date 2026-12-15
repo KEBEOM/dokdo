@@ -1,21 +1,14 @@
 {
-  "name": "dokdomon",
-  "version": "0.40.0",
+  "name": "dokdo-usan-trip",
+  "version": "1.4.0",
   "private": true,
-  "type": "module",
   "scripts": {
-    "test": "node tests/engine.test.mjs && node tests/audio.test.mjs && node tests/duel.test.mjs && node tests/view3d.test.mjs && node tests/v069.test.mjs && node tests/v071.test.mjs && node tests/v086.test.mjs && node tests/v089.test.mjs && node tests/v092.test.mjs && node tests/v093.test.mjs && node tests/v094.test.mjs && node tests/v095.test.mjs && node tests/v097.test.mjs && node tests/layout.test.mjs && node tests/interiors.test.mjs && node tests/maps.test.mjs && node tests/story.test.mjs && node tests/depth.test.mjs && node tests/npc-motion.test.mjs && node tests/legends.test.mjs && node tests/roamers.test.mjs && node tests/study.test.mjs && node tests/input.test.mjs && node tests/balance.test.mjs && node tests/v2-layout.test.mjs",
-    "test:flow": "node tests/flow.test.mjs",
-    "test:maps": "node tests/maps.test.mjs",
-    "test:story": "node tests/story.test.mjs",
-    "test:npcs": "node tests/npc-motion.test.mjs && node tests/legends.test.mjs && node tests/roamers.test.mjs && node tests/study.test.mjs && node tests/input.test.mjs && node tests/balance.test.mjs",
-    "build:offline": "node scripts/build-offline.mjs",
-    "test:screens": "node tests/screens.test.mjs",
-    "test:offline": "node scripts/build-offline.mjs && node tests/flow.test.mjs --offline",
-    "test:v2": "node tests/v2.test.mjs",
-    "test:v206": "node tests/v206.test.mjs && node scripts/v206/dump-roamers.mjs docs/v2.06-roamers-dump.json"
+    "build": "node tools/build.cjs",
+    "test": "node tools/test.cjs && node tools/viewport.cjs && node --expose-gc tools/check.cjs index.html && node --expose-gc tools/check.cjs ../dokdo-moments.html phone && node tools/poses.cjs && node tools/dialogue.cjs"
   },
   "devDependencies": {
-    "playwright": "1.63.0"
+    "@napi-rs/canvas": "0.1.100",
+    "sharp": "^0.35.6",
+    "pngjs": "^7.0.0"
   }
 }

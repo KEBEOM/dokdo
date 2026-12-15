@@ -1,0 +1,36 @@
+body{background:#082942;font-family:"Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+[hidden]{display:none!important}
+#cover{position:fixed;inset:0;background:#06233e;display:grid;place-items:center;z-index:10}
+#coverBox{position:relative;width:min(100vw,177.77778svh)}
+#coverBox canvas,.conversation canvas{display:block;width:100%;height:auto}
+#coverBox button,#panel.conversation button{position:absolute;z-index:1;margin:0;padding:0;min-height:0;background:transparent;border:none;box-shadow:none;color:transparent}
+#coverBox button:hover,#panel.conversation button:hover{background:#fff2}
+#coverBox button:focus-visible,#panel.conversation button:focus-visible{outline:4px solid white;box-shadow:0 0 0 6px #0069a0}
+#coverBox button{border-radius:12% / 22%}
+#home{border:0;padding:0;background:none;box-shadow:none;color:#fff1ca}
+button,.stage,#toast,#zoom,#position,.finder input{border-radius:6px}
+button{background:#114968;border:2px solid #5aa4b2;box-shadow:0 2px #031b34}
+button.accent{background:#ffc841;color:#102d4c;border-color:#ffeab2;box-shadow:inset 0 -3px #da8521,0 2px #031b34}
+.stage{box-shadow:0 0 0 3px #061b34,0 0 0 5px #368092}
+#position,#zoom,#toast{border:2px solid #98ddd6;background:#082946f5;box-shadow:0 2px #061b34}
+#position:before{content:"✦";color:#ffcc51}
+header{margin-bottom:14px}footer{margin-top:15px}#region{color:#8ff1d3}
+dialog:not(.conversation){background:#fff9e8;border:4px solid #0b2844;border-radius:12px;box-shadow:0 0 0 4px #65c9c1,0 0 0 8px #0a2339,0 16px #06203399}
+dialog:not(.conversation) .row{background:#105675;margin:-20px -20px 17px;padding:12px 16px;color:#fff7dc;border-bottom:4px solid #78d5c7}
+dialog h2:before{content:'✦';color:#ffce4d;margin-right:10px}
+dialog .close{background:#0d334e;color:white;border-color:#9bd7d8;box-shadow:none}
+dialog .close:hover{background:#285778}dialog button{background:#fffef6;border:2px solid #cfceac;box-shadow:0 2px #e2d8bb}
+.cast button{background:#e3f5ec;border-color:#b1d7d0}
+#panel.conversation{padding:0;overflow:visible;background:transparent;border:none;box-shadow:none;max-width:none;max-height:none;margin:auto auto 5svh;position:fixed}
+#panel.conversation .row{margin:0;display:contents}
+.conversation h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+#panel.conversation #close{z-index:3}
+.conversation #next{inset:0;width:100%;height:100%}
+.conversation::backdrop{background:#062c482e}
+@media(max-width:610px){dialog:not(.conversation) .row{margin:-13px -13px 12px;padding:8px 10px}#position:before{display:none}#home{min-height:30px}header{margin-bottom:11px}}
+#wait{position:absolute;font-size:19px;color:#fff7d8}#home strong{font-size:21px;letter-spacing:-1.4px}
+@media(max-width:640px){#home strong{font-size:16px}}
+@media(max-width:425px){#home strong{font-size:15px}}
+#coverBox canvas{border:0}
+#coverBox button{font-size:0;overflow:hidden}
+#panel.conversation button{font-size:0}
