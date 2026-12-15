@@ -152,6 +152,28 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 #panel.hello .fact{word-break:keep-all;min-height:4.2em;line-height:1.7;font-size:clamp(15px,2.2vw,19px)}
 #panel.hello .actions button{white-space:normal;word-break:keep-all}
 #panel.hello .source{display:block;word-break:keep-all}
+#coverBox #listen{position:absolute;left:2.4%;top:2.65%;z-index:4;color:#fffae5;white-space:nowrap;background:#062c4dea;min-height:0;padding:.55em .86em;border-radius:7px;font-size:clamp(11px,1.43vw,24px);line-height:1.25;border:2px solid #b6eafc80;font-family:inherit}
+#coverBox #listen:hover{background:#0a536f}
+@media(max-aspect-ratio:103/100){#coverBox #listen{top:auto;bottom:1.5%;left:2%;font-size:clamp(11px,3.1vw,20px);padding:.62em .45em;max-width:30%}}
+#panel.mixer{width:min(500px,95vw)}
+#panel.mixer .listening{border-radius:12px;background:#083956;color:#ffdf86;display:grid;gap:6px;padding:16px 20px;font-size:21px}
+#panel.mixer .listening small{color:#8deedc;font-size:14px}
+#panel.mixer .volume{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;padding-top:14px;color:#0a364b}
+#panel.mixer .volume input{grid-area:2 / 1 / 3 / 3;width:100%;margin:0;accent-color:#097b81;height:24px;cursor:pointer}
+#panel.mixer .volume span{color:#066e70}
+#panel.mixer .fact{font-size:14px;word-break:keep-all;line-height:1.65}
+#panel.bond{width:min(900px,96vw,calc(142svh - 204px));max-height:96svh;padding:clamp(10px,1.2vw,20px)}
+#panel.bond .closeup{display:block;margin-top:10px;border-radius:10px;width:100%;touch-action:none;cursor:pointer;user-select:none;box-shadow:0 0 0 2px #0a3951}
+#panel.bond .response{margin:10px 0;padding:10px 14px;background:#093a52;color:#fffcdf;line-height:1.55;font-size:clamp(14px,1.9vw,18px);border-radius:8px;word-break:keep-all}
+#panel.bond .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0}
+#panel.bond .actions button{font-size:clamp(14px,1.52vw,18px);padding:10px 3px;min-height:43px}
+#panel.bond .caution{font-size:13px;display:block;margin-top:12px;color:#245765;line-height:1.5;word-break:keep-all}
+@media(max-width:550px){#panel.bond .actions{grid-template-columns:1fr 1fr}#panel.bond .response{min-height:4.2em}}
+@media(max-height:520px) and (min-width:551px){
+ #panel.bond{width:96vw}#panel.bond #content{display:grid;grid-template-columns:1.45fr 1fr;column-gap:14px;align-items:center}
+ #panel.bond .closeup{grid-row:1/4}#panel.bond .actions{grid-template-columns:1fr 1fr}
+ #panel.bond .response,#panel.bond .caution{font-size:12px;margin:5px 0}
+}
 /* v3.00 공부 수첩 · 타이틀 소리 */
 #main #studyBtn{color:#bdf7e6;border-color:#7fdcc6}
 @media(max-width:740px){#main #studyBtn{padding:0 6px;font-size:12px;flex:none}}

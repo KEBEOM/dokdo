@@ -1,0 +1,32 @@
+{
+  "soundtrack/01-sail.mp3": {
+    "seconds": 38.647074829931974,
+    "peak": 0.444,
+    "rms": 0.107
+  },
+  "soundtrack/02-quay.mp3": {
+    "seconds": 37.05637188208617,
+    "peak": 0.588,
+    "rms": 0.107
+  },
+  "soundtrack/03-fern.mp3": {
+    "seconds": 50.23079365079365,
+    "peak": 0.641,
+    "rms": 0.107
+  },
+  "soundtrack/title.mp3": {
+    "seconds": 12,
+    "peak": 0.501,
+    "rms": 0.107
+  },
+  "soundtrack/04-walk.mp3": {
+    "seconds": 32,
+    "peak": 0.854,
+    "rms": 0.107
+  },
+  "../dokdo-soundwalk.mp3": {
+    "seconds": 32,
+    "peak": 0.757,
+    "rms": 0.107
+  }
+}

@@ -224,7 +224,7 @@ function restoreMoments(r){
  for(const region of ['울릉도','독도']){
   const bank=record.coasts[region]??={}
   for(let n=1;n<100;n++)for(const id of [r.coasts?.[region]?.[n],record.album[n],story.photos[n]]){
-   if(FIELDS[id]?.region===region&&SITES[id]?.some(v=>v[0]===n))bank[n]??=id
+   if(FIELDS[id]?.region===region&&wasHere(n,id))bank[n]??=id
   }
  }
  for(const [k] of snippets){

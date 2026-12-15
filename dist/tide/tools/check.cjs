@@ -16,7 +16,7 @@ class Audio{play(){return Promise.resolve()}pause(){}}
 const store={},storage={setItem(k,v){store[k]=v},getItem(k){return store[k]}}
 const resumeTest=process.argv[4]==='resume'
 if(resumeTest)store['usan-journey-01']=JSON.stringify({album:{67:'dodong'},buddy:67,seen:{67:true},started:true,story:{read:true,arrived:true,photos:{}},location:['dokdo',768,545]})
-let app=new Function('document','Image','Audio','addEventListener','requestAnimationFrame','innerWidth','innerHeight','localStorage',src+';return {meet,greeting:()=>greeting,openMoment,memoryHub,snippets,sideScript,trackBuddy,movie:()=>movie,story,previewReply,storyBook,storyPhoto,pos:(x,y)=>unproject.toScreen(x,y),state:()=>state,talk,select,atlas,chart,journal,visit,closePanel,setScene,inspect,goBack,images,render,world,FIELDS,observe,record,SITES,DATA,book,detail,passport,realPhoto,MONSTER_DOTS,nearby,download,saveLog,mergeLog}')(document,Image,Audio,(k,v)=>ev[k]=v,f=>{next=f;ready()},W,H,storage)
+let app=new Function('document','Image','Audio','addEventListener','requestAnimationFrame','innerWidth','innerHeight','localStorage',src+';return {visitFriend,companion:()=>companion,meet,greeting:()=>greeting,openMoment,memoryHub,snippets,sideScript,trackBuddy,movie:()=>movie,story,previewReply,storyBook,storyPhoto,pos:(x,y)=>unproject.toScreen(x,y),state:()=>state,talk,select,atlas,chart,journal,visit,closePanel,setScene,inspect,goBack,images,render,world,FIELDS,observe,record,SITES,DATA,book,detail,passport,realPhoto,MONSTER_DOTS,nearby,download,saveLog,mergeLog}')(document,Image,Audio,(k,v)=>ev[k]=v,f=>{next=f;ready()},W,H,storage)
 let time=0,step=(n=4)=>{for(let i=0;i<n;i++){next(time+=25);if(time%400===0)global.gc?.()}}
 let emit=k=>ev.keydown({code:k,preventDefault(){}})
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
@@ -76,6 +76,26 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
  assert(!app.state().animals.some(a=>a.n===67))
  assert.equal(app.state().follow.x,original.x);assert.equal(app.state().follow.y,original.y)
  assert.equal(app.state().follow.size,original.size);checks.sameBuddy=true
+ const follower=app.state().follow
+ const [cx,cy]=app.pos(follower.x,follower.y-follower.size*.4)
+ const click={clientX:cx,clientY:cy}
+ els.map.onpointerdown(click);els.map.onpointerup(click)
+ assert(app.companion());step(5)
+ const ep=app.companion(),pad=ep.cv
+ snap(pad,'friend-close')
+ pad.getBoundingClientRect=()=>({top:11,left:4,width:384,height:216})
+ const point=(x,y)=>({clientX:x+4,clientY:y+11,pointerId:2})
+ pad.onpointerdown(point(181,106));pad.onpointermove(point(196,105));step(6)
+ snap(pad,'friend-pet');pad.onpointerup(point(196,105));assert.equal(ep.b.pet,1)
+ step(45)
+ pad.onpointerdown(point(308,148));pad.onpointermove(point(247,130));snap(pad,'friend-treat')
+ pad.onpointerup(point(194,122));assert.equal(ep.b.feed,1)
+ step(58);ep.do('feed');assert.equal(ep.b.feed,1);ep.do('talk');assert.equal(ep.b.talk,1)
+ assert.equal(JSON.parse(store['usan-journey-01']).care[67].feed,1)
+ els.content.children[2].children[3].onclick()
+ assert(!app.companion());assert.equal(app.state().follow,follower)
+ emit('KeyR');assert.equal(app.companion().n,67);app.closePanel()
+ checks.friendInteraction=true
  const oldPin=app.state().mini.player[0]
  emit('ArrowRight');step(18);ev.keyup({code:'ArrowRight'});assert(app.state().me.x>764);step()
  assert(app.state().mini.player[0]>oldPin)
@@ -87,7 +107,10 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
  els.localMap.onclick();assert(els.panel.open);assert(els.heading.textContent.includes('도동항'));app.closePanel()
  checks.miniMap=true
  els.dex.onclick();app.detail(67);app.realPhoto(67,()=>{});app.closePanel()
- els.sound.onclick();els.sound.onclick()
+ els.sound.onclick();assert.equal(els.heading.textContent,'소리 설정')
+ const volume=els.content.children[2].children[1];volume.value='37';volume.oninput()
+ assert.equal(JSON.parse(store['usan-trip-music']).music,.37)
+ els.content.children[1].onclick();assert(!app.record.sound);els.content.children[1].onclick();assert(app.record.sound);app.closePanel();checks.mixer=true
  app.inspect(0);els.content.children.at(-1).onclick();await arrived('dokdo');step()
  assert(!app.state().animals.some(a=>a.n===67));assert.equal(app.state().follow.n,67)
  assert.equal(app.movie().ch,1);snap(app.movie().cv,'voyage');emit('Escape');assert(app.story.arrived)

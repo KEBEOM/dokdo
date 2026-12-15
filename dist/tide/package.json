@@ -1,10 +1,10 @@
 {
   "name": "dokdo-usan-trip",
-  "version": "1.5.0-dokdo.3.00",
+  "version": "1.6.0-dokdo.3.01",
   "private": true,
   "scripts": {
     "build": "node tools/build.cjs",
-    "test": "node tools/test.cjs && node tools/viewport.cjs && node --expose-gc tools/check.cjs index.html && node --expose-gc tools/check.cjs ../../dokdo-tide.html phone && node tools/poses.cjs && node tools/dialogue.cjs && node tools/check.cjs index.html phone resume && node tools/waves.cjs"
+    "test": "node tools/test.cjs && node tools/viewport.cjs && node --expose-gc tools/check.cjs index.html && node --expose-gc tools/check.cjs ../../dokdo-wind.html phone && node tools/poses.cjs && node tools/dialogue.cjs && node tools/check.cjs index.html phone resume && node tools/waves.cjs && node tools/field-check.cjs && node --expose-gc tools/friends.cjs index.html"
   },
   "devDependencies": {
     "@napi-rs/canvas": "0.1.100",

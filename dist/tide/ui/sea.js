@@ -115,27 +115,54 @@ const titleTide=(()=>{
   c.restore()
  }
  function breeze(c,p,alt){
-  // Each loose lock is a tapered cubic curve. Roots stay fixed, tips lag behind gusts.
-  function strand(x,y,d,len,fall,bow,width,phase){
-   const wind=Math.sin(4*p+phase)+.4*Math.sin(9*p+phase*2)
-   const tipY=y+fall+wind*5.7,tx=x+d*(len+wind*2)
-   c.beginPath();c.moveTo(x,y)
-   c.bezierCurveTo(x+len*.37*d,y+bow,x+len*.84*d,y+fall-bow+wind*5,tx,tipY)
-   c.bezierCurveTo(x+len*.84*d, y+fall-bow+wind*5+width*.38, x+len*.37*d,y+bow+width,x,y+width);c.closePath()
-   c.fillStyle=alt?'#231e2a':'#211832';c.fill()
-   c.beginPath();c.moveTo(x,y+width*.29);c.bezierCurveTo(x+len*.37*d,y+bow+width*.51,x+len*.84*d,y+fall-bow+wind*5,tx,tipY)
-   c.strokeStyle=alt?'#493942':'#514368';c.lineWidth=.8;c.stroke()
+  // Roots stay on the crown. Bending travels along each lock from root to tip.
+  // Project a tapered ribbon from the strand tangent, with a shaded underside.
+  const sets=alt?[
+   [849,250,1,35,25,3,7,.8],[845,263,1,34,18,4,7,1.8],[853,253,1,37,22,6,5,2.6],
+   [847,244,1,39,15,1,2,.2],[846,260,1,49,26,5,2,2.45],
+   [745,222,1,24,4,-5,4,2.2],[751,228,1,24,11,-4,5,1.6],[740,220,1,19,-1,-6,1.5,.15]
+  ]:[
+   [84,341,-1,61,30,16,12,.45],[75,354,-1,57,33,12,13,1.3],
+   [67,368,-1,49,29,9,12,1.9],[68,380,-1,40,27,5,9,2.7],
+   [82,333,-1,67,21,12,4,1.1],[68,358,-1,56,19,7,3,.4],
+   [76,374,-1,62,29,8,2,1.5],[101,320,-1,56,17,-5,2.2,2.5],
+   [227,342,-1,41,-9,6,10,1.1],[215,354,-1,48,-1,7,10,1.9],
+   [214,367,-1,46,5,10,8,2.5],[211,382,-1,41,9,3,8,3.3],
+   [247,323,-1,39,-8,-10,6,.6],[242,321,-1,36,-10,-8,2,1.3],
+   [218,353,-1,58,-4,8,2,.3]
+  ]
+  c.save();c.lineCap='round';c.lineJoin='round'
+  for(const [x,y,d,L,drop,bend,width,k] of sets){
+   const girl=alt?x>800:x<150
+   const strength=(alt?(girl?.71:.48):.94)*(girl?1:.62)
+   const H=[],N=16
+   for(let j=0;j<=N;j++){
+    const u=j/N,q=p-.21*u-.026*k,sw=Math.sin(q*4-.24)+.51*Math.sin(q*7-1.1)+.24*Math.sin(q*13+k*.6)
+    const gust=clamp(.38+sw*.42),wave=Math.sin(8*p-u*4.95+.77*k)+.41*Math.cos(13*p-u*6.5+k)
+    const lift=strength*(gust*(girl?28:20)+wave*6.6+Math.sin(3*p-u*3+k)*3.8)
+    const X=x+d*u*(L+(gust-.5)*strength*10*u+wave*2*u)
+    const Y=y+drop*u+bend*Math.sin(Math.PI*u)-lift*u**1.45
+    H.push([X,Y])
+   }
+   function edge(j,z){
+    const a=H[Math.max(j-1,0)],b=H[Math.min(j+1,N)],dx=b[0]-a[0],dy=b[1]-a[1],u=j/N
+    const r=width*(.15+.85*Math.min(1,u*4))*(.75+.34*Math.sin(u*3.8))*(1-u**1.67)*z*d/Math.hypot(dx,dy)
+    return [H[j][0]-dy*r,H[j][1]+dx*r]
+   }
+   function shape(a,b,from,to,col){
+    c.fillStyle=col;c.beginPath()
+    for(let j=from;j<=to;j++)c.lineTo(...edge(j,a))
+    for(let j=to;j>=from;j--)c.lineTo(...edge(j,b))
+    c.closePath();c.fill()
+   }
+   shape(-.57,.57,0,N,alt?'#201c24':'#19172c')
+   if(width>=4){
+    shape(-.42,.31,0,14,alt?'#37303a':girl?'#40304f':'#3c374f')
+    shape(-.37,-.08,2,11,alt?'#493c43':girl?'#694760':'#575069')
+    if(width>7)shape(-.33,-.17,5,8,alt?'#745450':girl?'#976073':'#786375')
+   }
   }
-  if(alt){
-   strand(852,249,1,29,15,-8,3,0);strand(857,258,1,25,16,-9,5,1)
-   strand(848,264,1,26,17,-8,4,.55);strand(840,240,1,26,4,-10,1,.4)
-   strand(753,222,1,22,-9,-8,3,.6);strand(741,217,1,16,-7,-11,2,1.4)
-  }else{
-   strand(86,347,-1,67,21,29,5,0);strand(68,359,-1,54,24,21,4,.5)
-   strand(63,376,-1,40,24,23,5,.8);strand(91,327,-1,49,26,-6,2,1)
-   strand(220,344,-1,39,-14,4,7,.5);strand(202,365,-1,33,-12,6,5,.8)
-   strand(251,320,-1,28,-12,-18,3,.25)
-  }
+  c.restore()
  }
  // The deck, two students, railing and perched gull share one rigid frame.
  function boat(c,img,p,alt){

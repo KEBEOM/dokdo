@@ -20,7 +20,7 @@ async function run(){
   console.log('2 covers × 2 layouts, loop and movement OK');return
  }
  const fps=24
- const ff=spawn('ffmpeg',['-y','-v','error','-f','rawvideo','-pix_fmt','rgba','-s','1600x900','-r',String(fps),'-i','pipe:0','-stream_loop','-1','-i','audio/seaside-ambience-loop.ogg','-i','audio/gull-call-a.ogg','-i','audio/ferry-horn-short.ogg','-filter_complex','[1:a]volume=0.52,atrim=0:12[w];[2:a]adelay=1050:all=1,volume=0.33[g];[3:a]adelay=8080:all=1,volume=0.25[h];[w][g][h]amix=inputs=3:duration=first:normalize=0,afade=t=out:st=11:d=1[a]','-map','0:v','-map','[a]','-c:v','libx264','-threads','3','-preset','veryfast','-crf','16','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','../dokdo-tide'+(altVideo?'-alt':'')+'.mp4'],{stdio:['pipe','ignore','inherit']})
+ const ff=spawn('ffmpeg',['-y','-v','error','-f','rawvideo','-pix_fmt','rgba','-s','1600x900','-r',String(fps),'-i','pipe:0','-i','soundtrack/title.mp3','-map','0:v','-map','1:a','-c:v','libx264','-threads','3','-preset','veryfast','-crf','16','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','../dokdo-wind'+(altVideo?'-alt':'')+'.mp4'],{stdio:['pipe','ignore','inherit']})
  const done=once(ff,'close')
  for(let i=0;i<fps*12;i++){
   drawCover(g,imgs[+altVideo],imgs[2],{alt:altVideo,tall:false,time:i/fps})

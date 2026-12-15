@@ -1,5 +1,5 @@
 const SAVE_KEY='usan-journey-01'
-let record={album:{},seen:{},buddy:0,actor:0,sound:false,started:false,stamps:[],visits:[],found:[]}
+let record={album:{},seen:{},buddy:0,actor:0,sound:true,started:false,stamps:[],visits:[],found:[]}
 try{const r=JSON.parse(localStorage.getItem(SAVE_KEY));if(r?.album&&r.seen)Object.assign(record,r)}catch{}
 // v3.00 공부 수첩 기록: 읽은 쪽(read)과 개념별 확인 문제(quiz)
 record.learning??={};record.learning.read??={};record.learning.quiz??={}
@@ -75,6 +75,7 @@ function focusSpecies(n){
 }
 function creatureList(){
  show(state.f.title+' · 우산몬')
+ if(record.buddy)button(facts(record.buddy).name+'에게 말 걸기  ·  R',visitFriend,'action sun')
  const list=SITES[state.id]||[]
  add('small',list.length?'이름을 누르면 관찰할 수 있어요. 첫 사진은 도감에 남아요.':'이곳은 우산몬이 쉬는 곳과 떨어져 있어요. 가까운 바닷가나 숲을 찾아볼까요?')
  let box=add('div','','creatures')
@@ -109,6 +110,7 @@ function book(reset=false){
  input.oninput=()=>{bookWord=input.value;fill()};fill()
 }
 function factBlock(m){
+ if([75,76,84].includes(m.id))add('small','이동 중인 새를 상상한 장면이에요. 이곳에서 번식하거나 늘 산다는 뜻은 아니에요.','warn')
  add('p',m.look,'fact')
  add('small','사는 곳   ·   '+m.home)
  if(m.dokdo)add('p',m.dokdo,'fact')
@@ -134,8 +136,9 @@ function detail(n){
   makePost(cv,n,id)
   const row=add('div','','actions')
   addAct(row,'사진 저장',()=>download(cv,n),true)
-  if(n!==100){if(record.buddy===n||state.animals?.some(p=>p.n===n))addAct(row,helloLabel(n),()=>meet(n));else addAct(row,'만나러 가기',()=>routeTo(id,n))}
+  if(n!==100){if(record.buddy===n||state.animals?.some(p=>p.n===n))addAct(row,helloLabel(n),()=>meet(n));else addAct(row,'만나러 가기',()=>routeTo(locations(n).includes(id)?id:locations(n)[0],n))}
  }
+ if(record.buddy===n)button('말 걸기 · 쓰다듬기 · 간식',visitFriend,'action sun')
  if(record.seen[n]){button('실제 생물 사진과 설명',()=>realPhoto(n,()=>detail(n)),'plain')}
  else add('p',n===100?'옛 기록 속 우산몬을 만나 보세요.':'아직 만나지 못했어요. 아래 장소에서 찾아보세요.')
  add('small','게임에서 만나는 곳   ·   실제 서식 위치와 다를 수 있어요.','source')
@@ -161,7 +164,7 @@ function toggleBuddy(n){
  state.buddy=record.buddy;state.walkedTogether=0
  remember();closePanel();paint()
  if(sound&&record.buddy)score.jingle('join')
- note(facts(n).name+(record.buddy?' · 함께 걷기 시작!':' · 동행을 마쳤다!'))
+ note(facts(n).name+(record.buddy?' · 함께 걷기 시작! 친구를 누르거나 R로 말 걸기':' · 동행을 마쳤다!'))
 }
 async function makePost(cv,n,id){
  const img=images[id]||await loadFree(DATA.imgs[id])
@@ -181,7 +184,7 @@ function observe(n,afterShot=null){
  const cv=add('canvas','','photoCard');makePost(cv,n,id)
  const bar=add('div','','actions')
  const message=add('small',record.album[n]?'도감에 사진이 있어요. 이곳에서도 찍어 볼까요?':'셔터를 눌러 첫 사진을 도감에 남겨요.','reward')
- add('p',n===100?'강치는 지금은 볼 수 없는 동물이에요. 옛 모습을 상상해 만든 우산몬이랍니다.':m.look,'fact')
+ add('p',[75,76,84].includes(n)?'이동 중인 새예요. 주로 사는 곳은 '+m.home+'이에요. '+m.look:n===100?'강치는 지금은 볼 수 없는 동물이에요. 옛 모습을 상상해 만든 우산몬이랍니다.':m.look,'fact')
  function shot(){
   let stamp=afterShot?.stamp
   if(!afterShot){
@@ -267,10 +270,15 @@ function mergeLog(input){
  if(format!==SAVE_KEY||!r?.album||!r?.seen||!Array.isArray(r.visits)||!Array.isArray(r.found))throw Error('format')
  for(const {id:n} of DATA.species){
   if(r.seen[n])record.seen[n]=true
-  if(locations(n).includes(r.album[n])){
+  if(wasHere(n,r.album[n])){
    if(!record.album[n])record.album[n]=r.album[n]
    record.seen[n]=true
    if(n<100&&(r.friends?.[n]===true||r.buddy===n))record.friends[n]=true
+   if(n<100&&r.care?.[n]){
+    const current=pastCare(record,n),incoming=pastCare(r,n)
+    for(let k of Object.keys(current))current[k]=Math.max(current[k],incoming[k])
+    record.care[n]=current
+   }
    if(r.under?.[n]&&locations(n).some(k=>FIELDS[k].type==='dive'))record.under[n]=true
   }
  }

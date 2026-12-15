@@ -56,11 +56,7 @@ function drawCover(c,art,logo,options={}){
  const change=tall?[252,1192,264,82]:[1198,24,176,58], [x,y,w,h]=change
  tileBox(c,x,y,w,h,11,'#053055db')
  lettering(c,'↔  그림 바꾸기',x+w/2,y+h/2-2,tall?30:22,cream,'center',w-18)
- // v3.00 타이틀 소리 켜기·끄기(파도·갈매기·뱃고동). 로고·메뉴와 겹치지 않는 고정 자리.
- const voice=tall?[536,1192,200,82]:[26,24,176,58]
- tileBox(c,voice[0],voice[1],voice[2],voice[3],11,options.sound?'#0b5c63e6':'#053055db')
- lettering(c,options.sound?'♪  소리 켬':'♪  소리 끔',voice[0]+voice[2]/2,voice[1]+voice[3]/2-2,tall?30:22,options.sound?'#9ff6df':cream,'center',voice[2]-18)
- return [...action,change,voice]
+ return [...action,change]
 }
 function beacon(c,x,y,s){
  const rows=[

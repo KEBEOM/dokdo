@@ -138,7 +138,7 @@ function renderTale(c,A,ep,i,age=2,tall=false){
  c.restore()
  return {skip,prev,next,W,H,action}
 }
-function storyPhoto(n,id){return Number.isInteger(+n)&&+n>=1&&+n<100&&FIELDS[id]?.region==='독도'&&SITES[id]?.some(a=>a[0]===+n)}
+function storyPhoto(n,id){return Number.isInteger(+n)&&+n>=1&&+n<100&&FIELDS[id]?.region==='독도'&&wasHere(n,id)}
 function loadStory(src){
  const s=record.story??={read:false,arrived:false,photos:{},sent:null}
  s.photos??={}
@@ -270,7 +270,7 @@ function openingPort(c,A,t){
   c.fillStyle='#172b4d55';c.beginPath();c.ellipse(x,y,30,8,0,0,7);c.fill()
   c.drawImage(A['c'+n],0,d*192,192,192,x-48,y-92,96,96)
  }
- dot(c,A.wild,67,443+Math.min(1,t/2)*28,312-Math.abs(Math.sin(t*5))*4,76,false)
+ dot(c,A.wild,67,443+Math.min(1,t/2)*28,312-Math.abs(Math.sin(t*5))*4,35,false)
  c.restore()
  tileBox(c,55,345,384,131,11,'#052943eb')
  tileBox(c,55,345,8,131,3,'#ffd063')

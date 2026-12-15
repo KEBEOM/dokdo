@@ -1,5 +1,6 @@
-// v3.00 실제 브라우저(Chromium) 검사: dist/index.html(v1.5 통합판)을 열어 사용자가 하는 순서대로 눌러 봐요.
+// v3.00·v3.01 실제 브라우저(Chromium) 검사: dist/index.html(v1.5 통합판)을 열어 사용자가 하는 순서대로 눌러 봐요.
 //   node tests/tide.browser.mjs [desktop|mobile|all]   → screens/v300/*.png, screens/v300/report.json
+// v1.6: 1인칭 교감(말 걸기·쓰다듬기 끌기·먹이 끌기·하트 저장·같은 개체 계속 동행), 거리별 소리·음소거 복원도 봐요.
 // 1 움직이는 타이틀 · 2 도동항 시작 · 3 첫 우산몬 교감 · 4 동행·해제·재회 · 5 독도행 여객선 · 6 맵 이동과 충돌
 // 7 컷씬·추억 앨범 · 8 저장과 불러오기(예전 판 기록 이어받기 포함) · 9 모바일 화면 · 10 회귀(공부 수첩·예전 판·콘솔 오류)
 import http from 'node:http';
@@ -70,9 +71,11 @@ async function run(kind) {
   assert(r.title.logoFixed, '로고가 흔들려요');
   await tap('#change'); await wait(700); await shot('01-title-voyage');
   const altMoving = await ev(() => altArt);
-  await tap('#coverSound'); await wait(200);
-  r.title.soundToggle = await ev(() => sound && record.sound);
-  await tap('#coverSound'); await wait(100);
+  // v1.6 타이틀 ‘♫ 음악 듣기’ → 소리 설정 창(배경음악·환경음·효과음 따로)
+  await tap('#listen'); await wait(400);
+  r.title.music = await ev(() => ({ sound, mixer: panel.classList.contains('mixer'), sliders: document.querySelectorAll('#content input[type=range]').length, song: score.currentMusic?.() || null }));
+  await shot('01-title-mixer');
+  await ev(() => closePanel()); await wait(100);
   await tap('#change'); await wait(300);
   assert(altMoving, '그림 바꾸기');
 
@@ -125,6 +128,35 @@ async function run(kind) {
   r.follow = await ev(() => ({ follow: !!state.follow, dup: state.animals.filter(a => a.n === 67).length, dist: Math.round(Math.hypot(state.follow.x - state.me.x, state.follow.y - state.me.y)), onPath: state.grid.ok(state.me.x, state.me.y) }));
   assert.equal(r.follow.dup, 0, '동행 갈매기가 둘로 보여요');
   await shot('04-follow');
+  // 1인칭 교감: R → 말 걸기 버튼, 몸을 끌어 쓰다듬기, 손 위의 별열매를 몸까지 끌어 먹이기
+  r.size = await ev(() => { const a = state.follow, h = actorHeight(state.f, state.me.y); return { buddy: Math.round(a.size), actor: h, ratio: +(a.size / h).toFixed(2) }; });
+  const followerBefore = await ev(() => [Math.round(state.follow.x), Math.round(state.follow.y)]);
+  await page.keyboard.press('KeyR'); await wait(600);
+  r.care = { open: await ev(() => panel.classList.contains('bond') && !!companion) };
+  await button('말 걸기'); await wait(700);
+  const canvasPt = (x, y) => page.evaluate(([x, y]) => { const b = companion.cv.getBoundingClientRect(); return [b.left + x * b.width / 384, b.top + y * b.height / 216]; }, [x, y]);
+  const box = await ev(() => companion.box);
+  const [bx0, by0] = await canvasPt((box[0] * 3 + box[2]) / 4, (box[1] + box[3]) / 2), [bx1, by1] = await canvasPt((box[0] + box[2] * 3) / 4, (box[1] + box[3]) / 2);
+  await page.mouse.move(bx0, by0); await page.mouse.down(); for (let k = 1; k <= 12; k++) { await page.mouse.move(bx0 + (bx1 - bx0) * k / 12, by0 + (by1 - by0) * k / 12); await wait(30); } await page.mouse.up();
+  await wait(700); await shot('04-care-pet');
+  const [fx, fy] = await canvasPt(308, 148), [tx, ty] = await canvasPt((box[0] + box[2]) / 2, (box[1] + box[3]) / 2);
+  await wait(900);
+  await page.mouse.move(fx, fy); await page.mouse.down(); for (let k = 1; k <= 14; k++) { await page.mouse.move(fx + (tx - fx) * k / 14, fy + (ty - fy) * k / 14); await wait(30); } await page.mouse.up();
+  await wait(500); await shot('04-care-feed');
+  r.care.saved = await ev(() => ({ ...record.care[67] }));
+  r.care.line = await ev(() => document.querySelector('#content .response')?.textContent);
+  assert(r.care.saved.talk >= 1 && r.care.saved.pet >= 1 && r.care.saved.feed >= 1, '교감 기록: ' + JSON.stringify(r.care.saved));
+  await button('같이 걷기'); await wait(400);
+  r.care.after = await ev(() => ({ buddy: record.buddy, follow: !!state.follow, dup: state.animals.filter(a => a.n === 67).length }));
+  r.care.sameSpot = JSON.stringify(followerBefore) === JSON.stringify(await ev(() => [Math.round(state.follow.x), Math.round(state.follow.y)]));
+  assert(r.care.after.follow && r.care.after.buddy === 67 && r.care.after.dup === 0);
+  // 거리별 소리(대원 발 기준, 화면 확대와 무관): 도동항 안쪽 길 → 부두 → 여객선 앞, 알봉 숲길
+  r.sound = await ev(() => {
+    const at = (id, x, y) => { const m = habitat(id, FIELDS[id], { x, y }); return { sea: +m.sea.toFixed(2), horn: +m.horn.toFixed(2), leaf: +m.leaf.toFixed(2), birds: +m.birds.toFixed(2), bugs: +m.bugs.toFixed(2), seaPan: +m.seaPan.toFixed(2), song: m.song }; };
+    const zoomA = habitat('dodong', FIELDS.dodong, { x: 700, y: 600 }); const keep = zoom; setView(10, false); const zoomB = habitat('dodong', FIELDS.dodong, { x: 700, y: 600 }); setView(Math.round(keep <= 1 ? keep * 50 : 50 + (keep - 1) * 80), false);
+    return { inner: at('dodong', 760, 120), pier: at('dodong', 600, 640), ferry: at('dodong', 1190, 760), albongPath: at('albong', 760, 600), albongTrees: at('albong', 420, 420), zoomSame: JSON.stringify(zoomA) === JSON.stringify(zoomB) };
+  });
+  assert(r.sound.pier.sea > r.sound.inner.sea && r.sound.ferry.horn > r.sound.pier.horn && r.sound.zoomSame);
 
   // 4 동행 해제 → 재회(다시 인사하기) → 다시 동행
   await ev(() => detail(67)); await wait(200);
@@ -209,6 +241,12 @@ async function run(kind) {
 
   // 8 저장과 불러오기: 새로 고침 → ‘탐험 계속하기’ → 마지막 장소·동행 그대로
   const before = await ev(() => ({ id: state.id, x: Math.round(state.me.x), y: Math.round(state.me.y), buddy: record.buddy, album: Object.keys(record.album).length, read: Object.keys(record.learning.read).length }));
+  // 음소거와 음량 저장 → 새로 고침 뒤 복원
+  await ev(() => { score.setVolume('music', .2); score.setVolume('amb', .9); score.setVolume('sfx', .35); });
+  await page.keyboard.press('KeyU'); await wait(300);
+  await page.locator('#content button.plain').first().click(); await wait(200);
+  const muted = await ev(() => ({ sound, prefs: { ...score.audioPrefs() } }));
+  await ev(() => closePanel());
   await ev(() => remember());
   await page.reload();
   await until(() => typeof images !== 'undefined' && images.uiMain && document.getElementById('start').textContent.includes('계속'));
@@ -216,6 +254,8 @@ async function run(kind) {
   await tap('#start'); await wait(800);
   const after = await ev(() => ({ id: state.id, x: Math.round(state.me.x), y: Math.round(state.me.y), buddy: record.buddy, album: Object.keys(record.album).length, read: Object.keys(record.learning.read).length }));
   r.save = { before, after };
+  r.save.mute = { before: muted, after: await ev(() => ({ sound, prefs: { ...score.audioPrefs() } })) };
+  assert.equal(r.save.mute.after.sound, muted.sound); assert.equal(r.save.mute.after.prefs.music, muted.prefs.music);
   assert.equal(after.id, before.id); assert.equal(after.buddy, before.buddy); assert.equal(after.album, before.album); assert.equal(after.read, before.read);
   await shot('08-resumed');
 

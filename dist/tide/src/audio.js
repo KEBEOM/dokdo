@@ -12,7 +12,7 @@
 import { TRACKS, JINGLES, compileTrack, freq } from './music-data.js';
 
 const PREF_KEY = 'usan-trip-music';
-const prefs = { on: true, music: .39, sfx: .54, amb: .7 }; // amb: v0.97 주변 소리(바람·파도·비·발소리)
+const prefs = { on: true, music: .46, sfx: .48, amb: .74 }; // amb: v0.97 주변 소리(바람·파도·비·발소리)
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch { /* 저장소를 못 쓰면 기본값 */ }
 const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch { /* 무시 */ } };
 
@@ -70,6 +70,7 @@ export function unlock() {
   woke = true; if (!ensure()) return;
   if (ctx.state === 'suspended' && prefs.on && !document.hidden) ctx.resume().catch(() => {});
   if (wanted && !playing && prefs.on) startMusic(wanted);
+  if(prefs.on)prepareField();
 }
 export function setOn(on) {
   prefs.on = !!on; savePrefs();
@@ -86,7 +87,7 @@ export function setVolume(kind, v) {
 }
 export const isOn = () => prefs.on;
 if (typeof document !== 'undefined') {
-  const wake = () => unlock();
+  const wake = () => { if(prefs.on)unlock() };
   for (const ev of ['pointerdown', 'keydown', 'touchend']) document.addEventListener(ev, wake, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend().catch(() => {}); else if (prefs.on) ctx.resume().catch(() => {}); });
 }
@@ -153,6 +154,7 @@ const INSTRUMENTS = {
   }
 };
 function play(part, ev, t, step, dest) {
+  if (Object.hasOwn(voicePan,part.inst))return soundNote(part.inst,freq(ev.note),ev.len*step,t,part.gain,dest)
   if (part.inst === 'drum') return INSTRUMENTS.drum(t, ev.hit, step, part.gain, dest);
   INSTRUMENTS[part.inst]?.(t, freq(ev.note), ev.len * step, part.gain, dest, part.vib ?? 1);
 }
@@ -161,7 +163,7 @@ function play(part, ev, t, step, dest) {
 function startMusic(id) {
   if (!ctx || !prefs.on) return;
   const t = track(id), out = ctx.createGain(); out.gain.value = 0; out.connect(musicBus);
-  const now = ctx.currentTime + .08; out.gain.setValueAtTime(0, now); out.gain.linearRampToValueAtTime(t.vol, now + .5);
+  const now = ctx.currentTime + .08; out.gain.setValueAtTime(0, now); out.gain.linearRampToValueAtTime(t.vol, now + .94);
   const cursors = t.parts.map(() => 0);
   playing = { id, t, out, start: now, loop: 0, cursors };
   clearInterval(timer); timer = setInterval(pump, 60); pump();
@@ -190,7 +192,7 @@ export function music(id) {
   wanted = id;
   if (!woke || !ensure()) return;                  // 아직 아무것도 누르지 않았으면, 누르는 순간 시작해요
   if (playing?.id === id) return;
-  stopMusic(.6);
+  stopMusic(.96);
   if (id && prefs.on) startMusic(id);
 }
 
@@ -250,29 +252,6 @@ export function sfx(name, arg) {
   try { SFX[name](arg); } catch (e) { console.warn('sfx', name, e); }
 }
 
-// ── v0.97 주변 소리 ─────────────────────────────────────────────────────────────
-// 바람·파도·비·바닷속 웅웅거림은 잡음을 거르고(필터) 크기를 천천히 바꿔 만들어요(녹음 파일 없음). 발소리는 걸을 때 한 걸음마다.
-// ambience({ wind, sea, rain, under })  각각 0~1. 게임이 0.25초마다 불러요(곁에 바다가 있으면 sea, 비 오면 rain, 잠수하면 under).
-function layer(type, f0, q) {
-  const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-  n.buffer = noise; n.loop = true; f.type = type; f.frequency.value = f0; f.Q.value = q; g.gain.value = 0;
-  n.connect(f); f.connect(g); g.connect(ambBus); n.start(0, Math.random()); return { n, f, g };
-}
-let ambState = { wind: 0, sea: 0, rain: 0, under: 0 };
-export const ambienceState = () => ({ ...ambState, ready: !!amb });
-export function ambience(s = {}) {
-  ambState = { wind: +s.wind || 0, sea: +s.sea || 0, rain: +s.rain || 0, under: +s.under || 0 };
-  if (!prefs.on || !woke || !ensure() || ctx.state !== 'running') return;
-  if (!amb) amb = { wind: layer('lowpass', 500, .7), sea: layer('lowpass', 700, .4), surf: layer('bandpass', 1800, .6), rain: layer('highpass', 2600, .4), drip: layer('bandpass', 5200, 2.5), under: layer('lowpass', 200, 1.2) };
-  const t = ctx.currentTime, A = ambState;
-  const gust = .55 + .45 * Math.sin(t * .37) * Math.sin(t * .131 + 1.3);                 // 바람: 세졌다 약해졌다
-  amb.wind.g.gain.setTargetAtTime(A.wind * .2 * gust, t, .7); amb.wind.f.frequency.setTargetAtTime(280 + 520 * gust * Math.max(.3, A.wind), t, .9);
-  const swell = Math.pow(.5 + .5 * Math.sin(t * 2 * Math.PI / 7.2), 1.6);                  // 파도: 7초쯤마다 밀려왔다 빠져요
-  amb.sea.g.gain.setTargetAtTime(A.sea * (.08 + .26 * swell), t, .45); amb.sea.f.frequency.setTargetAtTime(380 + 900 * swell, t, .5);
-  amb.surf.g.gain.setTargetAtTime(A.sea * .07 * swell * swell, t, .35);                   // 부서지는 거품 소리
-  amb.rain.g.gain.setTargetAtTime(A.rain * .13, t, 1.2); amb.drip.g.gain.setTargetAtTime(A.rain * .05 * (.6 + .4 * Math.random()), t, .15);
-  amb.under.g.gain.setTargetAtTime(A.under * .3 * (.85 + .15 * Math.sin(t * 1.7)), t, .4);
-}
 // 발소리: 눈(뽀드득 저벅)·풀·모래·돌길·나무 바닥·물(첨벙)·실내 바닥
 export const STEP_SURFACES = ['snow', 'grass', 'sand', 'stone', 'wood', 'water', 'floor'];
 export function footstep(surface = 'stone') {

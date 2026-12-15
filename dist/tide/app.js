@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id),canvas=$('map'),g=canvas.getContext('2d'),panel=$('panel'),content=$('content'),images={},keys=new Set(),found=new Set()
 let state,actor=record.actor===1?1:0,unproject,prev=0,clock=0,zoom=1,toastTimer,transit=null,touch=null,axis=[0,0],sound=record.sound,markers=1
+score.syncSwitch(sound)
 let titleOpen=true,hasStarted=record.started,altArt=false,activeCard=null
 try{altArt=localStorage.getItem('dokdo-cover')==='voyage'}catch{}
 function locate(e,[x,y,w,h],W,H){Object.assign(e.style,{left:x*100/W+'%',top:y*100/H+'%',width:w*100/W+'%',height:h*100/H+'%'})}
@@ -8,26 +9,15 @@ const calmMode=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-moti
 function coverPaint(tick=false){
  if(!titleOpen||!images.uiMain||!images.uiLogo||!images.uiAlt)return
  const cv=$('splash'),tall=innerWidth/innerHeight<1.04
- const buttons=drawCover(cv.getContext('2d'),images[altArt?'uiAlt':'uiMain'],images.uiLogo,{tall,resume:hasStarted,alt:altArt,time:seaTime,sound})
+ const buttons=drawCover(cv.getContext('2d'),images[altArt?'uiAlt':'uiMain'],images.uiLogo,{tall,resume:hasStarted,alt:altArt,time:seaTime})
  if(tick)return
  $('coverBox').style.width=Math.floor(Math.min(innerWidth,innerHeight*cv.width/cv.height))+'px'
  $('start').textContent=hasStarted?'탐험 계속하기':'탐험 시작'
- buttons.forEach((r,i)=>locate($(['start','team','help','change','coverSound'][i]),r,cv.width,cv.height))
- $('coverSound').textContent=sound?'타이틀 소리 끄기':'타이틀 소리 켜기'
+ buttons.forEach((r,i)=>locate($(['start','team','help','change'][i]),r,cv.width,cv.height))
 }
 function coverShow(){
- if(busy)return;remember();score.music(null)
- halt();titleOpen=true;$('main').hidden=true;$('cover').hidden=false;music.pause();coverPaint();titleSound()
-}
-// v3.00 타이틀 소리: 소리를 켰을 때만 파도 소리를 깔고, 12초 그림 주기에 맞춰 갈매기(3.2초·8.6초)와 뱃고동(두 주기에 한 번)을 울린다.
-let seaCue=-1
-function titleSound(){if(!titleOpen)return;if(sound)music.play().catch(()=>{});else music.pause()}
-function titleCue(){
- if(!sound){seaCue=-1;return}
- const cycle=Math.floor(seaTime/12),ph=seaTime%12,cue=ph>=8.6?3:ph>=3.2?2:ph>=.5?1:0,key=cycle*4+cue
- if(key===seaCue)return
- const fresh=seaCue<0;seaCue=key;if(fresh)return
- if(cue===1&&cycle%2===0)play('ferry-horn-short');else if(cue>=2)play('gull-call-a')
+ if(busy)return;remember()
+ halt();titleOpen=true;$('main').hidden=true;$('cover').hidden=false;audio();coverPaint()
 }
 function begin(){
  closePanel();$('cover').hidden=true;$('main').hidden=false;titleOpen=false
@@ -44,7 +34,7 @@ function setupCover(){
   show('탐험 길잡이','compact')
   add('p','하늘이의 그림을 완성할 독도 사진을 찍어 주세요. 편지(L)에서 목표를 확인하고 이야기를 다시 볼 수 있어요. 수첩 속 추억 앨범(V)에서 번외 이야기와 여는 방법을 확인해요.')
   add('p','우산몬을 누르면 관찰할 수 있어요. 사진을 찍고 인사하기를 눌러 보세요. 친구가 다가오면 동행을 제안할 수 있어요. 도장을 여섯 개 모으면 기념 엽서가 열려요.')
-  add('p','C 주변 우산몬  ·  F 도감  ·  J 도장  ·  K 공부 수첩  ·  P 여행 사진  ·  M 지도  ·  H 표시 전환  ·  Esc 닫기')
+  add('p','U 소리 설정  ·  C 주변 우산몬  ·  F 도감  ·  J 도장  ·  K 공부 수첩  ·  P 여행 사진  ·  M 지도  ·  H 표시 전환  ·  Esc 닫기')
   add('p','공부 수첩(K)에는 독도 공부 8쪽, 확인 문제, 지명 사전, 배움의 기록이 있어요. 탐험 도중 언제든 펼쳐 봐요.')
   add('small','우산몬은 실제 생물에서 상상한 친구들이에요. 게임에 나오는 위치는 실제 서식 기록과 다를 수 있어요.')
   add('p','도동항에서 출발해요. 길을 누르거나 방향키로 걸어 보세요. 사람을 누르면 이야기를 들을 수 있어요.')
@@ -55,7 +45,6 @@ function setupCover(){
   button(hasStarted?'탐험 계속하기':'탐험 시작',begin)
   button('공부 수첩 펼치기',()=>studyBook(),'plain')
  }
- $('coverSound').onclick=()=>{sound=!sound;score.setOn(sound);remember();titleSound();coverPaint();if(sound)play('gull-call-a')}
  $('change').onclick=()=>{altArt=!altArt;try{localStorage.setItem('dokdo-cover',altArt?'voyage':'camera')}catch{}coverPaint()}
  coverShow()
 }
@@ -100,17 +89,60 @@ function nearby(){
  return [i,d,person,animal]
 }
 
-const music=new Audio(DATA.audio['seaside-ambience-loop']);music.loop=true;music.volume=.22
-function play(n){if(sound){let a=new Audio(DATA.audio[n]);a.volume=.44;a.play().catch(()=>{})}}
+let fieldMix=null,fieldClock=0,footDistance=0,footLast=null
+function play(name){if(sound)score.localEffect(name)}
+function updateEnvironment(force=false){
+ if(!state||document.hidden)return
+ let a=titleOpen?habitat('cover',{type:'cover'},{x:0,y:0}):habitat(state.id,state.f,state.me)
+ if(!fieldMix||fieldMix.song!==a.song||force)score.music(sound?a.song:null)
+ fieldMix=a
+ if(sound)score.followField(a)
+}
 function audio(){
- const id=state.id,f=state.f
- score.music(!sound||titleOpen?null:f.type==='dive'?'nightsea':f.region==='독도'?'dokdo':f.type==='room'?'room':id==='naesu'?'night':['nari','garden','spring','albong','seongin'].includes(id)?'meadow':['dodong','jeodong','sadong'].includes(id)?'town':'route')
- music.pause();if(sound&&!titleOpen&&coast())music.play().catch(()=>{});$('sound').textContent=sound?'소리 켬':'소리 끔'}
+ updateEnvironment(true)
+ $('sound').textContent=sound?'소리 ♫':'소리 끔'
+ $('sound').title='소리 설정 (U)'
+ $('sound').setAttribute('aria-label','소리 설정 · '+(sound?'켜짐':'꺼짐'))
+ $('listen').textContent=sound?(score.currentMusic()?'♫ 소리 설정':'♫ 음악 듣기'):'♫ 소리 켜기'
+}
+function walkSound(){
+ if(!state)return
+ const p=state.me
+ if(sound&&fieldMix&&!['chart','lens','dive'].includes(state.f.type)&&footLast?.id===state.id){
+  const step=Math.hypot(footLast.x-p.x,footLast.y-p.y)
+  if(step<46&&step>0)footDistance+=step
+  if(footDistance>=Math.max(42,actorHeight(state.f,p.y)*.59)){footDistance=0;score.footstep(fieldMix.surface)}
+ }else footDistance=0
+ footLast={id:state.id,x:p.x,y:p.y}
+}
+function mixer(){
+ show('소리 설정','observation mixer')
+ const top=add('div','','listening')
+ top.append(el('small',titleOpen?'타이틀':state.f.region+'  ·  '+state.f.title),el('b','♫  '+score.trackName(fieldMix.song)))
+ const mode=button('',()=>{sound=!sound;score.setOn(sound);audio();remember();refresh()},'plain')
+ const channels=[]
+ for(const [bus,label] of [['music','배경음악'],['amb','자연과 발소리'],['sfx','대화와 효과음']]){
+  const row=add('label','','volume'),text=el('b',label),range=el('input'),value=el('span')
+  range.type='range';range.min=0;range.max=100;range.step=1;range.setAttribute('aria-label',label)
+  row.append(text,range,value);channels.push({bus,range,value})
+  range.oninput=()=>{score.setVolume(bus,+range.value/100);value.textContent=range.value+'%'}
+ }
+ function refresh(){
+  mode.textContent=sound?'전체 소리 켜짐　·　음소거':'전체 소리 꺼짐　·　소리 켜기'
+  mode.setAttribute('aria-pressed',String(sound))
+  for(const {bus,range,value} of channels){range.disabled=!sound;range.value=Math.round(score.audioPrefs()[bus]*100);value.textContent=range.value+'%'}
+ }
+ refresh()
+ add('p','물가나 숲에 다가갈수록 주변 소리가 커져요. 자연의 소리에 집중하려면 배경음악을 0%로 내려 보세요.','fact')
+ const act=add('div','','actions')
+ addAct(act,'기본 음량',()=>{for(const [k,v] of Object.entries({music:.46,amb:.74,sfx:.48}))score.setVolume(k,v);refresh()})
+ addAct(act,'완료',()=>{closePanel();audio()},true)
+}
 function el(tag,txt='',cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=txt;return e}
 function add(tag,txt,cls){let e=el(tag,txt,cls);content.append(e);return e}
 function button(txt,fn,cls='action'){let b=add('button',txt,cls);b.onclick=fn;return b}
 function halt(){keys.clear();axis=[0,0];touch=null}
-function resetCard(){greeting=null;activeCard=null;panel.style.width='';for(let k of ['left','top','width','height'])$('close').style[k]=''}
+function resetCard(){companion=null;greeting=null;activeCard=null;panel.style.width='';for(let k of ['left','top','width','height'])$('close').style[k]=''}
 function show(title,cls=''){storyToken++;movie=null;viewPanel(false);halt();resetCard();state.cancel();panel.className=cls;$('heading').textContent=title;content.replaceChildren();if(!panel.open)panel.showModal();panel.scrollTop=0}
 function closePanel(){storyToken++;movie=null;resetCard();if(transit){pinned=0;clearTimeout(transit);transit=null}panel.close();halt()}
 $('close').onclick=closePanel
@@ -130,7 +162,6 @@ function load(id){
  if(images[id])return Promise.resolve(images[id])
  return new Promise((ok,fail)=>{let a=new Image();a.onload=()=>{images[id]=a;ok(a)};a.onerror=fail;a.src=DATA.imgs[id]})
 }
-function coast(){return ['pier','land'].includes(state.f.type)&&!['seongin','bongnae','nari','yak','museum','albong','spring','chusan','seokpo','jukdo','steps','terrace','well','school','garden'].includes(state.id)||['deck','cabin','tide','gullcliff','strata','archview','grotto'].includes(state.id)}
 async function setScene(id,from='',back=false){
  const ticket=++seq
  closePanel();busy=true
@@ -179,7 +210,7 @@ function inspect(i){
  card({name,meta:dest?meta:'✓ 조사 완료  ·  '+meta,text:desc,action:dest?verb:'조사 마치기'},dest?()=>move(dest,true):()=>{closePanel();note(name+obj(name)+' 조사했다!');unlockMoments([key==='post:2'&&'mail',key==='bongnae:1'&&'spray'])})
 }
 function visit(i){closePanel();let [x,y]=state.f.points[i];if(Math.hypot(x-state.me.x,y-state.me.y)<61)return inspect(i);state.go(x,y,()=>inspect(i))}
-function use(){if(panel.open)return;let [i,d,p,a]=nearby();if(a)observe(a.n);else if(p)talk(p);else if(d<73)inspect(i);else if(SITES[state.id])creatureList();else journal()}
+function use(){if(panel.open)return;let [i,d,p,a]=nearby();if(a)observe(a.n);else if(p)talk(p);else if(d<73)inspect(i);else if(record.buddy&&state.follow)visitFriend();else if(SITES[state.id])creatureList();else journal()}
 function switchMarkers(){
  markers=(markers+1)%3
  note(['표시 숨김','가까운 지점 위주로 표시','전체 지점 표시'][markers])
@@ -286,9 +317,10 @@ function resize(){
  if(!busy&&images[state.id])paint()
 }
 function hitMonster(x,y){
- if(state.follow&&state.buddy&&Math.hypot(x-state.follow.x,y-state.follow.y+22)<36)return {n:state.buddy,partner:true}
+ const reach=Math.max(35,22*(state.density||1)/(state.camera?.z||1))
+ if(state.follow&&state.buddy&&Math.hypot((x-state.follow.x)*state.f.width/(state.f.height*1.5),y-state.follow.y+state.follow.size*.45)<reach)return {n:state.buddy,partner:true}
  let r=state.f.height/state.f.width*1.5
- return (state.animals||[]).map(p=>[p,Math.hypot((x-p.x)/r,y-p.y+p.size*.43)]).filter(([p,d])=>d<Math.max(45,p.size*.62)).sort((a,b)=>a[1]-b[1])[0]?.[0]
+ return (state.animals||[]).map(p=>[p,Math.hypot((x-p.x)/r,y-p.y+p.size*.43)]).filter(([p,d])=>d<Math.max(reach,p.size*.65)).sort((a,b)=>a[1]-b[1])[0]?.[0]
 }
 function viewPanel(open){
  $('distance').hidden=!open;$('zoom').setAttribute('aria-expanded',String(open))
@@ -319,18 +351,26 @@ function paint(){
   const m=state.mini,key=[m.x,m.y,m.width,m.h].join()
   if(key!==state.miniKey){state.miniKey=key;Object.assign($('localMap').style,{left:m.x+'px',top:m.y+'px',width:m.width+'px',height:m.h+'px'})}
  }
- let [i,d,p,a]=nearby(),s=a?facts(a.n).name+' 관찰':p?DATA.names[p.actor]+' · 대화':d<73?(state.f.points[i][4]?'이동 · ':found.has(state.id+':'+i)?'조사 완료 · ':'조사 · ')+state.f.points[i][2]:SITES[state.id]?'주변 살피기':'장소 수첩'
+ let [i,d,p,a]=nearby(),s=a?facts(a.n).name+' 관찰':p?DATA.names[p.actor]+' · 대화':d<73?(state.f.points[i][4]?'이동 · ':found.has(state.id+':'+i)?'조사 완료 · ':'조사 · ')+state.f.points[i][2]:record.buddy&&state.follow?facts(record.buddy).name+' · 말 걸기':SITES[state.id]?'주변 살피기':'장소 수첩'
  if($('use').textContent!==s)$('use').textContent=s
 }
 function settleUI(){
  $('wait').style.display='none'
- document.addEventListener('visibilitychange',()=>{if(document.hidden){halt();remember();music.pause()}else if(!titleOpen)audio()})
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){halt();remember()}else audio()})
 }
 function frame(t){
  let dt=Math.min(.05,(t-prev)/1000);prev=t
+ fieldClock+=dt
+ if(fieldClock>=.12){fieldClock=0;if(sound)updateEnvironment()
+  if(titleOpen&&sound&&score.currentMusic()&&$('listen').textContent!=='♫ 소리 설정')$('listen').textContent='♫ 소리 설정'
+ }
  if(titleOpen&&!document.hidden&&!panel.open&&!calmMode){
-  seaTime+=dt;titleCue()
+  seaTime+=dt
   if(t-lastSea>=32){coverPaint(true);lastSea=t}
+ }
+ if(companion&&panel.open){
+  companion.t+=dt;companion.tick+=dt
+  if(companion.tick>=(calmMode?.12:.04)){paintFriend(companion);companion.tick=0}
  }
  if(greeting&&panel.open){greeting.age+=dt;greeting.tick+=dt;if(greeting.tick>=.05&&!calmMode){paintGreeting(greeting,images);greeting.tick=0}}
  if(movie){movie.age+=dt;movie.tick+=dt;if(movie.tick>=.1){filmPaint();movie.tick=0}}
@@ -340,7 +380,7 @@ function frame(t){
  const has=(a,b)=>+(keys.has(a)||keys.has(b))
  const x=has('ArrowRight','KeyD')-has('ArrowLeft','KeyA')||axis[0],y=has('ArrowDown','KeyS')-has('ArrowUp','KeyW')||axis[1]
  while(dt>0){let u=Math.min(dt,1/90);state.tick(u,x,y,has('ShiftLeft','ShiftRight'));dt-=u}
- paint();trackBuddy(elapsed)
+ paint();walkSound();trackBuddy(elapsed)
  }
  requestAnimationFrame(frame)
 }
@@ -348,12 +388,15 @@ async function setup(){
  let [id,x,y]=record.started&&story.read&&Array.isArray(record.location)&&Object.hasOwn(FIELDS,record.location[0])?record.location:['dodong']
  await setScene(id,'',Number.isFinite(x)?[x,y]:false);select(record.actor);restoreMoments(record)
  $('letterBtn').onclick=storyBook;updateLetter();$('studyBtn').onclick=()=>studyBook()
- addEventListener('pointerdown',()=>{if(titleOpen&&sound&&music.paused)titleSound()})
  $('snap').onclick=scenery;$('dex').onclick=()=>book(true);$('around').onclick=creatureList;$('quest').onclick=passport
  addEventListener('pagehide',remember);addEventListener('blur',remember)
  $('back').onclick=goBack
  $('pick').onclick=roster;$('close').onclick=closePanel;$('guide').onclick=journal;$('use').onclick=use;$('atlas').onclick=atlas
- $('sound').onclick=()=>{sound=!sound;score.setOn(sound);audio();remember();if(sound&&!titleOpen&&coast())play('gull-call-a')}
+ $('sound').onclick=mixer
+ $('listen').onclick=()=>{
+  if(!sound){sound=true;score.setOn(true);remember()}
+  score.unlock();audio();mixer()
+ }
  $('zoom').onclick=()=>viewPanel($('distance').hidden)
  $('hideView').onclick=()=>viewPanel(false);$('localMap').onclick=localMap
  $('viewRange').oninput=()=>setView($('viewRange').value)
@@ -380,6 +423,7 @@ async function setup(){
    if(activeCard&&['Enter','Space'].includes(e.code)&&document.activeElement!==$('close')){e.preventDefault();if(!e.repeat)activeCard.fn()}
    return
   }
+  if(e.code==='KeyU'){e.preventDefault();if(!e.repeat)mixer();return}
   if(titleOpen){
    if(['Space','Enter'].includes(e.code)&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)begin()}
    return
@@ -387,6 +431,7 @@ async function setup(){
   if(e.code==='Escape'&&!$('distance').hidden){viewPanel(false);return}
   if(e.target===$('viewRange')&&e.code.startsWith('Arrow'))return
   if(e.code==='Escape'){if(folded)foldScreen();else coverShow();return}
+  if(e.code==='KeyR'&&record.buddy){e.preventDefault();if(!e.repeat)visitFriend();return}
   if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)memoryHub();return}
   if(e.code==='KeyL'){e.preventDefault();if(!e.repeat)storyBook();return}
   if(e.code==='KeyK'){e.preventDefault();if(!e.repeat)studyBook();return}
@@ -408,7 +453,7 @@ async function setup(){
  const label=routeHit(state,e.clientX-b.left,e.clientY-b.top)
  if(label){canvas.title=label.name+(state.f.points[label.i][4]?' · 이동하기':' · 조사하기');canvas.style.cursor='pointer';return}
  canvas.style.cursor='crosshair'
- let p=state.f.points.find(([a,c])=>Math.hypot(x-a,y-c+13)<30);const npc=npcAt(x,y),animal=hitMonster(x,y);canvas.title=animal?facts(animal.n).name+' 관찰':npc?DATA.names[npc.actor]+' · 대화':p?p[2]:''
+ let p=state.f.points.find(([a,c])=>Math.hypot(x-a,y-c+13)<30);const npc=npcAt(x,y),animal=hitMonster(x,y);canvas.title=animal?facts(animal.n).name+(animal.partner?' · 말 걸기':' 관찰'):npc?DATA.names[npc.actor]+' · 대화':p?p[2]:''
  return
  }let dx=e.clientX-touch[0],dy=e.clientY-touch[1],r=Math.hypot(dx,dy)
  if(r<8){axis=[0,0];return}touch[2]=true;axis=[dx/r,dy/r]}
@@ -417,10 +462,12 @@ async function setup(){
    let b=canvas.getBoundingClientRect(),[x,y]=unproject((e.clientX-b.left)/b.width*canvas.width,(e.clientY-b.top)/b.height*canvas.height)
    let a=state.f.points.map(([u,v],i)=>[i,Math.hypot((u-x)*state.f.width/state.f.height/1.5,v-y-12)]).sort((p,q)=>p[1]-q[1])[0]
    let tag=state.f.type==='chart'?tags[state.id].findIndex(([u,v])=>Math.abs(x-u)<134&&Math.abs(y-v)<28):-1
-   const npc=npcAt(x,y),animal=hitMonster(x,y);if(touch[3]!=null)visit(touch[3]);else if(tag>=0)visit(tag);else if(animal)animal.partner?detail(animal.n):observe(animal.n);else if(npc&&a[1]>20)talk(npc);else if(a[1]<30)visit(a[0]);else {let p=state.grid.nearby(x,y);if(Math.hypot(x-p[0],y-p[1])<85)state.go(...p);else note(state.id==='dokdo'?'관람 구역은 동도 부두예요. 수첩에서 다른 곳도 관찰할 수 있어요.':'걸을 수 있는 길이나 표시를 눌러 주세요.')}
+   const npc=npcAt(x,y),animal=hitMonster(x,y);if(animal?.partner)visitFriend();else if(touch[3]!=null)visit(touch[3]);else if(tag>=0)visit(tag);else if(animal)observe(animal.n);else if(npc&&a[1]>20)talk(npc);else if(a[1]<30)visit(a[0]);else {let p=state.grid.nearby(x,y);if(Math.hypot(x-p[0],y-p[1])<85)state.go(...p);else note(state.id==='dokdo'?'관람 구역은 동도 부두예요. 수첩에서 다른 곳도 관찰할 수 있어요.':'걸을 수 있는 길이나 표시를 눌러 주세요.')}
   }halt()
  }
  canvas.onpointercancel=halt;canvas.onlostpointercapture=halt
+ // 독도 탐험대 v3.01: 터치로 우산몬·사람·지명표를 눌러 창이 열리면, 같은 손가락의 뒤따르는 click이 창 단추(사진 찍기 등)를 누르지 않게 막는다.
+ canvas.ontouchend=e=>{if(panel.open&&e.cancelable)e.preventDefault()}
  settleUI();$('loading').style.display='none';setupCover();requestAnimationFrame(frame)
 }
 Promise.all(['skyLetter','skySchool','wild','uiMain','uiAlt','uiLogo','dodong',...Object.keys(DATA.imgs).filter(k=>k.startsWith('cs_')),...DATA.names.map((_,i)=>'c'+i)].map(load)).then(setup).catch(e=>{console.error(e);$('wait').textContent=$('loading').textContent='그림을 열 수 없어요. 최신 브라우저에서 다시 열어 주세요.'})
