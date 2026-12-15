@@ -1,0 +1,253 @@
+// v3.00 실제 브라우저(Chromium) 검사: dist/index.html(v1.5 통합판)을 열어 사용자가 하는 순서대로 눌러 봐요.
+//   node tests/tide.browser.mjs [desktop|mobile|all]   → screens/v300/*.png, screens/v300/report.json
+// 1 움직이는 타이틀 · 2 도동항 시작 · 3 첫 우산몬 교감 · 4 동행·해제·재회 · 5 독도행 여객선 · 6 맵 이동과 충돌
+// 7 컷씬·추억 앨범 · 8 저장과 불러오기(예전 판 기록 이어받기 포함) · 9 모바일 화면 · 10 회귀(공부 수첩·예전 판·콘솔 오류)
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+
+const root = path.resolve(new URL('..', import.meta.url).pathname);
+const out = path.join(root, 'screens', 'v300');
+fs.mkdirSync(out, { recursive: true });
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.ogg': 'audio/ogg', '.woff2': 'font/woff2', '.json': 'application/json' };
+const server = http.createServer((req, res) => {
+  const u = decodeURIComponent(req.url.split('?')[0]), f = path.join(root, u.endsWith('/') ? u + 'index.html' : u);
+  if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+}).listen(0);
+const base = `http://127.0.0.1:${server.address().port}`;
+const which = process.argv[2] || 'all';
+const report = {};
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+async function run(kind) {
+  const mobile = kind === 'mobile';
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext(mobile ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1920, height: 1080 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push('pageerror ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push('console ' + m.text()); });
+  const r = report[kind] = { errors };
+  const shot = async name => { await page.screenshot({ path: path.join(out, `${kind}-${name}.png`) }); };
+  const ev = fn => page.evaluate(fn);
+  const until = async (fn, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await page.evaluate(fn)) return true; await wait(60); } throw new Error('timeout: ' + fn); };
+  const tap = async (sel) => { const b = await page.locator(sel).boundingBox(); assert(b, sel); if (mobile) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); else await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
+  const button = async text => { const l = page.locator('#content button', { hasText: text }).first(); await l.waitFor({ state: 'visible', timeout: 5000 }); if (mobile) await l.tap(); else await l.click(); };
+  // 필드의 논리 좌표 → 화면 좌표(게임의 unproject.toScreen과 같은 계산)
+  const screenOf = (x, y) => page.evaluate(([x, y]) => { const [u, v] = unproject.toScreen(x, y), b = canvas.getBoundingClientRect(); return [b.left + u / state.density, b.top + v / state.density]; }, [x, y]);
+  const tapAt = async (x, y) => { const [cx, cy] = await screenOf(x, y); if (mobile) await page.touchscreen.tap(cx, cy); else await page.mouse.click(cx, cy); };
+  const skipMovie = async () => { for (let i = 0; i < 40 && await ev(() => !!movie); i++) { await page.keyboard.press('Space'); await wait(40); } };
+
+  await page.goto(base + '/dist/');
+  await until(() => document.getElementById('wait').style.display === 'none' || document.getElementById('wait').hidden);
+  await wait(400);
+
+  // 1 움직이는 타이틀: 바다·배·갈매기는 움직이고 로고·버튼 자리는 고정
+  const frameA = await ev(() => { const c = document.getElementById('splash'); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.filter((_, i) => i % 97 === 0).join(); });
+  const btnA = await page.locator('#start').boundingBox();
+  await shot('01-title');
+  await wait(1500);
+  const frameB = await ev(() => { const c = document.getElementById('splash'); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.filter((_, i) => i % 97 === 0).join(); });
+  const btnB = await page.locator('#start').boundingBox();
+  assert.notEqual(frameA, frameB, '타이틀이 움직이지 않아요');
+  assert.deepEqual(btnA, btnB, '버튼 자리가 바뀌었어요');
+  // 로고: 로고 그림이 불투명한 화소만 골라 두 시각을 비교해요(투명한 틈으로 보이는 하늘은 움직여도 돼요)
+  const logoPixels = () => ev(() => {
+    const c = document.getElementById('splash'), tall = innerWidth / innerHeight < 1.04, [x, y, w, h] = tall ? [45, altArt ? 20 : 70, 678, 226] : altArt ? [33, 360, 594, 198] : [383, 27, 834, 278];
+    const m = document.createElement('canvas'); m.width = c.width; m.height = c.height; const mg = m.getContext('2d'); mg.drawImage(images.uiLogo, x, y, w, h);
+    const a = mg.getImageData(x, y, w, h).data, b = c.getContext('2d').getImageData(x, y, w, h).data; let s = '', n = 0;
+    const v = []; for (let i = 0; i < a.length; i += 4 * 7) if (a[i + 3] >= 250) { v.push(b[i], b[i + 1], b[i + 2]); n++; }
+    return [n, v];
+  });
+  const [logoN, logo] = await logoPixels();
+  await wait(900);
+  const [, logo2] = await logoPixels();
+  let moved = 0; for (let i = 0; i < logo.length; i += 3) if (Math.max(Math.abs(logo[i] - logo2[i]), Math.abs(logo[i + 1] - logo2[i + 1]), Math.abs(logo[i + 2] - logo2[i + 2])) > 12) moved++;
+  r.title = { moving: true, buttonsFixed: true, logoFixed: moved / logoN < .002, logoSamples: logoN, logoChanged: moved };
+  assert(r.title.logoFixed, '로고가 흔들려요');
+  await tap('#change'); await wait(700); await shot('01-title-voyage');
+  const altMoving = await ev(() => altArt);
+  await tap('#coverSound'); await wait(200);
+  r.title.soundToggle = await ev(() => sound && record.sound);
+  await tap('#coverSound'); await wait(100);
+  await tap('#change'); await wait(300);
+  assert(altMoving, '그림 바꾸기');
+
+  // 대원 선택: 두 명만
+  await tap('#team'); await wait(200);
+  r.playable = await ev(() => document.querySelectorAll('#content .cast button').length);
+  assert.equal(r.playable, 2);
+  await page.locator('#content .cast button').nth(1).click(); await wait(150);
+  r.boy = await ev(() => actor === 1 && state.me.actor === 1);
+  await tap('#team'); await wait(150); await page.locator('#content .cast button').nth(0).click(); await wait(150);
+
+  // 2 도동항 시작: 전경 → 장소명 → 만남 → 편지 → 이유 → 자유 탐험
+  await tap('#start');
+  await until(() => !!movie);
+  r.start = await ev(() => ({ scene: state.id, chapter: movie.ch, first: movie.lines[0][0], lines: movie.lines.map(l => l[1]) }));
+  assert.equal(r.start.scene, 'dodong'); assert.equal(r.start.first, 'port');
+  await wait(1200); await shot('02-intro-port');
+  await page.keyboard.press('Space'); await wait(300); await shot('02-intro-letter');
+  await page.keyboard.press('Space'); await page.keyboard.press('Space'); await wait(300); await shot('02-intro-paper');
+  await skipMovie();
+  await until(() => !movie && !panel.open);
+  await wait(500); await shot('02-dodong-free');
+  r.start.free = await ev(() => state.id === 'dodong' && story.read);
+
+  // 3 첫 우산몬 교감: 갈매기를 눌러 관찰 → 사진 → (첫 촬영 컷씬) → 인사 → 같이 갈래? → 함께 출발
+  const gull = await ev(() => { const a = state.animals.find(a => a.n === 67); return a && [a.x, a.y - a.size * .4]; });
+  assert(gull, '도동항 괭이갈매기');
+  await tapAt(...gull); await wait(300);
+  r.greet = { observe: await ev(() => panel.open && document.getElementById('heading').textContent) };
+  await shot('03-observe');
+  await button('사진 찍기'); await wait(300);
+  r.greet.shutterMoment = await ev(() => movie?.key || null);
+  if (r.greet.shutterMoment) { await wait(900); await shot('07-cut-shutter'); await skipMovie(); }
+  await until(() => panel.open && [...document.querySelectorAll('#content button')].some(b => b.textContent.includes('인사하기')));
+  r.greet.album = await ev(() => record.album[67]);
+  await shot('03-photo');
+  await button('인사하기'); await wait(900);
+  await shot('03-hello-0');
+  r.greet.steps = [await ev(() => greeting?.step)];
+  await button('카메라 내려놓기'); await wait(1300); await shot('03-hello-1');
+  r.greet.steps.push(await ev(() => greeting?.step));
+  await button('같이 갈래?'); await wait(1300); await shot('03-hello-2');
+  r.greet.steps.push(await ev(() => greeting?.step));
+  await button('함께 출발'); await wait(300);
+  r.greet.buddy = await ev(() => record.buddy);
+  assert.equal(r.greet.buddy, 67);
+  // 동행 개체가 실제 필드에서 따라오고 복제되지 않는지: 오른쪽으로 걸어 본다
+  await page.keyboard.down('ArrowRight'); await wait(1600); await page.keyboard.up('ArrowRight');
+  await page.keyboard.down('ArrowUp'); await wait(900); await page.keyboard.up('ArrowUp'); await wait(600);
+  r.follow = await ev(() => ({ follow: !!state.follow, dup: state.animals.filter(a => a.n === 67).length, dist: Math.round(Math.hypot(state.follow.x - state.me.x, state.follow.y - state.me.y)), onPath: state.grid.ok(state.me.x, state.me.y) }));
+  assert.equal(r.follow.dup, 0, '동행 갈매기가 둘로 보여요');
+  await shot('04-follow');
+
+  // 4 동행 해제 → 재회(다시 인사하기) → 다시 동행
+  await ev(() => detail(67)); await wait(200);
+  await button('동행 쉬기'); await wait(300);
+  r.release = await ev(() => ({ buddy: record.buddy, friend: !!record.friends[67] }));
+  await wait(1500);
+  r.release.back = await ev(() => state.animals.filter(a => a.n === 67).length);
+  await ev(() => observe(67)); await wait(200);
+  r.release.label = await ev(() => [...document.querySelectorAll('#content button')].map(b => b.textContent).find(t => t.includes('인사')));
+  await button('다시 인사하기'); await wait(500);
+  r.release.reunion = await ev(() => document.querySelector('#content .fact')?.textContent);
+  await shot('04-reunion');
+  await button('마주 인사하기'); await wait(200); await button('같이 갈래?'); await wait(200); await button('함께 출발'); await wait(300);
+  r.release.again = await ev(() => record.buddy === 67);
+
+  // NPC: 서 있는 사람은 대원이 다가오면 바라봐요
+  r.npc = await ev(() => {
+    const p = state.people.find(p => !p.ends && p.actor !== actor); if (!p) return null;
+    const [x, y] = state.grid.nearby(p.x + 60, p.y + 10); state.me.x = x; state.me.y = y; state.tick(.05, 0, 0);
+    return { actor: p.actor, d: p.d, faces: p.d === faceDir(state.me.x - p.x, state.me.y - p.y) };
+  });
+  await wait(300);
+  const npc = await ev(() => { const p = state.people.find(p => !p.ends && p.actor !== actor); return [p.x, p.y - actorHeight(state.f, p.y) * .45]; });
+  await tapAt(...npc); await wait(300);
+  r.npc.talk = await ev(() => panel.classList.contains('conversation') && document.getElementById('heading').textContent);
+  await shot('10-npc-talk');
+  if (await ev(() => panel.open)) { await page.keyboard.press('Escape'); await wait(150); }
+
+  // 5 독도행 여객선: 수첩에서 독도행 승선 → 걸어가서 안내창 → 배 타기 → 2초 항해 → 동도 부두 → 2장 컷씬
+  await ev(() => visit(0));
+  await until(() => panel.open, 15000);
+  r.ferry = { card: await ev(() => document.getElementById('heading').textContent) };
+  await shot('05-board');
+  await page.keyboard.press('Enter'); await wait(400);
+  r.ferry.sailing = await ev(() => document.getElementById('heading').textContent);
+  await shot('05-sailing');
+  await until(() => state.id === 'dokdo', 6000);
+  await wait(500);
+  r.ferry.arrive = await ev(() => ({ scene: state.id, movie: movie?.ch ?? null, buddyFollows: !!state.follow }));
+  if (r.ferry.arrive.movie === 1) { await wait(900); await shot('05-arrive-movie'); await skipMovie(); }
+  await until(() => !panel.open); await wait(500);
+  await shot('05-dokdo-pier');
+
+  // 6 맵 이동과 충돌: 바다 쪽으로 오래 걸어도 걷는 곳(흰 영역) 밖으로 나가지 않아요
+  let outside = 0;
+  for (const [k, ms] of [['ArrowDown', 2500], ['ArrowLeft', 2500], ['ArrowUp', 2500], ['ArrowRight', 3500]]) {
+    await page.keyboard.down(k);
+    for (let t = 0; t < ms; t += 250) { await wait(250); outside += await ev(() => state.grid.ok(state.me.x, state.me.y) ? 0 : 1); }
+    await page.keyboard.up(k);
+  }
+  r.collision = { outside, at: await ev(() => [Math.round(state.me.x), Math.round(state.me.y)]) };
+  assert.equal(outside, 0);
+  // 부두에서 동도·서도로 걸어서 가는 길이 없는지(관찰은 지명표로)
+  r.collision.noWalkToSeodo = await ev(() => !FIELDS.dokdo.paths.some(p => p.some(([x, y]) => y < 200)));
+  // 서도 관찰 → 관찰 원
+  await ev(() => move('seodo')); await until(() => state.id === 'seodo' && !busy); await wait(600);
+  r.collision.lens = await ev(() => state.f.type);
+  await shot('06-seodo-lens');
+  await ev(() => move('dsea')); await until(() => state.id === 'dsea' && !busy); await wait(800);
+  r.collision.dive = await ev(() => ({ type: state.f.type, animals: state.animals.length }));
+  await shot('06-dsea-dive');
+  await ev(() => move('dokdo')); await until(() => state.id === 'dokdo' && !busy); await wait(300);
+
+  // 7 컷씬·추억 앨범: 열린 장면 다시 보기, 자동 재생 설정
+  await ev(() => memoryHub()); await wait(300);
+  r.album = await ev(() => ({ open: Object.keys(record.moments || {}).length, buttons: document.querySelectorAll('#content button').length, heading: document.getElementById('heading').textContent }));
+  await shot('07-album');
+  r.album.auto = await ev(() => [...document.querySelectorAll('#content button')].some(b => /자동/.test(b.textContent)));
+  await ev(() => closePanel()); await wait(150);
+
+  // 10 공부 수첩: 공부 1쪽, 확인 문제 한 개
+  await page.keyboard.press('KeyK'); await wait(200);
+  r.study = { index: await ev(() => document.querySelectorAll('#content .stations button').length) };
+  await page.locator('#content .stations button').first().click(); await wait(200);
+  await shot('10-study-page');
+  await page.locator('#content .actions button', { hasText: '확인 문제' }).first().click(); await wait(200);
+  await page.locator('#content .quizChoices button').first().click(); await wait(200);
+  r.study.answered = await ev(() => Object.values(record.learning.quiz).reduce((s, q) => s + q.tries, 0));
+  r.study.read = await ev(() => Object.keys(record.learning.read).length);
+  await shot('10-study-quiz');
+  await ev(() => closePanel()); await wait(150);
+
+  // 8 저장과 불러오기: 새로 고침 → ‘탐험 계속하기’ → 마지막 장소·동행 그대로
+  const before = await ev(() => ({ id: state.id, x: Math.round(state.me.x), y: Math.round(state.me.y), buddy: record.buddy, album: Object.keys(record.album).length, read: Object.keys(record.learning.read).length }));
+  await ev(() => remember());
+  await page.reload();
+  await until(() => typeof images !== 'undefined' && images.uiMain && document.getElementById('start').textContent.includes('계속'));
+  await wait(300);
+  await tap('#start'); await wait(800);
+  const after = await ev(() => ({ id: state.id, x: Math.round(state.me.x), y: Math.round(state.me.y), buddy: record.buddy, album: Object.keys(record.album).length, read: Object.keys(record.learning.read).length }));
+  r.save = { before, after };
+  assert.equal(after.id, before.id); assert.equal(after.buddy, before.buddy); assert.equal(after.album, before.album); assert.equal(after.read, before.read);
+  await shot('08-resumed');
+
+  // 8 예전 판 기록 이어받기: 새 브라우저 저장소에 예전 판 저장만 넣고 시작
+  const ctx2 = await browser.newContext(mobile ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1920, height: 1080 } });
+  const p2 = await ctx2.newPage();
+  await p2.addInitScript(() => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('dokdomon-save-v1', JSON.stringify({ schema: 1, started: true, avatar: 'boy', seen: [1, 34, 67], caught: [67], flags: { 'study:where': true }, learning: { G1: { attempts: 4, correct: 3, independent: 2, last: 1, seen: [], sessions: [] } }, party: [], progress: [] }));
+    localStorage.setItem('dokdo100-v1', JSON.stringify({ found: ['dodong:4', 'dokdo:3', 'nowhere:9'], visits: ['dodong', 'dokdo', 'bogus'] }));
+  });
+  await p2.goto(base + '/dist/');
+  await p2.waitForFunction(() => typeof record !== 'undefined' && typeof images !== 'undefined' && images.uiMain);
+  r.migrate = await p2.evaluate(() => ({ seen: Object.keys(record.seen).map(Number), actor: record.actor, read: record.learning.read, quiz: record.learning.quiz, found: record.found, visits: record.visits, note: migratedNote }));
+  assert.deepEqual(r.migrate.seen.sort((a, b) => a - b), [1, 34, 67]); assert.equal(r.migrate.actor, 1); assert.deepEqual(r.migrate.found, ['dodong:4', 'dokdo:3']);
+  await ctx2.close();
+
+  // 10 예전 판(v2.07)도 열려요
+  const p3 = await ctx.newPage(); const e3 = [];
+  p3.on('pageerror', e => e3.push(e.message));
+  await p3.goto(base + '/dist/classic.html'); await wait(2500);
+  r.classic = { title: await p3.title(), errors: e3, start: await p3.locator('#startBtn').isVisible() };
+  await p3.close();
+
+  r.errors = errors.filter(e => !/favicon/.test(e));
+  await browser.close();
+}
+
+try {
+  for (const k of which === 'all' ? ['desktop', 'mobile'] : [which]) { await run(k); console.log(k, 'OK'); }
+} finally {
+  fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 1));
+  server.close();
+}
+console.log(JSON.stringify(report, null, 1).slice(0, 6000));

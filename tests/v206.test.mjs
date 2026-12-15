@@ -14,7 +14,7 @@ const talkAll = async () => { for (let i = 0; i < 40 && await page.$('#dialogue:
 const save = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/save-v205.json'), 'utf8'));
 
 // ── 1. v2.05에서 만든 저장 파일을 그대로 불러와요 ──
-await page.goto(`http://127.0.0.1:${server.address().port}/dist/?test`);
+await page.goto(`http://127.0.0.1:${server.address().port}/dist/classic.html?test`);
 await D(s => { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); localStorage.setItem('dokdo-weather', 'clear'); }, save); await page.reload();
 await until(() => !!window.__dokdo); await D(() => window.__dokdo.continueGame()); await until(() => window.__dokdo.state.started && window.__dokdo.map.id === 'town0', 15000); await talkAll();
 await until(() => window.__dokdo.v2.season() != null, 30000);

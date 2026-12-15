@@ -1,9 +1,12 @@
 {
   "name": "dokdomon",
-  "version": "0.40.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node scripts/tide/export-learning.mjs && node dist/tide/tools/build.cjs",
+    "test:tide": "cd dist/tide && npm test",
+    "test:browser": "node tests/tide.browser.mjs",
     "test": "node tests/engine.test.mjs && node tests/audio.test.mjs && node tests/duel.test.mjs && node tests/view3d.test.mjs && node tests/v069.test.mjs && node tests/v071.test.mjs && node tests/v086.test.mjs && node tests/v089.test.mjs && node tests/v092.test.mjs && node tests/v093.test.mjs && node tests/v094.test.mjs && node tests/v095.test.mjs && node tests/v097.test.mjs && node tests/layout.test.mjs && node tests/interiors.test.mjs && node tests/maps.test.mjs && node tests/story.test.mjs && node tests/depth.test.mjs && node tests/npc-motion.test.mjs && node tests/legends.test.mjs && node tests/roamers.test.mjs && node tests/study.test.mjs && node tests/input.test.mjs && node tests/balance.test.mjs && node tests/v2-layout.test.mjs",
     "test:flow": "node tests/flow.test.mjs",
     "test:maps": "node tests/maps.test.mjs",
