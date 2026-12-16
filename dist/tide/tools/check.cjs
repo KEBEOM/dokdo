@@ -31,7 +31,7 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
  await when
  if(resumeTest){
   els.start.onclick();assert.equal(app.state().id,'dokdo');assert(!app.movie())
-  assert.equal(app.state().me.x,768);assert.equal(app.record.buddy,67);assert(app.record.friends[67])
+  assert.equal(app.state().me.x,768*app.FIELDS.dokdo.span);assert.equal(app.record.buddy,67);assert(app.record.friends[67])
   app.storyBook()
   els.content.children.find(b=>b.textContent?.includes('지우개 자국')).onclick()
   assert.equal(app.movie().lines[0][0],'port');step(8);emit('Escape');app.closePanel()
@@ -96,12 +96,13 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
  assert(!app.companion());assert.equal(app.state().follow,follower)
  emit('KeyR');assert.equal(app.companion().n,67);app.closePanel()
  checks.friendInteraction=true
- const oldPin=app.state().mini.player[0]
- emit('ArrowRight');step(18);ev.keyup({code:'ArrowRight'});assert(app.state().me.x>764);step()
+ const prevX=app.state().me.x,oldPin=app.state().mini.player[0]
+ emit('ArrowRight');step(18);ev.keyup({code:'ArrowRight'});assert(app.state().me.x>prevX);step()
  assert(app.state().mini.player[0]>oldPin)
  assert(app.state().follow.x!==original.x&&!app.state().animals.some(a=>a.n===67))
  app.state().walkedTogether=4.1
  for(let i=0;i<3&&!app.movie();i++){let k=i%2?'ArrowRight':'ArrowLeft';emit(k);step(22);ev.keyup({code:k})}
+ for(let i=0;i<120&&!app.movie();i++)step() // v3.04 멈춰 선 뒤 열려요
  assert.equal(app.movie()?.key,'friend');emit('Space');snap(app.movie().cv,'together');emit('Escape')
  assert.equal(app.record.moments.friend.n,67);assert(!els.panel.open)
  els.localMap.onclick();assert(els.panel.open);assert(els.heading.textContent.includes('도동항'));app.closePanel()
@@ -135,7 +136,7 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
  assert(document.body.children.at(-1).download.includes('엽서'))
  app.closePanel();await app.previewReply(67,'dokdo',true);assert.equal(app.movie().i,0);emit('Escape');app.closePanel()
  assert.equal(JSON.parse(store['usan-journey-01']).story.sent.n,67);checks.ending=true;checks.postcard=true
- app.inspect(1);await els.content.children.at(-1).onclick();assert.equal(app.state().id,'seodo')
+ app.inspect(1,true);await els.content.children.at(-1).onclick();assert.equal(app.state().id,'seodo')
  app.goBack();await arrived('dokdo')
  app.chart();for(let i=0;i<5;i++)app.atlas(i);app.journal();app.closePanel()
  els.zoom.onclick();assert(!els.distance.hidden)
@@ -158,6 +159,7 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
  els.map.onpointerdown(evTag);els.map.onpointerup(evTag)
  for(let n=0;n<600&&!els.panel.open;n++)app.state().tick(1/90)
  assert(els.panel.open);assert.equal(els.heading.textContent,tag.title);assert(tag.name.startsWith('(이동) ')||tag.name.startsWith('(조사'))
+ assert.equal(els.heading.textContent,app.FIELDS.market.points[tag.i][2]);checks.shopDoor=true
  const [a,b]=app.FIELDS.market.points[tag.i]
  assert(Math.hypot(app.state().me.x-a,app.state().me.y-b)<5)
  checks.followedLabel=tag.name;checks.toggleHUD=true
@@ -207,8 +209,8 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
  app.closePanel();app.record.quiet=false
  await app.setScene('naesu');assert(!app.movie())
  await app.setScene('dodong');app.observe(67);els.content.children[1].children[0].onclick();assert(!app.movie());app.closePanel()
- assert.notEqual(app.sideScript('mail',{sent:true})[1][2],app.sideScript('mail',{sent:false})[1][2])
- assert.notEqual(app.sideScript('homeward',{sent:true})[2][2],app.sideScript('homeward',{sent:false})[2][2])
+ assert.notEqual(app.sideScript('mail',{sent:true})[2][2],app.sideScript('mail',{sent:false})[2][2])
+ assert.notEqual(app.sideScript('homeward',{sent:true})[3][2],app.sideScript('homeward',{sent:false})[3][2])
  app.saveLog()
  app.record.moments={};app.record.coasts={};app.record.friends={}
  app.mergeLog(JSON.parse(decodeURIComponent(document.body.children.at(-1).href.split(',')[1])))

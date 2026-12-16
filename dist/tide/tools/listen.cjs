@@ -11,7 +11,7 @@ for(let [tag,name]of Object.entries({horn:'ferry-horn-short',wave:'seaside-ambie
  let b=execFileSync('ffmpeg',['-v','error','-i','audio/'+name+'.ogg','-ac','1','-ar',''+R,'-f','f32le','-'],{maxBuffer:8e6})
  samples[tag]=new Float32Array(b.buffer,b.byteOffset,b.byteLength/4)
 }
-const at=(id,[x,y])=>habitat(id,D[id]||{type:'cover'},{x,y})
+const at=(id,[x,y])=>habitat(id,D[id]||{type:'cover'},{x:x*(D[id]?.span||1),y:y*(D[id]?.span||1)})
 const report={}
 function out(file,B,title){
  const N=B.length/2
@@ -85,6 +85,6 @@ const events=coastEvents.concat(forestEvents.map(([k,t,b,s])=>[k,t+16,b,s]))
 A=B(32);bed(A,32,route,events)
 out(dest+'/04-walk.mp3',A.slice(),'항구에서 숲까지 · 환경음')
 music('quay',A,0,16);music('fern',A,16,16)
-out('../dokdo-soundwalk.mp3',A,'도동항에서 알봉까지 · 음악과 환경음')
+out('soundtrack/example.mp3',A,'도동항에서 알봉까지 · 음악과 환경음')
 console.log(report)
 fs.writeFileSync('checks/soundwalk.json',JSON.stringify(report,null,2))

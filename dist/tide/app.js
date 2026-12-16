@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id),canvas=$('map'),g=canvas.getContext('2d'
 let state,actor=record.actor===1?1:0,unproject,prev=0,clock=0,zoom=1,toastTimer,transit=null,touch=null,axis=[0,0],sound=record.sound,markers=1
 score.syncSwitch(sound)
 let titleOpen=true,hasStarted=record.started,altArt=false,activeCard=null
-try{altArt=localStorage.getItem('dokdo-cover')==='voyage'}catch{}
+// v3.04 타이틀 그림은 하나(카메라를 든 대원들)로 고정
 function locate(e,[x,y,w,h],W,H){Object.assign(e.style,{left:x*100/W+'%',top:y*100/H+'%',width:w*100/W+'%',height:h*100/H+'%'})}
 let seaTime=0,lastSea=-99
 const calmMode=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -14,6 +14,7 @@ function coverPaint(tick=false){
  $('coverBox').style.width=Math.floor(Math.min(innerWidth,innerHeight*cv.width/cv.height))+'px'
  $('start').textContent=hasStarted?'탐험 계속하기':'탐험 시작'
  buttons.forEach((r,i)=>locate($(['start','team','help','change'][i]),r,cv.width,cv.height))
+ $('change').hidden=!hasStarted;$('change').textContent='새로 시작';$('change').setAttribute('aria-label','처음부터 새로 시작')
 }
 function coverShow(){
  if(busy)return;remember()
@@ -35,7 +36,7 @@ function setupCover(){
   add('p','하늘이의 그림을 완성할 독도 사진을 찍어 주세요. 편지(L)에서 목표를 확인하고 이야기를 다시 볼 수 있어요. 수첩 속 추억 앨범(V)에서 번외 이야기와 여는 방법을 확인해요.')
   add('p','우산몬을 누르면 관찰할 수 있어요. 사진을 찍고 인사하기를 눌러 보세요. 친구가 다가오면 동행을 제안할 수 있어요. 도장을 여섯 개 모으면 기념 엽서가 열려요.')
   add('p','U 소리 설정  ·  C 주변 우산몬  ·  F 도감  ·  J 도장  ·  K 공부 수첩  ·  P 여행 사진  ·  M 지도  ·  H 표시 전환  ·  Esc 닫기')
-  add('p','왼쪽 위 ‘목표’(G)를 누르면 지금 할 일과 다음 할 일이 보여요. (조사) 지점을 살핀 뒤 ‘경치 보기’로 풍경을 감상할 수 있어요.')
+  add('p','왼쪽 위 ‘목표’(O)를 누르면 지금 할 일과 다음 할 일이 보이고, 목표를 누르면 그곳까지 데려다줘요. 미니맵을 누르거나 G를 누르면 길 찾기 지도가 열려요. (조사) 지점을 살핀 뒤 ‘경치 보기’로 풍경을 감상할 수 있어요.')
   add('p','이동 지점은 바닥의 금빛 고리(포탈)예요. 걸어 들어가면 이동 안내가 열려요. 전망·지형도·잠수 같은 관찰 화면에서는 왼쪽 위 ‘나가기’나 Esc로 걷던 곳에 돌아가요.')
   add('p','공부 수첩(K)에는 독도 공부 8쪽, 확인 문제, 지명 사전, 배움의 기록이 있어요. 탐험 도중 언제든 펼쳐 봐요.')
   add('small','우산몬은 실제 생물에서 상상한 친구들이에요. 게임에 나오는 위치는 실제 서식 기록과 다를 수 있어요.')
@@ -48,7 +49,7 @@ function setupCover(){
   button('공부 수첩 펼치기',()=>studyBook(),'plain')
   button('처음부터 다시 하기',restartAsk,'plain')
  }
- $('change').onclick=()=>{altArt=!altArt;try{localStorage.setItem('dokdo-cover',altArt?'voyage':'camera')}catch{}coverPaint()}
+ $('change').onclick=()=>{if(hasStarted)restartAsk()}
  coverShow()
 }
 function cardPaint(){
@@ -168,22 +169,35 @@ function load(id){
  if(images[id])return Promise.resolve(images[id])
  return new Promise((ok,fail)=>{let a=new Image();a.onload=()=>{images[id]=a;ok(a)};a.onerror=fail;a.src=DATA.imgs[id]})
 }
+// v3.10 장소에 들어서면 화면 가운데에 장소 이름이 천천히 나타났다가 사라진다
+let placeTimer=null
+function placeCard(){
+ const box=$('placeCard');if(!box?.classList||titleOpen||!state)return
+ const f=state.f,kind=f.virtual?'가상 탐사':{lens:'원경 관찰',chart:'지형도',dive:'바닷속 관찰',room:'실내'}[f.type]||''
+ $('placeRegion').textContent=f.region+(kind?'  ·  '+kind:'');$('placeTitle').textContent=f.title
+ box.hidden=false;box.classList.remove('show');void box.offsetWidth;box.classList.add('show')
+ clearTimeout(placeTimer);placeTimer=setTimeout(()=>{box.classList.remove('show');box.hidden=true},3400)
+}
 async function setScene(id,from='',back=false){
  const ticket=++seq
  closePanel();busy=true
- try{await load(id)}catch(e){if(ticket===seq){busy=false;note('장면을 불러오지 못했어요. 다시 시도해 주세요.')}return}
+ // v3.11 명소 22곳은 도착 카드(풀샷·틈새 지식)를 보여 주며 지도를 준비한다. 카드가 끝나거나 ‘바로 가기’ 뒤, 지도가 준비되면 한 번만 들어간다.
+ const card=wantsCard(id,state?.id,back),shown=card?openArrival(id):null
+ try{await load(id);arrivalReady();if(shown)await shown}catch(e){closeArrival();if(ticket===seq){busy=false;note('장면을 불러오지 못했어요. 다시 시도해 주세요.')}return}
+ closeArrival()
  if(ticket!==seq)return
  if(state&&!back){previous.push([state.id,state.me.x,state.me.y]);if(previous.length>100)previous.shift()}
  for(const k in images)if(k!=='dodong'&&FIELDS[k]&&k!==id&&k!==state?.id)delete images[k]
  state=world(id,FIELDS[id],actor)
- let p=back||(!['lens','chart','dive'].includes(state.f.type)&&state.f.points.find(p=>p[4]===from))
+ const entry=state.gates.owner[state.f.points.findIndex(p=>p[4]===from)]
+ let p=back||(!['lens','chart','dive'].includes(state.f.type)&&entry&&[entry.x,entry.y])
  if(p&&Number.isFinite(p[0])&&Number.isFinite(p[1])){let [x,y]=state.grid.nearby(p[0],p[1]);Object.assign(state.me,{x,y})}
  visits.add(id);let reward=awardBadges()
- $('localMap').setAttribute('aria-label',state.f.region+' '+state.f.title+' · 현재 위치 확대')
- $('back').disabled=!previous.length;updateExit()
+ $('localMap').setAttribute('aria-label',state.f.region+' '+state.f.title+' · 길 찾기 (G)')
+ $('back').disabled=!previous.length;updateExit();updateObsZoom()
  if(previous.length||Array.isArray(back)&&!titleOpen)note(state.f.title+'에 도착했다!'+(state.f.virtual?'  ·  가상 탐사: 실제로는 일반인이 들어갈 수 없는 곳이에요':'')+(reward?'  '+reward:''))
- else note(reward||(id==='dokdo'?'부두를 걸어 보고, 수첩에서 동도와 서도의 지형도를 열어 보세요.':id==='dodong'?'여객선 앞 독도행 승선 표지를 누르면 배를 탈 수 있어요.':state.f.type==='chart'?'지명을 누르면 관찰할 수 있어요. 북쪽이 위예요.':['lens','dive'].includes(state.f.type)?'관찰용 화면이에요. 원을 움직여 표시를 살펴보세요.':state.f.desc.split('. ')[0].replace(/\.$/,'')+'.'))
- busy=false;resize();audio();paint()
+ else note(reward||(id==='dokdo'?'부두를 걸어 보고, 수첩에서 동도와 서도의 지형도를 열어 보세요.':id==='dodong'?'왼쪽 위 지도(G)에서 선착장을 고르면 독도행 배를 탈 수 있어요.':state.f.type==='chart'?'지명을 누르면 관찰할 수 있어요. 북쪽이 위예요.':['lens','dive'].includes(state.f.type)?'관찰용 화면이에요. 원을 움직여 표시를 살펴보세요.':state.f.desc.split('. ')[0].replace(/\.$/,'')+'.'))
+ busy=false;resize();audio();paint();if(!card)placeCard()
  if(pinned&&SITES[id]?.some(x=>x[0]===pinned))note(facts(pinned).name+' · 노란 원을 찾아보세요. 아래 우산몬 버튼으로도 만날 수 있어요.')
  else pinned=0
  if(!titleOpen&&story.read&&!story.arrived&&state.f.region==='독도')playPage(1)
@@ -222,6 +236,15 @@ function ferry(dest){
  add('p','울릉도와 독도 사이의 거리는 87.4km예요.');play('ferry-horn-short')
  transit=setTimeout(()=>{transit=null;setScene(dest,state.id)},2000)
 }
+const fieldScene=()=>['land','room','pier'].includes(state.f.type)
+// v3.11 관찰 화면 확대: 처음은 전체 모습, 누른 곳을 중심으로 확대, ＋/－, 전체 보기로 복귀
+const obsScene=()=>['lens','chart','dive'].includes(state.f.type)
+function updateObsZoom(){const b=$('obsZoom');if(!b)return;b.hidden=!obsScene();const z=state.obsZoom||1;$('ozAll').disabled=z<=1;$('ozOut').disabled=z<=1;$('ozIn').disabled=z>=3.5}
+function obsZoomTo(z,at){
+ state.obsZoom=Math.max(1,Math.min(3.5,z))
+ if(at){const [x,y]=state.grid.nearby(at[0],at[1]);Object.assign(state.me,{x,y})}
+ updateObsZoom()
+}
 function inspect(i){
  let [x,y,name,desc,dest,verb]=state.f.points[i],key=state.id+":"+i
  const earned=state.f.expansion===2&&!dest&&!discoveries(state.id);found.add(key);save();let meta=state.f.title+'  ·  기록 '+found.size+' / '+total
@@ -234,26 +257,27 @@ function inspect(i){
  card({name,meta:dest?meta:'✓ 조사 완료  ·  '+meta,text:desc,action:dest?verb:'조사 마치기'},dest?()=>move(dest,true):()=>{closePanel();note(name+obj(name)+' 조사했다!');unlockMoments([key==='post:2'&&'mail',key==='bongnae:1'&&'spray'])})
  if(!dest&&scenic(i)){const row=el('div','','actions extra');addAct(row,'🔭 경치 보기',()=>viewpoint(i),true);$('content').append(row,activeCard.go)}
 }
-// v3.02 포탈: 누른 자리가 이동 포탈 고리 안인지(걷는 장면만)
-function portalAt(x,y){
- const f=state.f;if(!['land','room','pier'].includes(f.type))return -1
- const r=1.5*f.height/f.width
- return f.points.findIndex(([a,b,,,dest])=>dest&&Math.hypot((x-a)/r,(y-b)/.42)<portalSize(f,b)*1.1)
+// v3.10 출입구(독도 탐험대 1.7): 같은 입구를 쓰는 곳은 도착한 뒤 한 번만 목록으로 보여 준다
+function enterGate(i){
+ const g=state.gates.owner[i]
+ if(g.choices.length===1)return inspect(i)
+ show(g.name,'compact gateMenu')
+ add('small',state.f.title+'에서 어디로 갈까요?')
+ const box=add('div','','gateList')
+ for(const j of g.choices){
+  const [, ,name,,dest]=state.f.points[j],b=el('button')
+  b.append(el('span',name),el('small',visits.has(dest)?'다시 가기  ›':'이동  ›'))
+  b.onclick=()=>inspect(j);box.append(b)
+ }
+ button('여기 머물기',closePanel,'plain')
 }
-// 걸어서 포탈 고리에 들어서면 이동 안내창이 한 번 열린다. 고리 안에서 시작했거나 창을 닫은 뒤에는 고리를 벗어났다가 다시 들어와야 열린다.
-let portalInside=new Set(),portalScene=''
-function portalStep(){
- const f=state.f,m=state.me
- if(!['land','room','pier'].includes(f.type)){portalInside.clear();portalScene=state.id;return}
- const r=1.5*f.height/f.width,now=new Set()
- f.points.forEach(([a,b,,,dest],i)=>{if(dest&&Math.hypot((m.x-a)/r,(m.y-b)/.42)<portalSize(f,b)*.8)now.add(i)})
- // 눌러서 자동으로 걷는 중에는 목적지가 그 포탈일 때만 연다(지나가는 길의 포탈에서 멈추지 않게)
- const goal=state.target(),aim=i=>!goal||Math.hypot((goal[0]-f.points[i][0])/r,(goal[1]-f.points[i][1])/.42)<portalSize(f,f.points[i][1])
- const fresh=portalScene===state.id?[...now].find(i=>!portalInside.has(i)&&aim(i)):undefined
- portalInside=now;portalScene=state.id
- if(fresh!==undefined&&!panel.open&&!busy){state.cancel();halt();inspect(fresh)}
+function visit(i,direct=false){
+ closePanel()
+ const {x,y}=state.gates.owner[i]
+ const arrive=()=>direct?inspect(i):enterGate(i)
+ if(Math.hypot(x-state.me.x,y-state.me.y)<61)return arrive()
+ state.go(x,y,arrive)
 }
-function visit(i){closePanel();let [x,y]=state.f.points[i];if(Math.hypot(x-state.me.x,y-state.me.y)<61)return inspect(i);state.go(x,y,()=>inspect(i))}
 // v3.03 우산몬이 물 위·바위처럼 걸을 수 없는 곳에 있으면 가장 가까운 길 위 자리(만남 자리)까지 가서 관찰해요
 const walkField=()=>['land','pier','room'].includes(state.f.type)
 const meetCache=new Map()
@@ -263,21 +287,21 @@ function meetSpot(a){
  const at=state.grid.ok(a.x,a.y)?[a.x,a.y]:state.grid.nearby(a.x,a.y)
  meetCache.set(k,{x:a.x,y:a.y,at});return at
 }
-function use(){if(panel.open)return;let [i,d,p,a]=nearby();if(a)observe(a.n);else if(p)talk(p);else if(d<73)inspect(i);else if(record.buddy&&state.follow)meetBuddy();else if(SITES[state.id])creatureList();else journal()}
+function use(){if(panel.open)return;let [i,d,p,a]=nearby();if(a)observe(a.n);else if(p)talk(p);else if(d<73)enterGate(i);else if(record.buddy&&state.follow)meetBuddy();else if(SITES[state.id])creatureList();else journal()}
 function switchMarkers(){
  markers=(markers+1)%3
- note(['표시 숨김','가까운 지점 위주로 표시','전체 지점 표시'][markers])
+ note(['표시 숨김','가까운 지점 위주로 표시','주변 안내 넓게 보기'][markers])
 }
 function journal(){
  const f=state.f;show(f.title+' 탐험 수첩','compact')
  button(memoryLabel(),memoryHub,'plain')
  add('small','전체 기록　'+found.size+' / '+total);add('div','','stamp').innerHTML='<i style="width:'+found.size/total*100+'%"></i>'
  add('p',f.desc);add('small','항목을 누르면 해당 지점까지 자동으로 이동해요.')
- let box=add('div','','stations');f.points.forEach((p,i)=>{let b=el('button',p[2]);b.append(el('b',p[4]?'이동하기':found.has(state.id+":"+i)?'✓ 조사 완료':'조사하기'));b.onclick=()=>visit(i);box.append(b)})
+ let box=add('div','','stations');f.points.forEach((p,i)=>{let b=el('button',p[2]);b.append(el('b',p[4]?'이동하기':found.has(state.id+":"+i)?'✓ 조사 완료':'조사하기'));b.onclick=()=>visit(i,true);box.append(b)})
  if(f.expansion===2)button(topics[f.topic]+' 관찰 목록',()=>atlas(4,f.topic))
  button('독도 전도 열기',chart)
  button('공부 수첩 · 독도 공부와 확인 문제',()=>studyBook(),'plain')
- button(['가까운 지점 표시','전체 지점 표시','표시 숨기기'][markers],()=>{switchMarkers();closePanel()},'plain')
+ button(['가까운 지점 표시','주변 안내 넓게 보기','표시 숨기기'][markers],()=>{switchMarkers();closePanel()},'plain')
 }
 function chart(){
  show('독도 전도')
@@ -386,27 +410,83 @@ function setView(value,persist=true){
  if(persist)try{localStorage.setItem('usan-view-v2',String(n))}catch{}
  if(state&&!busy&&images[state.id])paint()
 }
+function guidePins(w,W,H){
+ const {f,me}=w
+ const used=[[me.x*W/f.worldW,me.y*H/f.worldH]]
+ return [...w.gates.visible].sort((p,q)=>Number(!!q.dest)-Number(!!p.dest)).map((g,i)=>{
+  const sx=g.x*W/f.worldW,sy=g.y*H/f.worldH
+  let x,y,ok=false
+  for(let r=0;r<Math.max(W,H)&&!ok;r+=12){
+   for(let j=0;j<28;j++){
+    let angle=j*Math.PI/14-Math.PI/2
+    x=Math.min(W-43,Math.max(43,sx+Math.cos(angle)*r))
+    y=Math.min(H-43,Math.max(43,sy+Math.sin(angle)*r))
+    if(used.every(([a,b],k)=>Math.hypot(x-a,y-b)>(k?84:64))){ok=true;break}
+   }
+  }
+  used.push([x,y])
+  return {g,x,y,sx,sy,n:i+1}
+ })
+}
 function localMap(){
- const {f,view}=state
- show(f.region+' · '+f.title)
- const c=add('canvas','','hereMap')
+ const w=state,{f,view}=w
+ show(f.region+' · '+f.title,'walkmap')
+ const scope=['dive','chart','lens'].includes(f.type)
+ add('p',scope?'번호를 누르면 그곳까지 관찰 시점이 이동해요.':'번호를 누르면 그곳까지 걸어가요. 길 위를 직접 눌러도 돼요.','maphelp')
+ const wrap=add('div','','walkLayout'),c=el('canvas','','hereMap')
  c.width=960;c.height=Math.round(960*f.height/f.width)
- miniSurface(c.getContext('2d'),state,images[state.id],view,c.width,c.height,14)
- add('p','빨간 점은 '+(['dive','chart','lens'].includes(f.type)?'관찰 위치':'내 위치')+'예요. 흰 테두리는 지금 화면에 보이는 범위예요.')
+ const W=c.width,H=c.height,ctx=c.getContext('2d'),pins=guidePins(w,W,H)
+ const left=el('div','','walkLeft'),right=el('div','','wayList')
+ wrap.append(left,right);left.append(c)
+ c.setAttribute?.('aria-label','현재 위치와 주변 지점. 목록에서 같은 번호를 고를 수 있어요.')
+ const legend=el('div','','placeKey')
+ for(const [label,k] of [['내 위치','here'],['이동','door'],['조사','look']])legend.append(el('span',label,k))
+ left.append(legend)
+ const hint=el('small','','mapmsg');left.append(hint)
+ function draw(active){
+  ctx.save();miniSurface(ctx,w,images[w.id],view,W,H,17);ctx.restore()
+  for(let {x,y,sx,sy} of pins){
+   // v3.10 번호와 지점을 선으로 잇지 않는다. 번호가 비켜 앉은 경우에만 실제 자리에 작은 점을 찍는다
+   if(Math.hypot(x-sx,y-sy)>40){ctx.fillStyle='#092944';ctx.fillRect(sx-7,sy-7,14,14);ctx.fillStyle='#fff7cd';ctx.fillRect(sx-4,sy-4,8,8)}
+  }
+  for(let {g,x,y,n}of pins){
+   ctx.save();ctx.translate(Math.round(x),Math.round(y))
+   for(let [r,col]of [[39,'#092944'],[33,g.dest?'#ffcc54':'#68f5d1']]){
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill()
+   }
+   if(n===active){ctx.lineWidth=6;ctx.strokeStyle='#fff';ctx.stroke()}
+   lettering(ctx,''+n,0,-1,39,'#08253a','center');ctx.restore()
+  }
+ }
+ const open=p=>{if(panel.open&&state===w)visit(p.g.i)}
+ for(const p of pins){
+  let g=p.g,b=el('button','',g.dest?'door':'look')
+  b.append(el('b',''+p.n),el('span',g.name),el('small',g.dest?(g.choices.length>1?g.choices.length+'곳':'이동'):found.has(w.id+':'+g.i)?'완료':'조사'))
+  b.onclick=()=>open(p);b.onfocus=()=>draw(p.n);b.onpointerenter=()=>draw(p.n);b.onpointerleave=()=>draw(0);right.append(b)
+ }
+ c.onclick=ev=>{
+  const r=c.getBoundingClientRect(),a=(ev.clientX-r.left)*W/r.width,b=(ev.clientY-r.top)*H/r.height
+  const hit=pins.map(p=>[p,Math.hypot(a-p.x,b-p.y)]).sort((p,q)=>p[1]-q[1])[0]
+  if(hit&&hit[1]<Math.max(42,18*W/r.width))return open(hit[0])
+  let x=w.f.worldW*a/W,y=w.f.worldH*b/H,point=w.grid.nearby(x,y)
+  if(Math.hypot(x-point[0],y-point[1])>78){hint.textContent='걸을 수 있는 길이나 번호를 눌러 주세요.';return}
+  closePanel();w.go(...point,()=>note(scope?'선택한 곳을 보고 있어요.':'목적지에 도착했다!'))
+ }
+ draw(0)
  const row=add('div','','actions')
- addAct(row,'장소 수첩',journal);addAct(row,'전체 지도',()=>atlas());addAct(row,'돌아가기',closePanel,true)
+ addAct(row,'수첩',journal);addAct(row,'전체 지도',()=>atlas());addAct(row,'돌아가기',closePanel,true)
 }
 function paint(){
  const chartView=state.f.type==='chart'
  state.animals=chartView?[]:wildAt(state.id,clock).filter(a=>legendOpen(a.n));state.seen=record.seen;state.buddy=chartView?0:record.buddy;state.focus=pinned
- state.legends=LEGEND_LADDER.map(([n])=>n);state.humanActor=humanForm(state.buddy)?FORM_ACTOR[state.buddy]:null
+ state.legends=LEGEND_LADDER.map(([n])=>n);state.humanForm=humanForm(state.buddy)
  updateTravel(state,clock);state.showMap=!folded
  unproject=render(g,state,images,zoom,clock,folded?0:markers,found)
  if(state.mini){
   const m=state.mini,key=[m.x,m.y,m.width,m.h].join()
   if(key!==state.miniKey){state.miniKey=key;Object.assign($('localMap').style,{left:m.x+'px',top:m.y+'px',width:m.width+'px',height:m.h+'px'});Object.assign($('sideStack').style,{left:m.x+'px',top:(m.y+m.h+10)+'px'})}
  }
- let [i,d,p,a]=nearby(),s=a?facts(a.n).name+' 관찰':p?DATA.names[p.actor]+' · 대화':d<73?pointTag(state.f.points[i][4],found.has(state.id+':'+i))+state.f.points[i][2]:record.buddy&&state.follow?facts(record.buddy).name+' · 말 걸기':SITES[state.id]?'주변 살피기':'장소 수첩'
+ let [i,d,p,a]=nearby(),s=a?facts(a.n).name+' 관찰':p?DATA.names[p.actor]+' · 대화':d<73?pointTag(state.f.points[i][4],found.has(state.id+':'+i))+state.gates.owner[i].name:record.buddy&&state.follow?facts(record.buddy).name+' · 말 걸기':SITES[state.id]?'주변 살피기':'장소 수첩'
  if($('use').textContent!==s)$('use').textContent=s
 }
 function settleUI(){
@@ -437,16 +517,16 @@ function frame(t){
  const has=(a,b)=>+(keys.has(a)||keys.has(b))
  const x=has('ArrowRight','KeyD')-has('ArrowLeft','KeyA')||axis[0],y=has('ArrowDown','KeyS')-has('ArrowUp','KeyW')||axis[1]
  while(dt>0){let u=Math.min(dt,1/90);state.tick(u,x,y,has('ShiftLeft','ShiftRight'));dt-=u}
- portalStep()
- paint();walkSound();trackBuddy(elapsed)
+ paint();walkSound();trackBuddy(elapsed);momentIdle(elapsed)
  }
  requestAnimationFrame(frame)
 }
 async function setup(){
  let [id,x,y]=record.started&&story.read&&Array.isArray(record.location)&&Object.hasOwn(FIELDS,record.location[0])?record.location:['dodong']
- await setScene(id,'',Number.isFinite(x)?[x,y]:false);select(record.actor);restoreMoments(record)
+ await setScene(id,'',Number.isFinite(x)?[x*FIELDS[id].span,y*FIELDS[id].span]:false);select(record.actor);restoreMoments(record)
  $('letterBtn').onclick=storyBook;updateLetter();$('studyBtn').onclick=()=>studyBook()
- $('goalChip').onclick=goalBook;$('viewPhoto').onclick=()=>{const keep=viewing;scenery();viewing=keep};$('viewDone').onclick=endView;updateGoal(true)
+ $('ozIn').onclick=()=>obsZoomTo((state.obsZoom||1)*1.5);$('ozOut').onclick=()=>obsZoomTo((state.obsZoom||1)/1.5);$('ozAll').onclick=()=>obsZoomTo(1);canvas.addEventListener?.('wheel',e=>{if(!obsScene()||panel.open)return;e.preventDefault();obsZoomTo((state.obsZoom||1)*(e.deltaY<0?1.2:1/1.2))},{passive:false});
+ $('acSkip').onclick=arrivalSkip;$('acPause').onclick=arrivalPause;$('goalChip').onclick=goalBook;$('viewPhoto').onclick=()=>{const keep=viewing;scenery();viewing=keep};$('viewDone').onclick=endView;updateGoal(true)
  $('snap').onclick=scenery;$('dex').onclick=()=>book(true);$('around').onclick=creatureList;$('quest').onclick=passport
  addEventListener('pagehide',remember);addEventListener('blur',remember)
  $('back').onclick=goBack;$('exitView').onclick=exitView
@@ -468,6 +548,7 @@ async function setup(){
  document.addEventListener('webkitfullscreenchange',syncFull)
  addEventListener('resize',resize);addEventListener('blur',halt)
  addEventListener('keydown',e=>{
+  if(arrival){if(['Space','Enter'].includes(e.code)){e.preventDefault();arrivalSkip()}else if(e.code==='KeyP'){e.preventDefault();if(!e.repeat)arrivalPause()}return}
   if(busy||e.ctrlKey||e.metaKey||e.altKey)return
   if(movie){
    if(['Enter','Space','ArrowRight','ArrowLeft','Escape'].includes(e.code)){
@@ -490,12 +571,15 @@ async function setup(){
   if(e.code==='Escape'&&!$('distance').hidden){viewPanel(false);return}
   if(e.target===$('viewRange')&&e.code.startsWith('Arrow'))return
   if(viewing&&['Escape','Space','Enter'].includes(e.code)){e.preventDefault();endView();return}
+  if(e.code==='Escape'&&state.target()){state.cancel();note('자동 이동을 멈췄다.');return}
+  if(e.code==='Escape'&&obsScene()&&(state.obsZoom||1)>1){obsZoomTo(1);return}
   if(e.code==='Escape'){if(folded)foldScreen();else if(!walkable(state.id)&&exitTarget())exitView();else coverShow();return}
+  if(e.code==='KeyG'){e.preventDefault();if(!e.repeat)localMap();return}
   if(e.code==='KeyR'&&record.buddy){e.preventDefault();if(!e.repeat)meetBuddy();return}
   if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)memoryHub();return}
   if(e.code==='KeyL'){e.preventDefault();if(!e.repeat)storyBook();return}
   if(e.code==='KeyK'){e.preventDefault();if(!e.repeat)studyBook();return}
-  if(e.code==='KeyG'){e.preventDefault();if(!e.repeat)goalBook();return}
+  if(e.code==='KeyO'){e.preventDefault();if(!e.repeat)goalBook();return}
   if(e.code==='KeyT'){e.preventDefault();if(!e.repeat)foldScreen();return}
   if(['KeyC','KeyF','KeyJ','KeyP'].includes(e.code)){e.preventDefault();if(!e.repeat)({KeyC:creatureList,KeyF:()=>book(true),KeyJ:passport,KeyP:scenery})[e.code]();return}
   if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','KeyW','KeyA','KeyS','KeyD','Space','ShiftLeft','ShiftRight','KeyE','KeyQ','KeyN','KeyM','KeyH','KeyB'].includes(e.code)){
@@ -514,16 +598,15 @@ async function setup(){
  const label=routeHit(state,e.clientX-b.left,e.clientY-b.top)
  if(label){canvas.title=label.name+(state.f.points[label.i][4]?' · 이동하기':' · 조사하기');canvas.style.cursor='pointer';return}
  canvas.style.cursor='crosshair'
- let p=state.f.points.find(([a,c])=>Math.hypot(x-a,y-c+13)<30);const npc=npcAt(x,y),animal=hitMonster(x,y);canvas.title=animal?facts(animal.n).name+(animal.partner?' · 말 걸기':' 관찰'):npc?DATA.names[npc.actor]+' · 대화':p?p[2]:''
+ let p=state.gates.visible.find(p=>Math.hypot(x-p.x,y-p.y+13)<30);const npc=npcAt(x,y),animal=hitMonster(x,y);canvas.title=animal?facts(animal.n).name+(animal.partner?' · 말 걸기':' 관찰'):npc?DATA.names[npc.actor]+' · 대화':p?p.name:''
  return
  }let dx=e.clientX-touch[0],dy=e.clientY-touch[1],r=Math.hypot(dx,dy)
  if(r<8){axis=[0,0];return}touch[2]=true;axis=[dx/r,dy/r]}
  canvas.onpointerup=e=>{
   if(touch&&!touch[2]&&!busy){
    let b=canvas.getBoundingClientRect(),[x,y]=unproject((e.clientX-b.left)/b.width*canvas.width,(e.clientY-b.top)/b.height*canvas.height)
-   let a=state.f.points.map(([u,v],i)=>[i,Math.hypot((u-x)*state.f.width/state.f.height/1.5,v-y-12)]).sort((p,q)=>p[1]-q[1])[0]
-   let tag=state.f.type==='chart'?tags[state.id].findIndex(([u,v])=>Math.abs(x-u)<134&&Math.abs(y-v)<28):-1
-   const npc=npcAt(x,y),animal=hitMonster(x,y),gate=portalAt(x,y);if(animal?.partner)meetBuddy();else if(animal)observe(animal.n);else if(npc&&(a[1]>20||touch[3]==null))talk(npc);else if(touch[3]!=null)visit(touch[3]);else if(tag>=0)visit(tag);else if(gate>=0)visit(gate);else if(a[1]<30)visit(a[0]);else {let p=state.grid.nearby(x,y);if(Math.hypot(x-p[0],y-p[1])<85)state.go(...p);else note(state.id==='dokdo'?'관람 구역은 동도 부두예요. 수첩에서 다른 곳도 관찰할 수 있어요.':'걸을 수 있는 길이나 표시를 눌러 주세요.')}
+   let a=state.gates.visible.map(({x:u,y:v,i})=>[i,Math.hypot((u-x)*state.f.width/state.f.height/1.5,v-y-12)]).sort((p,q)=>p[1]-q[1])[0]
+   const npc=npcAt(x,y),animal=hitMonster(x,y);if(animal?.partner)meetBuddy();else if(animal)observe(animal.n);else if(npc&&(a[1]>20||touch[3]==null))talk(npc);else if(touch[3]!=null)visit(touch[3]);else if(a[1]<30)visit(a[0]);else if(obsScene()&&(state.obsZoom||1)<=1)obsZoomTo(2.2,[x,y]);else {let p=state.grid.nearby(x,y);if(Math.hypot(x-p[0],y-p[1])<85)state.go(...p);else note(state.id==='dokdo'?'관람 구역은 동도 부두예요. 수첩에서 다른 곳도 관찰할 수 있어요.':'걸을 수 있는 길이나 표시를 눌러 주세요.')}
   }halt()
  }
  canvas.onpointercancel=halt;canvas.onlostpointercapture=halt

@@ -37,7 +37,7 @@ function updateCounter(){
 function remember(){
  if(resetting)return
  record.found=[...found];record.visits=[...visits];record.actor=actor;record.sound=sound
- if(state&&record.started)record.location=[state.id,Math.round(state.me.x),Math.round(state.me.y)]
+ if(state&&record.started)record.location=[state.id,Math.round(state.me.x/state.f.span),Math.round(state.me.y/state.f.span)]
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(record));saving=true}catch{saving=false}
  if(state)updateCounter()
 }

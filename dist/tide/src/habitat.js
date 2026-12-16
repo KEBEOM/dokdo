@@ -47,7 +47,7 @@ function nearestSource(x,y,lines,points=[]){
 }
 function proximity(d,reach){const a=Math.max(0,Math.min(1,d/reach));return (1-a)**2*(1+2*a)}
 function habitat(id,field,m){
- let x=m.x/10.24,y=m.y/10.24,shore=nearestSource(x,y,beachLines[id]),dock=nearestSource(x,y,null,moorings[id]),trees=nearestSource(x,y,groves[id])
+ let x=m.x/10.24/(field.span||1),y=m.y/10.24/(field.span||1),shore=nearestSource(x,y,beachLines[id]),dock=nearestSource(x,y,null,moorings[id]),trees=nearestSource(x,y,groves[id])
  // Birds sing from individual perches. Insects are localized to the undergrowth.
  const seats=(groves[id]||[]).flatMap(line=>[line[2],line[3],line.at(-2),line.at(-1)])
  const nest=nearestSource(x,y,null,seats),grass=nearestSource(x,y,null,grassPoints[id])

@@ -10,7 +10,9 @@ for(let [id,f]of Object.entries(F)){
  ctx.canvas.width=Math.round(1024*ratio);ctx.canvas.height=1024
  let inv=render(ctx,w,{},zoom,0)
  let [x0,y0]=inv(0,0),[x1,y1]=inv(ctx.canvas.width,ctx.canvas.height)
- assert(x>=x0-1e-5&&x<=x1+1e-5&&y>=y0-1e-5&&y<=y1+1e-5,id);assert(x0>=-.001&&y0>=-.001&&x1<=1536.001&&y1<=1024.001,id)
+ assert(x>=x0-1e-5&&x<=x1+1e-5&&y>=y0-1e-5&&y<=y1+1e-5,id);const obs=['lens','chart','dive'].includes(f.type) // v3.10 관찰 화면은 풀샷(남는 쪽은 여백)
+ if(obs)assert((x0>=-.001||x1-x0>=f.worldW-.01)&&(y0>=-.001||y1-y0>=f.worldH-.01)&&(x1<=f.worldW+.001||x1-x0>=f.worldW-.01)&&(y1<=f.worldH+.001||y1-y0>=f.worldH-.01),id)
+ else assert(x0>=-.001&&y0>=-.001&&x1<=f.worldW+.001&&y1<=f.worldH+.001,id)
  let [u,v]=inv((x-x0)/(x1-x0)*ctx.canvas.width,(y-y0)/(y1-y0)*ctx.canvas.height)
  assert(Math.hypot(u-x,v-y)<1e-4)
  count++

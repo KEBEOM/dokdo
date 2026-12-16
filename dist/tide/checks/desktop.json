@@ -17,12 +17,13 @@
   "ending": true,
   "postcard": true,
   "slider": true,
+  "shopDoor": true,
   "followedLabel": "(이동) 문구점",
   "toggleHUD": true,
   "feedback": true,
   "letterChoices": 50,
   "memories": 14,
-  "dialogue": 46,
+  "dialogue": 60,
   "stamps": 6,
   "distinct": 100
 }

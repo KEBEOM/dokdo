@@ -139,7 +139,7 @@ function paintFriend(e){
  e.box=[x-fw/2,cy-fh/2,x+fw/2,cy+fh/2]
  c.fillStyle=under?'#001e4559':'#1c183f75';c.beginPath();c.ellipse(x,y,fw*.48,7,0,0,pi*2);c.fill()
  c.save();c.translate(Math.round(x),Math.round(cy));c.rotate(still?0:pet?-.09*k:feeding?.08*k:Math.sin(phase*2)*.016)
- dot(c,images.wild,n,0,fh/2,size,n>=34&&n<=51||n>=67&&n!==68&&n!==74||[21,25,26,27,28,29,30,55,66].includes(n),Math.sin(phase*2+n)>.5);c.restore()
+ dot(c,images.wild,n,0,fh/2,size,n>=34&&n<=51||n>=67&&n!==68&&n!==74||[21,25,26,27,28,29,30,55,66].includes(n));c.restore()
  if(age<1.6)for(let i=0;i<3;i++){
   const px=x+(i===1?1:-1)*(fw*.45+9+i*3),py=cy-10-i*8-(still?12:age*24)
   if(py>8)pixel('heart',px,py,i?1:2)

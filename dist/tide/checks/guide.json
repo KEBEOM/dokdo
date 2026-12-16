@@ -1,0 +1,9 @@
+{
+  "maps": 100,
+  "places": 386,
+  "choices": 431,
+  "routeChecks": 138,
+  "minPin": 85.57813591647562,
+  "minDoor": 200.25983121934365,
+  "interrupted": true
+}
