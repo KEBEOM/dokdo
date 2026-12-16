@@ -157,7 +157,7 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
  const evTag={clientX:tag.a+tag.wi/2,clientY:tag.b+tag.h/2}
  els.map.onpointerdown(evTag);els.map.onpointerup(evTag)
  for(let n=0;n<600&&!els.panel.open;n++)app.state().tick(1/90)
- assert(els.panel.open);assert.equal(els.heading.textContent,tag.name)
+ assert(els.panel.open);assert.equal(els.heading.textContent,tag.title);assert(tag.name.startsWith('(이동) ')||tag.name.startsWith('(조사'))
  const [a,b]=app.FIELDS.market.points[tag.i]
  assert(Math.hypot(app.state().me.x-a,app.state().me.y-b)<5)
  checks.followedLabel=tag.name;checks.toggleHUD=true

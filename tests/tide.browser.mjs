@@ -100,11 +100,38 @@ async function run(kind) {
   await wait(500); await shot('02-dodong-free');
   r.start.free = await ev(() => state.id === 'dodong' && story.read);
 
+  // v3.02 이동 포탈·표시 글머리: 이름표는 (이동)/(조사)로 시작, 포탈에 걸어 들어가면 안내창이 한 번만
+  await wait(300);
+  r.portal = { labels: await ev(() => state.labels.map(l => l.name)) };
+  assert(r.portal.labels.length && r.portal.labels.every(n => /^\((이동|조사|조사 완료)\) /.test(n)), JSON.stringify(r.portal.labels));
+  const gateI = await ev(() => { const f = state.f, me = state.me; let best = -1, d = 1e9; f.points.forEach(([a, b, , , dest], i) => { if (dest && dest !== 'dokdo') { const t = Math.hypot(a - me.x, b - me.y); if (t < d) { d = t; best = i; } } }); return best; });
+  const gate = await page.evaluate(i => { const [a, b, title] = state.f.points[i]; const R = portalSize(state.f, b); const [x, y] = state.grid.nearby(a, b + R * 1.6); state.me.x = x; state.me.y = y; return { title, a, b, from: [x, y] }; }, gateI);
+  await wait(200); await shot('09-portal');
+  await page.keyboard.down('ArrowUp'); await until(() => panel.open, 4000).catch(() => {}); await page.keyboard.up('ArrowUp');
+  r.portal.walkIn = await ev(() => panel.open && document.getElementById('heading').textContent);
+  assert.equal(r.portal.walkIn, gate.title);
+  await shot('09-portal-card');
+  await ev(() => closePanel()); await wait(400);
+  r.portal.noRepeat = await ev(() => !panel.open);
+  await page.keyboard.down('ArrowDown'); await wait(900); await page.keyboard.up('ArrowDown');
+  await ev(() => closePanel()); await wait(100);
+  await page.evaluate(([x, y]) => { state.me.x = x; state.me.y = y; }, gate.from); await wait(150);
+  await page.keyboard.down('ArrowUp'); await until(() => panel.open, 4000).catch(() => {}); await page.keyboard.up('ArrowUp');
+  r.portal.reEnter = await ev(() => panel.open && document.getElementById('heading').textContent);
+  await ev(() => closePanel()); await wait(100);
+  // 우산몬과 이름표가 겹쳐도 우산몬이 먼저: 누른 자리에 이름표가 있는 것처럼 만들고 갈매기를 눌러 본다
+  await ev(() => { const [x, y] = state.grid.nearby(FIELDS.dodong.at[0], FIELDS.dodong.at[1]); state.me.x = x; state.me.y = y; state.snapCamera = true; });
+  await wait(400);
+  await ev(() => { window.__routeHit = routeHit; routeHit = () => ({ i: 0, name: '(이동) 시험' }); });
+
   // 3 첫 우산몬 교감: 갈매기를 눌러 관찰 → 사진 → (첫 촬영 컷씬) → 인사 → 같이 갈래? → 함께 출발
   const gull = await ev(() => { const a = state.animals.find(a => a.n === 67); return a && [a.x, a.y - a.size * .4]; });
   assert(gull, '도동항 괭이갈매기');
   await tapAt(...gull); await wait(300);
+  await ev(() => { routeHit = window.__routeHit; });
   r.greet = { observe: await ev(() => panel.open && document.getElementById('heading').textContent) };
+  r.portal.animalFirst = /괭이갈매기/.test(r.greet.observe || '');
+  assert(r.portal.animalFirst, '우산몬보다 이름표가 먼저 눌렸어요: ' + r.greet.observe);
   await shot('03-observe');
   await button('사진 찍기'); await wait(300);
   r.greet.shutterMoment = await ev(() => movie?.key || null);
@@ -125,6 +152,8 @@ async function run(kind) {
   // 동행 개체가 실제 필드에서 따라오고 복제되지 않는지: 오른쪽으로 걸어 본다
   await page.keyboard.down('ArrowRight'); await wait(1600); await page.keyboard.up('ArrowRight');
   await page.keyboard.down('ArrowUp'); await wait(900); await page.keyboard.up('ArrowUp'); await wait(600);
+  r.portal.during = await ev(() => panel.open ? document.getElementById('heading').textContent : null);
+  if (r.portal.during) await ev(() => closePanel());
   r.follow = await ev(() => ({ follow: !!state.follow, dup: state.animals.filter(a => a.n === 67).length, dist: Math.round(Math.hypot(state.follow.x - state.me.x, state.follow.y - state.me.y)), onPath: state.grid.ok(state.me.x, state.me.y) }));
   assert.equal(r.follow.dup, 0, '동행 갈매기가 둘로 보여요');
   await shot('04-follow');
@@ -211,14 +240,107 @@ async function run(kind) {
   assert.equal(outside, 0);
   // 부두에서 동도·서도로 걸어서 가는 길이 없는지(관찰은 지명표로)
   r.collision.noWalkToSeodo = await ev(() => !FIELDS.dokdo.paths.some(p => p.some(([x, y]) => y < 200)));
-  // 서도 관찰 → 관찰 원
-  await ev(() => move('seodo')); await until(() => state.id === 'seodo' && !busy); await wait(600);
+  // v3.02 동도 부두 위쪽 비스듬한 통로와 왼쪽 위 부두까지 걸어가기(돌계단으로 동도 위에는 못 올라가요)
+  // 부두 오른쪽에서 왼쪽 위 부두를 눌러 걸어가기: 지나가는 길의 포탈(동도 위쪽 관찰·동도 지형도)에서 멈추지 않아야 해요
+  r.collision.cardsWhileWalking = await ev(() => panel.open ? document.getElementById('heading').textContent : null); await ev(() => closePanel());
+  await ev(() => { const [x, y] = state.grid.nearby(1120, 600); state.me.x = x; state.me.y = y; state.snapCamera = true; }); await wait(300);
+  r.collision.walkway = await ev(() => state.go(300, 440) > 0);
+  await until(() => Math.hypot(state.me.x - 300, state.me.y - 440) < 12 || panel.open, 15000).catch(() => {});
+  r.collision.stoppedBy = await ev(() => panel.open ? document.getElementById('heading').textContent : null);
+  r.collision.walkwayReached = await ev(() => [Math.round(state.me.x), Math.round(state.me.y)]);
+  r.collision.noStairs = await ev(() => !state.grid.ok(260, 200) && !state.grid.ok(300, 330));
+  await shot('06-dokdo-walkway');
+  assert(r.collision.walkway && Math.hypot(r.collision.walkwayReached[0] - 300, r.collision.walkwayReached[1] - 440) < 16, JSON.stringify(r.collision));
+  // v3.02 독도 가상 탐사: 동도 위 4곳·서도 2곳·대한봉·한반도바위 아래를 걸어요(실제로는 출입 제한이라 ‘가상 탐사’ 표시)
+  r.virtual = {};
+  for (const id of ['light', 'heli', 'guard', 'usan', 'seodo', 'mulgol', 'daehan', 'peninsula']) {
+    await page.evaluate(i => move(i), id); await until(() => !busy && !panel.open && document.getElementById('heading') && true, 6000); await page.waitForFunction(i => state.id === i && !busy, id);
+    await ev(() => closePanel()); await wait(400);
+    const v = await page.evaluate(() => { const f = state.f, start = [state.me.x, state.me.y]; const far = f.points.map(p => [p, Math.hypot(p[0] - start[0], p[1] - start[1])]).sort((a, b) => b[1] - a[1])[0][0]; const n = state.go(far[0], far[1]); return { type: f.type, virtual: !!f.virtual, onPath: state.grid.ok(...start), route: n > 0, actor: actorHeight(f, state.me.y), exitHidden: document.getElementById('exitView').hidden, card: document.getElementById('toast').textContent }; });
+    await wait(1600); await ev(() => closePanel());
+    v.moved = await ev(() => state.grid.ok(state.me.x, state.me.y));
+    r.virtual[id] = v;
+    if (!mobile || id === 'light' || id === 'seodo') await shot('06-virtual-' + id);
+    assert(v.type === 'pier' && v.virtual && v.onPath && v.route && v.exitHidden && v.moved, id + ' ' + JSON.stringify(v));
+  }
+  await ev(() => move('dokdo')); await until(() => state.id === 'dokdo' && !busy, 6000); await ev(() => closePanel()); await wait(300);
+  // 원경 관찰(촛대바위) → 관찰 원, 왼쪽 위 ‘나가기’로 동도 부두
+  await ev(() => move('candle')); await until(() => state.id === 'candle' && !busy); await wait(600);
   r.collision.lens = await ev(() => state.f.type);
-  await shot('06-seodo-lens');
+  r.exit = { lens: await ev(() => !document.getElementById('exitView').hidden && document.getElementById('exitView').textContent) };
+  await shot('06-candle-lens');
+  await tap('#exitView'); await until(() => state.id === 'dokdo' && !busy, 6000);
+  r.exit.back = await ev(() => state.id);
+  // 지형도: 우산몬·동행 없음, Esc로 나가기
+  await ev(() => move('east')); await until(() => state.id === 'east' && !busy); await wait(600);
+  r.exit.chart = await ev(() => ({ animals: state.animals.length, follow: !!state.follow, buddyKept: record.buddy, exit: !document.getElementById('exitView').hidden }));
+  await shot('06-east-chart');
+  await page.keyboard.press('Escape'); await until(() => state.id === 'dokdo' && !busy, 6000);
+  r.exit.esc = await ev(() => ({ id: state.id, follow: !!state.follow, title: titleOpen }));
+  assert(r.exit.lens && r.exit.back === 'dokdo' && r.exit.chart.animals === 0 && !r.exit.chart.follow && r.exit.esc.id === 'dokdo' && !r.exit.esc.title, JSON.stringify(r.exit));
+  await ev(() => move('seodo')); await until(() => state.id === 'seodo' && !busy); await wait(300);
   await ev(() => move('dsea')); await until(() => state.id === 'dsea' && !busy); await wait(800);
   r.collision.dive = await ev(() => ({ type: state.f.type, animals: state.animals.length }));
   await shot('06-dsea-dive');
   await ev(() => move('dokdo')); await until(() => state.id === 'dokdo' && !busy); await wait(300);
+
+  // v3.03 목표 칩·탐험 목표(G)
+  r.v303 = { chip: await ev(() => document.getElementById('goalChip').textContent) };
+  await page.keyboard.press('KeyG'); await wait(200);
+  r.v303.goals = await ev(() => ({ heading: document.getElementById('heading').textContent, items: document.querySelectorAll('#content .goals button').length, total: GOALS.length }));
+  await shot('11-goals');
+  await ev(() => closePanel()); await wait(100);
+  assert(/^🎯/.test(r.v303.chip) && r.v303.goals.items === r.v303.goals.total, JSON.stringify(r.v303));
+  // v3.03 경치 보기: 조사 지점 카드의 ‘🔭 경치 보기’ → 안내 숨김·카메라가 천천히 물러남 → Esc로 끝
+  const vi = await ev(() => state.f.points.findIndex((p, i) => scenic(i)));
+  await page.evaluate(i => inspect(i), vi); await wait(200);
+  r.v303.viewButton = await ev(() => [...document.querySelectorAll('#content button')].some(b => b.textContent.includes('경치 보기')));
+  await button('경치 보기'); await wait(2500);
+  r.v303.view = await ev(() => ({ on: !!viewing, cap: !document.getElementById('viewCap').hidden, cls: document.getElementById('main').classList.contains('viewing'), pan: state.pan && +state.pan.e.toFixed(2), saved: Object.keys(record.views || {}).length }));
+  await shot('11-viewpoint');
+  await wait(5000); await shot('11-viewpoint-wide');
+  await page.keyboard.press('Escape'); await wait(300);
+  r.v303.viewEnd = await ev(() => ({ on: !!viewing, cap: document.getElementById('viewCap').hidden, pan: state.pan, id: state.id }));
+  assert(r.v303.viewButton && r.v303.view.on && r.v303.view.cap && r.v303.view.cls && r.v303.view.pan > 0 && r.v303.view.saved > 0 && !r.v303.viewEnd.on && r.v303.viewEnd.cap && r.v303.viewEnd.id === 'dokdo', JSON.stringify(r.v303));
+  // v3.03 전설의 우산몬: 도감 수가 모자라면 장면·관찰에 나오지 않아요
+  r.v303.legend = await ev(() => {
+    const albumN = count(record.album), locked = LEGEND_LADDER.filter(([n]) => !legendOpen(n)).map(([n]) => n);
+    const anyLocked = Object.keys(FIELDS).some(id => wildAt(id, clock).some(a => locked.includes(a.n)));
+    return { albumN, locked, lockedPlaced: anyLocked, lockedShownHere: state.animals.some(a => locked.includes(a.n)), hint: legendHint() };
+  });
+  assert(r.v303.legend.locked.length > 0 && !r.v303.legend.lockedShownHere, JSON.stringify(r.v303.legend));
+  // v3.03 폼 체인지: 하트 4개 미만이면 잠김 → 4개 이상이면 사람 모습 → 말 걸면 대사
+  const keep = await ev(() => ({ buddy: record.buddy, follow: state.follow && { ...state.follow } }));
+  await ev(() => { const n = 70; record.album[n] = record.album[n] || { at: Date.now() }; record.friends[n] = true; record.care[n] = { pet: 1, talk: 0, feed: 0, last: Date.now() }; record.buddy = n; state.follow = { ...(state.follow || state.me), n, x: state.me.x + 40, y: state.me.y + 10 }; delete record.forms[n]; paint(); });
+  await page.keyboard.press('KeyR'); await wait(700);
+  r.v303.formLocked = await ev(() => [...document.querySelectorAll('#content button')].filter(b => b.textContent.includes('모습 바꾸기')).map(b => ({ t: b.textContent, d: b.disabled })));
+  await shot('11-form-locked');
+  await ev(() => closePanel()); await wait(200);
+  await ev(() => { record.care[70] = { pet: 6, talk: 6, feed: 4, last: Date.now() }; });
+  r.v303.ready = await ev(() => formReady(70));
+  await ev(() => { setForm(70, true); paint(); }); await wait(600);
+  r.v303.human = await ev(() => ({ form: humanForm(70), actor: state.humanActor }));
+  await shot('11-form-human');
+  await ev(() => closePanel()); await page.keyboard.press('KeyR'); await wait(400);
+  r.v303.talk = await ev(() => ({ heading: document.getElementById('heading').textContent, text: activeCard?.options.text || '' }));
+  await shot('11-form-talk');
+  await ev(() => { setForm(70, false); closePanel(); record.buddy = 0; }); await wait(100);
+  await page.evaluate(k => { record.buddy = k.buddy; state.follow = k.follow; paint(); }, keep);
+  assert(r.v303.formLocked.length && r.v303.formLocked.every(b => b.d) && r.v303.ready && r.v303.human.form && r.v303.human.actor === 10 && /사람 모습/.test(r.v303.talk.heading) && /뿔쇠오리/.test(r.v303.talk.text), JSON.stringify(r.v303));
+  // v3.03 만남 자리: 걸을 수 없는 곳의 우산몬도 길 위 가장 가까운 자리에서 만나요
+  await ev(() => move('dodong')); await until(() => state.id === 'dodong' && !busy, 6000); await ev(() => closePanel()); await wait(300);
+  r.v303.meet = await ev(() => state.animals.map(a => { const [x, y] = meetSpot(a); return { n: a.n, off: !state.grid.ok(a.x, a.y), ok: state.grid.ok(x, y) }; }));
+  assert(r.v303.meet.every(m => m.ok), JSON.stringify(r.v303.meet));
+  const off = await ev(() => { const a = state.animals.find(a => !state.grid.ok(a.x, a.y)); if (!a) return null; const [x, y] = meetSpot(a); state.me.x = x; state.me.y = y; return a.n; });
+  if (off) { await wait(150); await page.keyboard.press('Space'); await wait(300); r.v303.meetSpace = await ev(() => panel.open && document.getElementById('heading').textContent); await ev(() => closePanel()); }
+  // v3.03 봉래폭포 왼쪽 돌계단 오르기
+  await ev(() => move('bongnae')); await until(() => state.id === 'bongnae' && !busy, 6000); await ev(() => closePanel()); await wait(300);
+  r.v303.stairs = await ev(() => state.go(150, 520) > 0);
+  await until(() => Math.hypot(state.me.x - 150, state.me.y - 520) < 14, 15000).catch(() => {});
+  r.v303.stairsAt = await ev(() => [Math.round(state.me.x), Math.round(state.me.y)]);
+  await shot('11-bongnae-stairs');
+  assert(r.v303.stairs && Math.hypot(r.v303.stairsAt[0] - 150, r.v303.stairsAt[1] - 520) < 16, JSON.stringify(r.v303.stairsAt));
+  await ev(() => move('dokdo')); await until(() => state.id === 'dokdo' && !busy, 6000); await ev(() => closePanel()); await wait(300);
 
   // 7 컷씬·추억 앨범: 열린 장면 다시 보기, 자동 재생 설정
   await ev(() => memoryHub()); await wait(300);
@@ -279,6 +401,15 @@ async function run(kind) {
   await p3.goto(base + '/dist/classic.html'); await wait(2500);
   r.classic = { title: await p3.title(), errors: e3, start: await p3.locator('#startBtn').isVisible() };
   await p3.close();
+
+  // v3.03 처음부터 다시 하기: 도움말 → 확인 → 새로 고침 뒤 ‘탐험 시작’, 예전 판 이어받기는 다시 하지 않아요
+  await ev(() => { localStorage.setItem('dokdomon-save-v1', JSON.stringify({ schema: 1, started: true, seen: [1, 2, 3], caught: [] })); restartAsk(); }); await wait(200);
+  await shot('12-restart-ask');
+  await Promise.all([page.waitForEvent('load'), button('처음부터 다시 하기')]); await wait(500); await until(() => typeof images !== 'undefined' && images.uiMain && document.getElementById('start'));
+  await wait(300);
+  r.v303.restart = await ev(() => ({ start: document.getElementById('start').textContent, album: Object.keys(record.album).length, seen: Object.keys(record.seen).length, buddy: record.buddy, migrated: localStorage.getItem('dokdo-migrated') }));
+  await shot('12-restart-title');
+  assert(!/계속/.test(r.v303.restart.start) && r.v303.restart.album === 0 && r.v303.restart.seen === 0 && !r.v303.restart.buddy, JSON.stringify(r.v303.restart));
 
   r.errors = errors.filter(e => !/favicon/.test(e));
   await browser.close();

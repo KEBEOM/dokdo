@@ -42,11 +42,24 @@ function wildlife(c,w,images,r,t){
   if(w.focus===n){
    c.strokeStyle='#ffe05f';c.lineWidth=5;c.beginPath();c.ellipse(0,-size*.42,size*.66,size*.66,0,0,7);c.stroke()
   }
+  // v3.03 전설의 우산몬: 은은한 금빛 기운
+  if(w.legends?.includes(n)){c.save();c.globalAlpha=.32+.18*Math.sin(t*2.2+n);c.fillStyle='#ffe27a';c.beginPath();c.ellipse(0,-size*.45,size*.62,size*.62,0,0,7);c.fill();c.restore()}
   dot(c,images.wild,n,0,0,size,p.flip,Math.sin(t*2+n)>.5)
   if(!w.seen?.[n]&&Math.sin(t*1.8+n*3.68)>.52)glint(c,Math.round(size*.37),Math.round(-size*.86),Math.min(6,size*.2),'#fff5a1')
   c.restore()
  }
- if(w.buddy&&w.follow){
+ if(w.buddy&&w.follow&&w.humanActor!=null&&images['c'+w.humanActor]){
+  // v3.03 사람 모습(폼 체인지): 인물 시트로 걷고, 발밑에 금빛 고리
+  const p=w.follow,s=actorHeight(w.f,p.y),moving=Math.hypot(p.x-(p.lx??p.x),p.y-(p.ly??p.y))>.15,d=p.flip?2:1,sheet=images['c'+w.humanActor],a=Math.round(p.x),b=Math.round(p.y)
+  p.lx=p.x;p.ly=p.y;p.gait=(p.gait||0)+(moving?.35:0)
+  c.save();c.translate(a,b);c.scale(r,1)
+  c.fillStyle='rgba(34,28,53,.28)';c.beginPath();c.ellipse(3,-3,s*.213,s*.057,0,0,7);c.fill()
+  c.strokeStyle='rgba(255,214,92,'+(.45+.25*Math.sin(t*3))+')';c.lineWidth=2.5;c.beginPath();c.ellipse(0,-2,s*.26,s*.08,0,0,7);c.stroke()
+  if(moving){const pose=sideFrame(sheet,w.humanActor,d,Math.floor(p.gait));c.drawImage(pose,-s/2,-Math.round(184*s/192),s,s)}
+  else c.drawImage(sheet,0,d*192,192,192,-s/2,-Math.round(184*s/192),s,s)
+  if(Math.sin(t*2.6)>.4)glint(c,Math.round(s*.28),Math.round(-s*.9),Math.max(3,s*.05),'#fff5a1')
+  c.restore()
+ }else if(w.buddy&&w.follow){
   const p=w.follow,h=Math.round(p.size)
   c.save();c.translate(Math.round(p.x),Math.round(p.y));c.scale(r,1)
   if(w.f.type!=='dive'){c.fillStyle='#23304555';c.beginPath();c.ellipse(0,0,h*.33,3,0,0,7);c.fill()}

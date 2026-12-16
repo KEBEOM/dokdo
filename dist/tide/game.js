@@ -41,7 +41,13 @@ function actorHeight(f,y){return Math.round(f.size*depthScale(f,y))}
 function followCamera(w,ww,hh,scale,t){
  const {f,me}=w,r=1.5*f.height/f.width
  const fit=Math.max(ww*r/1536,hh/1024)
- const field=['land','pier','room'].includes(f.type)
+ // v3.02 독도 가상 탐사(멀리서 본 그림 위를 작은 인물이 걷는 장면)는 원경 관찰처럼 그림 축척 그대로 보여 준다(크게 확대하지 않음)
+ const field=['land','pier','room'].includes(f.type)&&!f.virtual
+ // v3.03 경치 보기: 지점 가까이(조금 확대)에서 장면 전체(맞춤 배율)로 천천히 물러나며 둘러본다
+ if(w.pan){const e=w.pan.e,z=fit*(1.32-.32*e),Z=z/r,mx=w.pan.x+(768-w.pan.x)*e,my=w.pan.y+(512-w.pan.y)*e
+  const cx=Math.min(1536*Z-ww,Math.max(0,mx*Z-ww/2)),cy=Math.min(1024*z-hh,Math.max(0,my*z-hh/2))
+  w.camera={cx,cy,z,Z,ww,hh,t};w.snapCamera=false
+  return {x:Math.round(cx),y:Math.round(cy),z,Z,r}}
  const street=w.id==="market"||w.id==="stalls"
  const close=field?Math.max(fit*1.08,Math.min(hh*(street?.20:.222),ww*.243)/f.size,ww/(street?984:862)):fit*(f.type==='chart'?1:1.16)
  const normal=field?Math.max(fit*1.035,close*.85):close
@@ -111,6 +117,25 @@ function miniSurface(c,w,img,cam,aw,ah,radius){
  c.restore()
 }
 
+// v3.02 표시 글머리: 이동은 (이동), 조사는 (조사), 끝난 조사는 (조사 완료)
+const pointTag=(dest,done)=>dest?'(이동) ':done?'(조사 완료) ':'(조사) '
+// v3.02 이동 포탈: 걷는 장면(land·room·pier)의 이동 지점. 발밑 타원 고리, 대원 키에 맞춘 크기. 사람·우산몬보다 먼저(아래) 그린다.
+function portalSize(f,y){return actorHeight(f,y)*.3}
+function drawPortals(ctx,w,cam,t){
+ const {f,id}=w
+ if(!['land','room','pier'].includes(f.type)||w.noCursor)return
+ const {z,Z}=cam
+ f.points.forEach(([a,b,title,desc,dest],i)=>{
+  if(!dest)return
+  const R=portalSize(f,b),rx=R*z/Z,ry=R*.42,pulse=.5+.5*Math.sin(t*3.2+i)
+  ctx.save();ctx.translate(Math.round(a),Math.round(b))
+  ctx.fillStyle='rgba(255,214,92,'+(.16+.14*pulse)+')';ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,7);ctx.fill()
+  for(const [k,col,lw] of [[1,'#3a2a12d0',7],[1,'#ffc94d',3.4],[.62,'#fff1b8',2]]){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();ctx.ellipse(0,0,rx*k,ry*k,0,0,7);ctx.stroke()}
+  ctx.fillStyle='#fff6cf'
+  for(let j=0;j<5;j++){const q=(t*.9+j*.2+i*.37)%1,ang=j*1.26+i,sx=Math.cos(ang)*rx*.7,sy=Math.sin(ang)*ry*.7-q*R*.9,s=Math.max(2,R*.05);ctx.globalAlpha=1-q;ctx.fillRect(Math.round(sx-s/2),Math.round(sy-s/2),Math.round(s),Math.round(s))}
+  ctx.restore()
+ })
+}
 function routeLabels(c,w,camera,mode,found){
  const {f,id,me}=w,{x,y,Z,z}=camera
  w.labels=[]
@@ -141,7 +166,9 @@ function routeLabels(c,w,camera,mode,found){
   return {u,v,i,title,dest,dist,ship}
  }).filter(p=>p.u>=8&&p.u<=W-8&&p.v>=8&&p.v<=H-8)
  .sort((a,b)=>a.dist-b.dist)
- const shown=all.filter(p=>mode===2||p.ship||p.dist<Math.min(W*.46,H*.68))
+ // v3.02 걷는 장면의 이동 지점은 땅 위 포탈로 보여 준다. 이름표는 대원이 포탈 가까이 왔을 때만(전체 표시 H 제외) 붙여 겹침을 줄인다.
+ const field=['land','room','pier'].includes(f.type),near=actorHeight(f,me.y)*z/px*2.3
+ const shown=all.filter(p=>mode===2||(field&&p.dest?p.dist<near:p.ship||p.dist<Math.min(W*.46,H*.68)))
  const count=mini?2:3
  const priority=shown.slice().sort((a,b)=>(a.dist<95?-2:a.ship?-1:0)-(b.dist<95?-2:b.ship?-1:0))
  for(const p of priority){
@@ -149,11 +176,12 @@ function routeLabels(c,w,camera,mode,found){
   const u=Math.round(p.u),v=Math.round(p.v)
   const done=!dest&&found.has(id+":"+i)
   if(mode===1&&w.labels.length>=count)continue
-  const name=ship?(dest==='dokdo'?'독도행 승선':'울릉도행 승선'):dest?title:(done?'조사 완료 · ':'조사 · ')+title
+  const name=pointTag(dest,done)+(ship?(dest==='dokdo'?'독도행 승선':'울릉도행 승선'):title)
   const tw=Math.max(52,Math.min(mini?130:202,Math.ceil(c.measureText(name).width)))
   const wi=tw+height+16
   const centered=clamp(Math.round(u-wi/2),7,W-wi-7)
-  const choices=[[centered,v-height-25],[centered,v+20],[u-wi-27,v-height/2],[u+27,v-height/2],[centered,v-height-55],[centered,v+50]]
+  const lift=field&&dest?Math.round(actorHeight(f,me.y)*z/px*.18):0
+  const choices=[[centered,v-height-25-lift],[centered,v+20],[u-wi-27,v-height/2],[u+27,v-height/2],[centered,v-height-55],[centered,v+50]]
   const eligible=([a,b])=>a>=5&&a+wi<W-4&&b>(mini?50:60)&&b+height<H-(mini?55:66)&&!(a+wi>W-63&&b<174)
   const suitable=choices.filter(eligible)
   const box=suitable.find(([a,b])=>!collides(a,b,wi,height))
@@ -181,7 +209,7 @@ function routeLabels(c,w,camera,mode,found){
   }
   c.fillStyle='#fff8df';c.fillText(name,a+height+1,iy-1,tw+2)
   blocks.push([a-4,b-5,wi+8,height+10])
-  w.labels.push({i,a,b,wi,h:height,u,v,name})
+  w.labels.push({i,a,b,wi,h:height,u,v,name,title})
  }
  c.restore()
 }
@@ -292,6 +320,7 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
  }}
  function ring(x,y,r,c){ctx.beginPath();ctx.ellipse(x,y,r*z/Z,r*.45,0,0,7);ctx.strokeStyle=c;ctx.lineWidth=3;ctx.stroke()}
  if(markers&&f.type==="chart")drawTags(ctx,id,f,found)
+ drawPortals(ctx,w,cam,t)
  if(w.target())ring(...w.target(),17,'#ffffd3')
  if(w.animals)wildlife(ctx,w,images,r,t);let scope=["lens","chart","dive"].includes(f.type);if(scope&&!w.noCursor){
  const a=me.x,b=me.y;ctx.save();ctx.translate(a,b);ctx.scale(r,1);
@@ -335,7 +364,7 @@ function drawTags(ctx,id,f,found){
   if(id==='west'&&i===7)name='↑ 큰·작은가제바위'
   if(id==='west'&&i===0)name='동도 부두로 ↘'
   name=name.replace('동도 독도등대','독도등대').replace('큰가제바위와 작은가제바위','큰·작은가제바위').replace('독도박물관 전시실','전시실로')
-  if(!f.points[i][4])name=(found.has(id+':'+i)?'✓ 조사 완료 · ':'조사 · ')+name
+  name=pointTag(f.points[i][4],found.has(id+':'+i))+name
   ctx.beginPath();ctx.moveTo(a,b-15);ctx.lineTo(x,y);ctx.strokeStyle='#173445';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='#ffefbc';ctx.lineWidth=2;ctx.stroke()
   let w=Math.min(265,Math.ceil(ctx.measureText(name).width)+32)
   ctx.fillStyle='#112d40ed';ctx.fillRect(x-w/2,y-24,w,48);ctx.fillStyle='#fff4d1';ctx.fillText(name,x,y,235)

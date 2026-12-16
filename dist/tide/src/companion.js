@@ -41,6 +41,7 @@ function visitFriend(){
   line.textContent=act==='talk'?words[b.talk%3]:reply[act==='pet'?1:2]
   b[act]++;if(act==='feed')b.last=Date.now()
   if(closeness(b)>prev)line.textContent+='  ♥ 더 친해졌다!'
+  if(isLegend(n)&&prev<FORM_LEVEL&&closeness(b)>=FORM_LEVEL){line.textContent+='  ✦ 몸이 빛나며 모습이 흔들린다! 이제 사람 모습으로 바뀔 수 있어요.';const x=[...row.children].find(c=>c.textContent.startsWith('모습 바꾸기'));if(x){x.remove();legendFormButton(row,n)}}
   if(sound){if(act==='talk'&&n===67)play('gull-call-a');else score.sfx(act==='feed'?'correct':act==='talk'?'talk':'tap')}
   remember();paintFriend(e)
  }
@@ -49,6 +50,7 @@ function visitFriend(){
  addAct(row,'쓰다듬기',()=>respond('pet'))
  addAct(row,plant?'빛방울 주기':'먹이 주기',()=>respond('feed'),true)
  addAct(row,'같이 걷기',()=>{closePanel();note(m.name+' · 다시 함께 걷기 시작!')})
+ legendFormButton(row,n)
  add('small','몸을 쓸거나 손 위의 '+treat+'를 끌어다 주세요. 실제 야생생물은 만지거나 먹이를 주지 않고 관찰해요.','caution')
  const point=ev=>{let r=cv.getBoundingClientRect();return [(ev.clientX-r.left)*384/r.width,(ev.clientY-r.top)*216/r.height]}
  const onBody=([x,y])=>x>=e.box[0]-6&&x<=e.box[2]+6&&y>=e.box[1]-6&&y<=e.box[3]+6
