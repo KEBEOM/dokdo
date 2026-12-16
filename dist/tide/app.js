@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id),canvas=$('map'),g=canvas.getContext('2d'
 let state,actor=record.actor===1?1:0,unproject,prev=0,clock=0,zoom=1,toastTimer,transit=null,touch=null,axis=[0,0],sound=record.sound,markers=1
 score.syncSwitch(sound)
 let titleOpen=true,hasStarted=record.started,altArt=false,activeCard=null
-try{altArt=localStorage.getItem('dokdo-cover')==='voyage'}catch{}
+// v3.04 타이틀 그림은 하나(카메라를 든 대원들)로 고정
 function locate(e,[x,y,w,h],W,H){Object.assign(e.style,{left:x*100/W+'%',top:y*100/H+'%',width:w*100/W+'%',height:h*100/H+'%'})}
 let seaTime=0,lastSea=-99
 const calmMode=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -14,6 +14,7 @@ function coverPaint(tick=false){
  $('coverBox').style.width=Math.floor(Math.min(innerWidth,innerHeight*cv.width/cv.height))+'px'
  $('start').textContent=hasStarted?'탐험 계속하기':'탐험 시작'
  buttons.forEach((r,i)=>locate($(['start','team','help','change'][i]),r,cv.width,cv.height))
+ $('change').hidden=!hasStarted;$('change').textContent='새로 시작';$('change').setAttribute('aria-label','처음부터 새로 시작')
 }
 function coverShow(){
  if(busy)return;remember()
@@ -48,7 +49,7 @@ function setupCover(){
   button('공부 수첩 펼치기',()=>studyBook(),'plain')
   button('처음부터 다시 하기',restartAsk,'plain')
  }
- $('change').onclick=()=>{altArt=!altArt;try{localStorage.setItem('dokdo-cover',altArt?'voyage':'camera')}catch{}coverPaint()}
+ $('change').onclick=()=>{if(hasStarted)restartAsk()}
  coverShow()
 }
 function cardPaint(){
@@ -222,7 +223,20 @@ function ferry(dest){
  add('p','울릉도와 독도 사이의 거리는 87.4km예요.');play('ferry-horn-short')
  transit=setTimeout(()=>{transit=null;setScene(dest,state.id)},2000)
 }
-function inspect(i){
+// v3.04 갈림길 포탈: 묶인 이동 지점 중에서 고른다
+const fieldScene=()=>['land','room','pier'].includes(state.f.type)
+function gateGroup(i){if(!fieldScene()||!state.f.points[i]?.[4])return null;const g=portalGroups(state.f,state.id).of[i];return g&&g.members.length>1?g:null}
+function crossroads(g){
+ for(const k of g.members)found.add(state.id+':'+k);save()
+ show('갈림길 · 어디로 갈까요?','compact')
+ add('p','여기서 갈 수 있는 곳이에요. 고르면 바로 이동해요.','fact')
+ const box=add('div','','stations')
+ for(const k of g.members){const [,,name,desc,dest,verb]=state.f.points[k],b=el('button','→ '+name);b.append(el('b',verb||'이동'));b.title=desc;b.onclick=()=>{closePanel();move(dest,true)};box.append(b)}
+ button('돌아가기',closePanel,'plain')
+ if(sound)score.sfx('select')
+}
+function inspect(i,direct=false){
+ const grp=!direct&&gateGroup(i);if(grp)return crossroads(grp)
  let [x,y,name,desc,dest,verb]=state.f.points[i],key=state.id+":"+i
  const earned=state.f.expansion===2&&!dest&&!discoveries(state.id);found.add(key);save();let meta=state.f.title+'  ·  기록 '+found.size+' / '+total
  if(earned){
@@ -238,7 +252,7 @@ function inspect(i){
 function portalAt(x,y){
  const f=state.f;if(!['land','room','pier'].includes(f.type))return -1
  const r=1.5*f.height/f.width
- return f.points.findIndex(([a,b,,,dest])=>dest&&Math.hypot((x-a)/r,(y-b)/.42)<portalSize(f,b)*1.1)
+ return f.points.findIndex(([a,b,,,dest],i)=>dest&&portalLead(f,state.id,i)&&Math.hypot((x-a)/r,(y-b)/.42)<portalSize(f,b)*1.1)
 }
 // 걸어서 포탈 고리에 들어서면 이동 안내창이 한 번 열린다. 고리 안에서 시작했거나 창을 닫은 뒤에는 고리를 벗어났다가 다시 들어와야 열린다.
 let portalInside=new Set(),portalScene=''
@@ -246,14 +260,14 @@ function portalStep(){
  const f=state.f,m=state.me
  if(!['land','room','pier'].includes(f.type)){portalInside.clear();portalScene=state.id;return}
  const r=1.5*f.height/f.width,now=new Set()
- f.points.forEach(([a,b,,,dest],i)=>{if(dest&&Math.hypot((m.x-a)/r,(m.y-b)/.42)<portalSize(f,b)*.8)now.add(i)})
+ f.points.forEach(([a,b,,,dest],i)=>{if(dest&&portalLead(f,state.id,i)&&Math.hypot((m.x-a)/r,(m.y-b)/.42)<portalSize(f,b)*.8)now.add(i)})
  // 눌러서 자동으로 걷는 중에는 목적지가 그 포탈일 때만 연다(지나가는 길의 포탈에서 멈추지 않게)
  const goal=state.target(),aim=i=>!goal||Math.hypot((goal[0]-f.points[i][0])/r,(goal[1]-f.points[i][1])/.42)<portalSize(f,f.points[i][1])
  const fresh=portalScene===state.id?[...now].find(i=>!portalInside.has(i)&&aim(i)):undefined
  portalInside=now;portalScene=state.id
  if(fresh!==undefined&&!panel.open&&!busy){state.cancel();halt();inspect(fresh)}
 }
-function visit(i){closePanel();let [x,y]=state.f.points[i];if(Math.hypot(x-state.me.x,y-state.me.y)<61)return inspect(i);state.go(x,y,()=>inspect(i))}
+function visit(i){closePanel();const grp=gateGroup(i);let [x,y]=state.f.points[grp?grp.lead:i];if(Math.hypot(x-state.me.x,y-state.me.y)<61)return inspect(i);state.go(x,y,()=>inspect(i))}
 // v3.03 우산몬이 물 위·바위처럼 걸을 수 없는 곳에 있으면 가장 가까운 길 위 자리(만남 자리)까지 가서 관찰해요
 const walkField=()=>['land','pier','room'].includes(state.f.type)
 const meetCache=new Map()
@@ -399,7 +413,7 @@ function localMap(){
 function paint(){
  const chartView=state.f.type==='chart'
  state.animals=chartView?[]:wildAt(state.id,clock).filter(a=>legendOpen(a.n));state.seen=record.seen;state.buddy=chartView?0:record.buddy;state.focus=pinned
- state.legends=LEGEND_LADDER.map(([n])=>n);state.humanActor=humanForm(state.buddy)?FORM_ACTOR[state.buddy]:null
+ state.legends=LEGEND_LADDER.map(([n])=>n);state.humanForm=humanForm(state.buddy)
  updateTravel(state,clock);state.showMap=!folded
  unproject=render(g,state,images,zoom,clock,folded?0:markers,found)
  if(state.mini){
@@ -438,7 +452,7 @@ function frame(t){
  const x=has('ArrowRight','KeyD')-has('ArrowLeft','KeyA')||axis[0],y=has('ArrowDown','KeyS')-has('ArrowUp','KeyW')||axis[1]
  while(dt>0){let u=Math.min(dt,1/90);state.tick(u,x,y,has('ShiftLeft','ShiftRight'));dt-=u}
  portalStep()
- paint();walkSound();trackBuddy(elapsed)
+ paint();walkSound();trackBuddy(elapsed);momentIdle(elapsed)
  }
  requestAnimationFrame(frame)
 }

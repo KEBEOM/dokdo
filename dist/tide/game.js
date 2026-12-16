@@ -121,12 +121,30 @@ function miniSurface(c,w,img,cam,aw,ah,radius){
 const pointTag=(dest,done)=>dest?'(이동) ':done?'(조사 완료) ':'(조사) '
 // v3.02 이동 포탈: 걷는 장면(land·room·pier)의 이동 지점. 발밑 타원 고리, 대원 키에 맞춘 크기. 사람·우산몬보다 먼저(아래) 그린다.
 function portalSize(f,y){return actorHeight(f,y)*.3}
+// v3.04 가까이 모인 이동 지점은 포탈 하나(갈림길)로 묶는다. 들어서면 갈 곳을 고르는 창이 열린다. 배 타는 곳은 따로.
+const portalCache=new Map(),PORTAL_JOIN=260
+const shipGate=(id,d)=>(d==='dokdo'&&['dodong','deck','cabin'].includes(id))||(d==='dodong'&&id==='dokdo')
+function portalGroups(f,id){
+ if(portalCache.has(id))return portalCache.get(id)
+ const pts=f.points.map((p,i)=>[p,i]).filter(([p])=>p[4]),left=new Set(pts.map(x=>x[1])),groups=[]
+ for(const [p,i] of pts){
+  if(!left.has(i))continue
+  const g=[i];left.delete(i)
+  if(!shipGate(id,p[4]))for(const [q,j] of pts){if(left.has(j)&&!shipGate(id,q[4])&&g.every(k=>Math.hypot(f.points[k][0]-q[0],f.points[k][1]-q[1])<PORTAL_JOIN)){g.push(j);left.delete(j)}}
+  const cx=g.reduce((s,k)=>s+f.points[k][0],0)/g.length,cy=g.reduce((s,k)=>s+f.points[k][1],0)/g.length
+  const lead=g.slice().sort((a,b)=>Math.hypot(f.points[a][0]-cx,f.points[a][1]-cy)-Math.hypot(f.points[b][0]-cx,f.points[b][1]-cy))[0]
+  groups.push({lead,members:g})
+ }
+ const of={};for(const g of groups)for(const k of g.members)of[k]=g
+ const out={groups,of};portalCache.set(id,out);return out
+}
+const portalLead=(f,id,i)=>{const g=portalGroups(f,id).of[i];return !g||g.lead===i}
 function drawPortals(ctx,w,cam,t){
  const {f,id}=w
  if(!['land','room','pier'].includes(f.type)||w.noCursor)return
  const {z,Z}=cam
  f.points.forEach(([a,b,title,desc,dest],i)=>{
-  if(!dest)return
+  if(!dest||!portalLead(f,id,i))return
   const R=portalSize(f,b),rx=R*z/Z,ry=R*.42,pulse=.5+.5*Math.sin(t*3.2+i)
   ctx.save();ctx.translate(Math.round(a),Math.round(b))
   ctx.fillStyle='rgba(255,214,92,'+(.16+.14*pulse)+')';ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,7);ctx.fill()
@@ -136,7 +154,7 @@ function drawPortals(ctx,w,cam,t){
   ctx.restore()
  })
 }
-function routeLabels(c,w,camera,mode,found){
+function routeLabels(c,w,camera,mode,found,t=0){
  const {f,id,me}=w,{x,y,Z,z}=camera
  w.labels=[]
  if(!mode||f.type==='chart'||w.noCursor)return
@@ -162,9 +180,11 @@ function routeLabels(c,w,camera,mode,found){
  c.textBaseline='middle';c.textAlign='left'
  const all=f.points.map(([a,b,title,desc,dest],i)=>{
   const [u,v]=screen(a,b),dist=Math.hypot((a-me.x)*Z,(b-me.y)*z)/px
-  const ship=(dest==='dokdo'&&['dodong','deck','cabin'].includes(id))||(dest==='dodong'&&id==='dokdo')
-  return {u,v,i,title,dest,dist,ship}
- }).filter(p=>p.u>=8&&p.u<=W-8&&p.v>=8&&p.v<=H-8)
+  const ship=shipGate(id,dest)
+  const grp=dest&&['land','room','pier'].includes(f.type)?portalGroups(f,id).of[i]:null
+  if(grp&&grp.members.length>1)title='갈림길 · '+grp.members.map(k=>f.points[k][2]).slice(0,2).join('·')+(grp.members.length>2?' 외 '+(grp.members.length-2)+'곳':'')
+  return {u,v,i,title,dest,dist,ship,hide:grp&&grp.lead!==i}
+ }).filter(p=>!p.hide&&p.u>=8&&p.u<=W-8&&p.v>=8&&p.v<=H-8)
  .sort((a,b)=>a.dist-b.dist)
  // v3.02 걷는 장면의 이동 지점은 땅 위 포탈로 보여 준다. 이름표는 대원이 포탈 가까이 왔을 때만(전체 표시 H 제외) 붙여 겹침을 줄인다.
  const field=['land','room','pier'].includes(f.type),near=actorHeight(f,me.y)*z/px*2.3
@@ -181,20 +201,21 @@ function routeLabels(c,w,camera,mode,found){
   const wi=tw+height+16
   const centered=clamp(Math.round(u-wi/2),7,W-wi-7)
   const lift=field&&dest?Math.round(actorHeight(f,me.y)*z/px*.18):0
-  const choices=[[centered,v-height-25-lift],[centered,v+20],[u-wi-27,v-height/2],[u+27,v-height/2],[centered,v-height-55],[centered,v+50]]
+  // v3.04 이름표는 선으로 잇지 않고 지점 바로 위에 떠 있어요(가리면 조금 더 위, 그래도 가리면 아래)
+  const bob=Math.round(Math.sin(t*2.4+i)*1.5)
+  const choices=[[centered,v-height-14-lift+bob],[centered,v-height-44-lift+bob],[centered,v+16+bob]]
   const eligible=([a,b])=>a>=5&&a+wi<W-4&&b>(mini?50:60)&&b+height<H-(mini?55:66)&&!(a+wi>W-63&&b<174)
   const suitable=choices.filter(eligible)
   const box=suitable.find(([a,b])=>!collides(a,b,wi,height))
   if(!box)continue
   let [a,b]=box.map(Math.round)
   const tint=dest?'#ffc94d':done?'#c9dcdf':'#66f3d9',fg='#092944'
-  const cx=clamp(u,a+8,a+wi-8),cy=clamp(v,b+5,b+height-5)
-  c.beginPath();c.moveTo(u,v);c.lineTo(cx,cy);c.lineWidth=4;c.strokeStyle=fg;c.stroke()
-  c.lineWidth=2;c.strokeStyle=tint;c.stroke()
-  c.fillStyle=fg;c.fillRect(u-5,v-5,10,10);c.fillStyle=tint;c.fillRect(u-3,v-3,6,6)
+  const above=b<v,tx=clamp(u,a+12,a+wi-12)
   const rect=(l,t,width,h,col)=>{c.fillStyle=col;c.fillRect(l+4,t,width-8,h);c.fillRect(l,t+4,width,h-8);c.fillRect(l+2,t+2,width-4,h-4)}
   rect(a-2,b-2,wi+4,height+6,'#001e36')
   rect(a,b,wi,height,tint);rect(a+2,b+2,wi-4,height-4,'#0a324a')
+  // 말풍선 꼬리: 지점 쪽으로 짧게
+  for(let k=0;k<6;k++){const yy=above?b+height+1+k:b-2-k;c.fillStyle='#001e36';c.fillRect(tx-7+k,yy,14-2*k,1);if(k<4){c.fillStyle=tint;c.fillRect(tx-5+k,yy,10-2*k,1)}}
   const ix=a+Math.round(height/2),iy=b+Math.round(height/2)
   c.fillStyle=tint
   if(ship){
@@ -346,7 +367,7 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
  ctx.restore()
  w.view=cam;w.mini=null
  if(w.showMap&&!w.noCursor)positionMap(ctx,w,images[id],cam)
- routeLabels(ctx,w,cam,markers,found)
+ routeLabels(ctx,w,cam,markers,found,t)
  const inverse=(u,v)=>[(x+u)/Z,(y+v)/z]
  inverse.toScreen=(a,b)=>[a*Z-x,b*z-y]
  return inverse

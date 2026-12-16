@@ -16,6 +16,26 @@ const snippets=[
  ['century','백한 번째 사진','우산몬 도감 100종 촬영하기','collection']
 ]
 const momentBy=Object.fromEntries(snippets.map(([key,title,hint,art],i)=>[key,{key,title,hint,art,index:i+1}]))
+function momentLead(key,{place,name,sent,reconstructed}){
+ const jong=w=>{const c=w.charCodeAt(w.length-1)-44032;return c>=0&&c<11172&&c%28>0},eul=w=>w+(jong(w)?'을':'를'),gwa=w=>w+(jong(w)?'과':'와')
+ const leads={
+  shutter:[place,reconstructed?'수첩을 넘기다 첫 장에서 손이 멈췄다. 처음 셔터를 누르던 그날이 떠올랐다.':'처음으로 카메라를 들어 '+eul(name)+' 화면에 담았다. 옆에서 동료 대원이 숨을 꾹 참고 있었다.'],
+  friend:[place,gwa(name)+' 함께 걷기 시작한 지 얼마 안 되어, 뒤에서 들리는 발소리가 하나 늘어난 걸 알아챘다.'],
+  loupe:['김 박사의 연구소','이야기를 마치자 박사님이 서랍에서 커다란 돋보기를 꺼내 건넸다.'],
+  spray:['봉래폭포','세 단의 폭포를 수첩에 옮겨 그리고 있을 때였다. 손등에 차가운 것이 톡 떨어졌다.'],
+  rise:['내수전 일출전망대','새벽 다섯 시. 아직 하늘이 어두울 때 전망대 난간에 먼저 도착했다.'],
+  depth:['가상 잠수','수중 카메라를 바닷속으로 내려보내자 화면이 온통 파랗게 바뀌었다.'],
+  echo:['행남 해식동굴','동굴 안쪽에서 바다를 들여다보는데, 파도 소리가 조금 이상하게 들렸다.'],
+  two:['관찰 수첩','오늘 찍은 사진을 정리하다가 같은 우산몬 사진 두 장이 나란히 놓였다.'],
+  seal:['가제바위','바위 위에는 아무도 없었다. 김 박사님이 가방에서 오래된 자료를 꺼내 펼쳤다.'],
+  mail:['마을 우체국','풍경 엽서를 살펴보고 있는데, 우편 배달원이 동그란 도장을 하나 꺼냈다.'],
+  homeward:['울릉도행 배 안','배가 독도를 떠나자 창밖의 두 섬이 점점 작아졌다.'],
+  desk:['섬마을 교실',sent?'하늘이에게 답장을 보내고 며칠 뒤, 섬마을 교실에 들렀다.':'섬마을 교실에 들렀다.'],
+  award:['김 박사의 연구소','여섯 번째 도장을 받던 날, 김 박사님이 수첩을 천천히 넘겨 보았다.'],
+  century:[place,'도감의 마지막 칸이 채워졌다. 카메라를 내리려는데 동료 대원이 고개를 갸웃했다.']
+ }
+ return leads[key]||[place,'그때였다.']
+}
 function sideScript(key,mem){
  const {n=67,id='dodong',sent=false}=mem,name=facts(n).name
  const other='동료 대원',me='나',prof='김 박사'
@@ -82,7 +102,9 @@ function sideScript(key,mem){
   [me,'그대로가 좋아. 하나, 둘, 셋!','focus']]
  }
  if(key==='shutter'&&mem.reconstructed)scripts.shutter[2][1]='수첩에서 다시 만난 '+name+'! 그런데 방금 네 배에서 꼬르륵 소리 났지?'
- return scripts[key].map(([say,s,art])=>[art||momentBy[key].art,say,s])
+ // v3.04 장면마다 첫 줄은 ‘어디서, 무엇을 하다가’를 알려 주는 해설(갑자기 시작하지 않게)
+ const place=FIELDS[id]?.title||'울릉도',lead=momentLead(key,{place,name,sent,reconstructed:mem.reconstructed})
+ return [[momentBy[key].art,lead[0],lead[1]],...scripts[key].map(([say,s,art])=>[art||momentBy[key].art,say,s])]
 }
 function drawMoment(c,A,ep,art,t){
  const mem=ep.mem,n=mem.n||67,id=mem.id||'dodong'
@@ -195,8 +217,17 @@ function unlockMoments(keys,extra={},resume=null,silent=false){
   if(!movie&&!resume)note('추억 앨범에 담았다!　'+momentBy[pending[0]].title)
   return false
  }
+ // v3.04 걷는 중이면 바로 끊지 않고, 멈춰 선 뒤 잠깐 있다가 장면이 열려요
+ if(!resume&&(state.me.moving||state.target())){momentWait={key:pending[0],still:0};note('✦ 추억 장면이 기다리고 있어요. 잠깐 멈춰 서 보세요.');return false}
  openMoment(pending[0],false,resume)
  return true
+}
+let momentWait=null
+function momentIdle(dt){
+ if(!momentWait)return
+ if(movie||panel.open||busy||titleOpen||state.me.moving||state.target()){momentWait.still=0;return}
+ momentWait.still+=dt
+ if(momentWait.still>.9){const k=momentWait.key;momentWait=null;if(record.moments[k]&&!record.moments[k].watched)openMoment(k)}
 }
 function crossSea(n){
  const ul=record.coasts.울릉도[n],dk=record.coasts.독도[n]

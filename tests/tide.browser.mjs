@@ -69,15 +69,14 @@ async function run(kind) {
   let moved = 0; for (let i = 0; i < logo.length; i += 3) if (Math.max(Math.abs(logo[i] - logo2[i]), Math.abs(logo[i + 1] - logo2[i + 1]), Math.abs(logo[i + 2] - logo2[i + 2])) > 12) moved++;
   r.title = { moving: true, buttonsFixed: true, logoFixed: moved / logoN < .002, logoSamples: logoN, logoChanged: moved };
   assert(r.title.logoFixed, '로고가 흔들려요');
-  await tap('#change'); await wait(700); await shot('01-title-voyage');
-  const altMoving = await ev(() => altArt);
+  // v3.04 타이틀 그림은 하나로 고정, 처음 시작할 때는 ‘새로 시작’ 단추가 없어요
+  r.title.newHidden = await ev(() => document.getElementById('change').hidden);
   // v1.6 타이틀 ‘♫ 음악 듣기’ → 소리 설정 창(배경음악·환경음·효과음 따로)
   await tap('#listen'); await wait(400);
   r.title.music = await ev(() => ({ sound, mixer: panel.classList.contains('mixer'), sliders: document.querySelectorAll('#content input[type=range]').length, song: score.currentMusic?.() || null }));
   await shot('01-title-mixer');
   await ev(() => closePanel()); await wait(100);
-  await tap('#change'); await wait(300);
-  assert(altMoving, '그림 바꾸기');
+  assert(r.title.newHidden, '처음 시작인데 새로 시작 단추가 보여요');
 
   // 대원 선택: 두 명만
   await tap('#team'); await wait(200);
@@ -104,8 +103,10 @@ async function run(kind) {
   await wait(300);
   r.portal = { labels: await ev(() => state.labels.map(l => l.name)) };
   assert(r.portal.labels.length && r.portal.labels.every(n => /^\((이동|조사|조사 완료)\) /.test(n)), JSON.stringify(r.portal.labels));
-  const gateI = await ev(() => { const f = state.f, me = state.me; let best = -1, d = 1e9; f.points.forEach(([a, b, , , dest], i) => { if (dest && dest !== 'dokdo') { const t = Math.hypot(a - me.x, b - me.y); if (t < d) { d = t; best = i; } } }); return best; });
-  const gate = await page.evaluate(i => { const [a, b, title] = state.f.points[i]; const R = portalSize(state.f, b); const [x, y] = state.grid.nearby(a, b + R * 1.6); state.me.x = x; state.me.y = y; return { title, a, b, from: [x, y] }; }, gateI);
+  const gateI = await ev(() => { const f = state.f, me = state.me; let best = -1, d = 1e9; f.points.forEach(([a, b, , , dest], i) => { if (dest && dest !== 'dokdo' && portalLead(f, state.id, i)) { const t = Math.hypot(a - me.x, b - me.y); if (t < d) { d = t; best = i; } } }); return best; });
+  const gate = await page.evaluate(i => { const [a, b, t0] = state.f.points[i], g = portalGroups(state.f, state.id).of[i], title = g.members.length > 1 ? '갈림길 · 어디로 갈까요?' : t0; const R = portalSize(state.f, b); const [x, y] = state.grid.nearby(a, b + R * 1.6); state.me.x = x; state.me.y = y; return { title, a, b, from: [x, y] }; }, gateI);
+  r.portal.rings = await ev(() => portalGroups(state.f, state.id).groups.length);
+  assert(r.portal.rings <= 7, '포탈이 너무 많아요 ' + r.portal.rings);
   await wait(200); await shot('09-portal');
   await page.keyboard.down('ArrowUp'); await until(() => panel.open, 4000).catch(() => {}); await page.keyboard.up('ArrowUp');
   r.portal.walkIn = await ev(() => panel.open && document.getElementById('heading').textContent);
@@ -243,6 +244,8 @@ async function run(kind) {
   // v3.02 동도 부두 위쪽 비스듬한 통로와 왼쪽 위 부두까지 걸어가기(돌계단으로 동도 위에는 못 올라가요)
   // 부두 오른쪽에서 왼쪽 위 부두를 눌러 걸어가기: 지나가는 길의 포탈(동도 위쪽 관찰·동도 지형도)에서 멈추지 않아야 해요
   r.collision.cardsWhileWalking = await ev(() => panel.open ? document.getElementById('heading').textContent : null); await ev(() => closePanel());
+  // 멈춰 서면 열리는 추억 장면(v3.04)이 걷기 시험을 가로막지 않게 미리 보고 닫아요
+  await ev(() => { if (momentWait) { const k = momentWait.key; momentWait = null; record.moments[k].watched = true; } closePanel(); });
   await ev(() => { const [x, y] = state.grid.nearby(1120, 600); state.me.x = x; state.me.y = y; state.snapCamera = true; }); await wait(300);
   r.collision.walkway = await ev(() => state.go(300, 440) > 0);
   await until(() => Math.hypot(state.me.x - 300, state.me.y - 440) < 12 || panel.open, 15000).catch(() => {});
@@ -319,14 +322,14 @@ async function run(kind) {
   await ev(() => { record.care[70] = { pet: 6, talk: 6, feed: 4, last: Date.now() }; });
   r.v303.ready = await ev(() => formReady(70));
   await ev(() => { setForm(70, true); paint(); }); await wait(600);
-  r.v303.human = await ev(() => ({ form: humanForm(70), actor: state.humanActor }));
+  r.v303.human = await ev(() => ({ form: humanForm(70), actor: state.humanForm }));
   await shot('11-form-human');
   await ev(() => closePanel()); await page.keyboard.press('KeyR'); await wait(400);
   r.v303.talk = await ev(() => ({ heading: document.getElementById('heading').textContent, text: activeCard?.options.text || '' }));
   await shot('11-form-talk');
   await ev(() => { setForm(70, false); closePanel(); record.buddy = 0; }); await wait(100);
   await page.evaluate(k => { record.buddy = k.buddy; state.follow = k.follow; paint(); }, keep);
-  assert(r.v303.formLocked.length && r.v303.formLocked.every(b => b.d) && r.v303.ready && r.v303.human.form && r.v303.human.actor === 10 && /사람 모습/.test(r.v303.talk.heading) && /뿔쇠오리/.test(r.v303.talk.text), JSON.stringify(r.v303));
+  assert(r.v303.formLocked.length && r.v303.formLocked.every(b => b.d) && r.v303.ready && r.v303.human.form && r.v303.human.actor === true && /사람 모습/.test(r.v303.talk.heading) && /뿔쇠오리/.test(r.v303.talk.text), JSON.stringify(r.v303));
   // v3.03 만남 자리: 걸을 수 없는 곳의 우산몬도 길 위 가장 가까운 자리에서 만나요
   await ev(() => move('dodong')); await until(() => state.id === 'dodong' && !busy, 6000); await ev(() => closePanel()); await wait(300);
   r.v303.meet = await ev(() => state.animals.map(a => { const [x, y] = meetSpot(a); return { n: a.n, off: !state.grid.ok(a.x, a.y), ok: state.grid.ok(x, y) }; }));
@@ -335,11 +338,11 @@ async function run(kind) {
   if (off) { await wait(150); await page.keyboard.press('Space'); await wait(300); r.v303.meetSpace = await ev(() => panel.open && document.getElementById('heading').textContent); await ev(() => closePanel()); }
   // v3.03 봉래폭포 왼쪽 돌계단 오르기
   await ev(() => move('bongnae')); await until(() => state.id === 'bongnae' && !busy, 6000); await ev(() => closePanel()); await wait(300);
-  r.v303.stairs = await ev(() => state.go(150, 520) > 0);
-  await until(() => Math.hypot(state.me.x - 150, state.me.y - 520) < 14, 15000).catch(() => {});
+  r.v303.stairs = await ev(() => state.go(100, 560) > 0);
+  await until(() => Math.hypot(state.me.x - 100, state.me.y - 560) < 14, 15000).catch(() => {});
   r.v303.stairsAt = await ev(() => [Math.round(state.me.x), Math.round(state.me.y)]);
   await shot('11-bongnae-stairs');
-  assert(r.v303.stairs && Math.hypot(r.v303.stairsAt[0] - 150, r.v303.stairsAt[1] - 520) < 16, JSON.stringify(r.v303.stairsAt));
+  assert(r.v303.stairs && Math.hypot(r.v303.stairsAt[0] - 100, r.v303.stairsAt[1] - 560) < 16, JSON.stringify(r.v303.stairsAt));
   await ev(() => move('dokdo')); await until(() => state.id === 'dokdo' && !busy, 6000); await ev(() => closePanel()); await wait(300);
 
   // 7 컷씬·추억 앨범: 열린 장면 다시 보기, 자동 재생 설정

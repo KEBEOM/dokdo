@@ -10,9 +10,11 @@ function storyLines(ch,n=67,id='dokdo'){
   ['paper','하늘이의 편지','진짜 거기 사는지 모르겠거든요. 제가 뭘 그려 넣으면 좋을까요?'],
   ['skyLetter','나','여기 봐요. 지우개로 얼마나 문질렀는지 종이가 다 얇아졌어요.'],
   ['skyLetter','김 박사','그럼 우리가 독도에 가서 직접 찾아보자. 하늘이가 그림을 마칠 수 있게 사진 한 장을 보내 주는 거야.'],
-  ['skyLetter','나','저기 갈매기부터 찍어 볼까? 카메라를 내려놓고 기다리면 먼저 인사하러 올지도 몰라.']
+  ['skyLetter','김 박사','독도행 배는 바다 날씨를 보고 떠나. 그동안 울릉도에서 우산몬을 만나는 법부터 연습해 두렴. 나는 부두 앞 연구소에 있을게.'],
+  ['skyLetter','나','네! 저기 갈매기부터 찍어 볼까? 카메라를 내려놓고 기다리면 먼저 인사하러 올지도 몰라.']
  ],
  [
+  ['uiAlt','두 시간쯤 뒤 · 독도 앞바다','배가 속도를 늦추자 창밖으로 두 개의 바위섬이 천천히 다가왔다. 하늘이의 편지를 다시 꺼내 들었다.'],
   ['uiAlt','나','저기다! 하늘이가 그린 그림이랑 똑같아. 그런데… 멀리선 정말 바위밖에 안 보이네.'],
   ['uiMain','동료 대원','어? 저기 하얀 바위가 움직여! 아니, 저건…'],
   ['uiMain','나','갈매기다! 하늘이가 새를 지운 자리가 바로 저기였는데.'],
@@ -22,7 +24,8 @@ function storyLines(ch,n=67,id='dokdo'){
  [
   ['reply','나','하늘아, 네 그림에 초대하고 싶은 친구를 찾았어. 이름은 ‘'+m.name+'’!'],
   ['reply','관찰 수첩 · '+m.name,detail],
-  ['skySchool','며칠 뒤 · 2학년 교실','하늘이는 사진을 그림 옆에 놓고, 필통에서 제일 뾰족한 연필을 꺼냈다.'],
+  ['reply','나','엽서 뒤에 우리가 어디서 만났는지도 적었어. 이제 우체통에 넣으면 돼.'],
+  ['skySchool','며칠 뒤 · 2학년 교실','엽서가 도착한 날, 하늘이는 사진을 그림 옆에 놓고 필통에서 제일 뾰족한 연필을 꺼냈다.'],
   ['skySchool','하늘이','여기 봐! 내가 그린 '+m.name+'! 가만, 다른 친구들은 어디에 그려 주지?'],
   ['skySchool','하늘이의 답장','탐험대 여러분, 오늘은 지우개를 한 번도 안 썼어요. 대신 종이를 한 장 더 붙였어요!']
  ]
@@ -180,7 +183,7 @@ function nextBeat(delta){
  if(!movie)return
  if(movie.i+delta>=movie.lines.length)return endMovie()
  movie.i=Math.max(0,movie.i+delta);movie.age=0;filmPaint(true)
- if(sound){if(movie.ch===2&&movie.i===2)score.jingle('join');else score.sfx('talk')}
+ if(sound){if(movie.ch===2&&movie.i===3)score.jingle('join');else score.sfx('talk')}
 }
 function endMovie(){
  if(!movie)return

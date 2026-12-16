@@ -53,9 +53,12 @@ function drawCover(c,art,logo,options={}){
   lettering(c,label,x+w/2,y+h/2-4,(main?36:26)*(tall?1.3:1),main?ink:cream,'center',w-48)
   if(main){glint(c,x+41,y+h/2,10,'#b75910');glint(c,x+w-41,y+h/2,10,'#b75910')}
  })
+ // v3.04 ‘그림 바꾸기’ 대신, 이어 하기 기록이 있을 때만 ‘새로 시작’
  const change=tall?[252,1192,264,82]:[1198,24,176,58], [x,y,w,h]=change
- tileBox(c,x,y,w,h,11,'#053055db')
- lettering(c,'↔  그림 바꾸기',x+w/2,y+h/2-2,tall?30:22,cream,'center',w-18)
+ if(options.resume){
+  tileBox(c,x,y,w,h,11,'#053055db')
+  lettering(c,'↺  새로 시작',x+w/2,y+h/2-2,tall?30:22,cream,'center',w-18)
+ }
  return [...action,change]
 }
 function beacon(c,x,y,s){

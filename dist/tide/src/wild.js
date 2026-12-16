@@ -44,20 +44,20 @@ function wildlife(c,w,images,r,t){
   }
   // v3.03 전설의 우산몬: 은은한 금빛 기운
   if(w.legends?.includes(n)){c.save();c.globalAlpha=.32+.18*Math.sin(t*2.2+n);c.fillStyle='#ffe27a';c.beginPath();c.ellipse(0,-size*.45,size*.62,size*.62,0,0,7);c.fill();c.restore()}
-  dot(c,images.wild,n,0,0,size,p.flip,Math.sin(t*2+n)>.5)
+  dot(c,images.wild,n,0,0,size,p.flip)
   if(!w.seen?.[n]&&Math.sin(t*1.8+n*3.68)>.52)glint(c,Math.round(size*.37),Math.round(-size*.86),Math.min(6,size*.2),'#fff5a1')
   c.restore()
  }
- if(w.buddy&&w.follow&&w.humanActor!=null&&images['c'+w.humanActor]){
-  // v3.03 사람 모습(폼 체인지): 인물 시트로 걷고, 발밑에 금빛 고리
-  const p=w.follow,s=actorHeight(w.f,p.y),moving=Math.hypot(p.x-(p.lx??p.x),p.y-(p.ly??p.y))>.15,d=p.flip?2:1,sheet=images['c'+w.humanActor],a=Math.round(p.x),b=Math.round(p.y)
+ if(w.buddy&&w.follow&&w.humanForm){
+  // v3.04 사람 모습(폼 체인지): 전설마다 따로 그려진 사람 모습 도트(dots.png의 -2 칸), 발밑에 금빛 고리
+  const p=w.follow,s=actorHeight(w.f,p.y)*.9,moving=Math.hypot(p.x-(p.lx??p.x),p.y-(p.ly??p.y))>.15,a=Math.round(p.x),b=Math.round(p.y)
   p.lx=p.x;p.ly=p.y;p.gait=(p.gait||0)+(moving?.35:0)
+  const bob=moving?Math.round(Math.abs(Math.sin(p.gait*1.6))*s*.03):0
   c.save();c.translate(a,b);c.scale(r,1)
-  c.fillStyle='rgba(34,28,53,.28)';c.beginPath();c.ellipse(3,-3,s*.213,s*.057,0,0,7);c.fill()
+  c.fillStyle='rgba(34,28,53,.28)';c.beginPath();c.ellipse(2,-2,s*.2,s*.055,0,0,7);c.fill()
   c.strokeStyle='rgba(255,214,92,'+(.45+.25*Math.sin(t*3))+')';c.lineWidth=2.5;c.beginPath();c.ellipse(0,-2,s*.26,s*.08,0,0,7);c.stroke()
-  if(moving){const pose=sideFrame(sheet,w.humanActor,d,Math.floor(p.gait));c.drawImage(pose,-s/2,-Math.round(184*s/192),s,s)}
-  else c.drawImage(sheet,0,d*192,192,192,-s/2,-Math.round(184*s/192),s,s)
-  if(Math.sin(t*2.6)>.4)glint(c,Math.round(s*.28),Math.round(-s*.9),Math.max(3,s*.05),'#fff5a1')
+  dot(c,images.wild,w.buddy,0,-bob,s,p.flip,true)
+  if(Math.sin(t*2.6)>.4)glint(c,Math.round(s*.24),Math.round(-s*.9),Math.max(3,s*.05),'#fff5a1')
   c.restore()
  }else if(w.buddy&&w.follow){
   const p=w.follow,h=Math.round(p.size)
@@ -66,7 +66,7 @@ function wildlife(c,w,images,r,t){
   if((w.buddy>=34&&w.buddy<=66)!==(w.f.type==='dive')){
    c.beginPath();c.arc(0,-h*.5-(p.hop||0),h*.66,0,Math.PI*2);c.fillStyle='#89f2ff55';c.fill();c.strokeStyle='#d9ffffcd';c.lineWidth=1.8;c.stroke()
   }
-  dot(c,images.wild,w.buddy,0,-Math.round(p.hop||0),h,p.flip,Math.sin(t*2+w.buddy)>.5);c.restore()
+  dot(c,images.wild,w.buddy,0,-Math.round(p.hop||0),h,p.flip);c.restore()
  }
 }
 // 함께 가기를 누른 개체의 현재 좌표를 이어받는다.

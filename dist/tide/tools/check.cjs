@@ -102,6 +102,7 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
  assert(app.state().follow.x!==original.x&&!app.state().animals.some(a=>a.n===67))
  app.state().walkedTogether=4.1
  for(let i=0;i<3&&!app.movie();i++){let k=i%2?'ArrowRight':'ArrowLeft';emit(k);step(22);ev.keyup({code:k})}
+ for(let i=0;i<120&&!app.movie();i++)step() // v3.04 멈춰 선 뒤 열려요
  assert.equal(app.movie()?.key,'friend');emit('Space');snap(app.movie().cv,'together');emit('Escape')
  assert.equal(app.record.moments.friend.n,67);assert(!els.panel.open)
  els.localMap.onclick();assert(els.panel.open);assert(els.heading.textContent.includes('도동항'));app.closePanel()
@@ -135,7 +136,7 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
  assert(document.body.children.at(-1).download.includes('엽서'))
  app.closePanel();await app.previewReply(67,'dokdo',true);assert.equal(app.movie().i,0);emit('Escape');app.closePanel()
  assert.equal(JSON.parse(store['usan-journey-01']).story.sent.n,67);checks.ending=true;checks.postcard=true
- app.inspect(1);await els.content.children.at(-1).onclick();assert.equal(app.state().id,'seodo')
+ app.inspect(1,true);await els.content.children.at(-1).onclick();assert.equal(app.state().id,'seodo')
  app.goBack();await arrived('dokdo')
  app.chart();for(let i=0;i<5;i++)app.atlas(i);app.journal();app.closePanel()
  els.zoom.onclick();assert(!els.distance.hidden)
@@ -207,8 +208,8 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
  app.closePanel();app.record.quiet=false
  await app.setScene('naesu');assert(!app.movie())
  await app.setScene('dodong');app.observe(67);els.content.children[1].children[0].onclick();assert(!app.movie());app.closePanel()
- assert.notEqual(app.sideScript('mail',{sent:true})[1][2],app.sideScript('mail',{sent:false})[1][2])
- assert.notEqual(app.sideScript('homeward',{sent:true})[2][2],app.sideScript('homeward',{sent:false})[2][2])
+ assert.notEqual(app.sideScript('mail',{sent:true})[2][2],app.sideScript('mail',{sent:false})[2][2])
+ assert.notEqual(app.sideScript('homeward',{sent:true})[3][2],app.sideScript('homeward',{sent:false})[3][2])
  app.saveLog()
  app.record.moments={};app.record.coasts={};app.record.friends={}
  app.mergeLog(JSON.parse(decodeURIComponent(document.body.children.at(-1).href.split(',')[1])))

@@ -66,7 +66,7 @@ function paintGreeting(e,A){
  shadow(hero,303,72);shadow(animal,301,extent*.38);c.imageSmoothingEnabled=false
  if(walking)c.drawImage(sideFrame(A['c'+actor],actor,1,Math.floor(time*9)%8),Math.round(hero-135),Math.round(49-walk*.36),270,270)
  else c.drawImage(A['c'+actor],0,(step===2?1:2)*192,192,192,Math.round(hero-135),49,270,270)
- dot(c,A.wild,n,animal,by,extent,[7,16,21,22,23,31,32,33].includes(n),Math.sin(time*3)>.43)
+ dot(c,A.wild,n,animal,by,extent,[7,16,21,22,23,31,32,33].includes(n))
  const cue=step===0?'?':step===1?'…':'♥'
  const y=by-extent-43+Math.sin(time*4)*4
  tileBox(c,animal-27,y-26,54,49,11,ink);tileBox(c,animal-24,y-23,48,43,8,cream)

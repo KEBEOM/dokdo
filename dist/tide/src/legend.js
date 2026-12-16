@@ -1,12 +1,11 @@
 // 독도 탐험대 v3.03 전설의 우산몬(천연기념물 7종)
 // · 등장 조건: 도감 사진 수가 늘어날수록 한 종씩 소식이 열린다(이미 찍었거나 동행 중인 종은 늘 보인다). 강치(100)는 옛 기록이라 따로 다룬다.
 // · 폼 체인지: 동행 중인 전설의 우산몬과 교감해 하트가 4개 이상이 되면 ‘사람 모습’으로 바꿀 수 있다.
-//   사람 모습 그림은 장면에 나오지 않는 인물 시트(7장)를 쓴다. 말을 걸면 자기 이야기를 들려준다.
+//   사람 모습 그림은 전설마다 따로 그려진 도트(dots.png의 ‘-2’ 칸)를 쓴다. 말을 걸면 자기 이야기를 들려준다.
 //   대사의 사실은 data/species.json(생김새·사는 곳·독도·보호 등급)에서 가져왔고, 말투만 창작이다.
 const LEGEND_LADDER=[[68,10],[72,16],[70,22],[71,28],[75,34],[76,40],[18,46]]
 const isLegend=n=>LEGEND_LADDER.some(([m])=>m===n)
 const legendNeed=n=>LEGEND_LADDER.find(([m])=>m===n)?.[1]||0
-const FORM_ACTOR={68:26,72:29,70:10,71:28,75:31,76:30,18:27}
 const FORM_LEVEL=4
 record.forms??={};record.legendNews??=[]
 function legendOpen(n){
@@ -53,12 +52,19 @@ const LEGEND_LINES={
  76:['반가워, 흑두루미야. 먼 길을 날아왔어.','몸은 회흑색이고 목은 하얘. 겨울을 나러 우리나라에 와.','원래는 논과 습지에서 쉬어. 독도 생물종 목록에도 내 이름이 있어.','천연기념물이면서 멸종위기 야생생물 Ⅱ급이야. 쉬는 곳을 지켜 주면 해마다 다시 올게.'],
  18:['놀랐지? 나는 동도 절벽의 사철나무야.','겨울에도 내 잎은 푸르고 두꺼워. 가을이 되면 주황 열매가 열려.','바닷가 바위 비탈에 뿌리를 내리고, 동도 절벽에서 100년 넘게 바닷바람을 견뎠어.','그래서 2012년에 천연기념물 ‘독도 사철나무’로 지정됐지. 멀리서 바라봐 주는 게 가장 큰 응원이야.']
 }
+const portraits={}
+function humanPortrait(n){
+ if(portraits[n])return portraits[n]
+ const cv=document.createElement('canvas');cv.width=cv.height=192
+ if(images.wild)dot(cv.getContext('2d'),images.wild,n,96,184,170,false,true)
+ return portraits[n]=cv
+}
 function humanTalk(n,i=0){
  const lines=LEGEND_LINES[n];if(!lines)return visitFriend()
- const actorIx=FORM_ACTOR[n],more=i+1<lines.length,name=facts(n).name+' · 사람 모습'
+ const more=i+1<lines.length,name=facts(n).name+' · 사람 모습'
  if(sound&&!i)score.sfx('talk')
  if(!i){record.care[n]=pastCare(record,n);record.care[n].talk++;remember()}
- card({name,meta:state.f.title+'   ·   '+(i+1)+' / '+lines.length,portrait:images['c'+actorIx],text:lines[i],action:more?'다음':'고마워'},more?()=>humanTalk(n,i+1):()=>{closePanel();note(facts(n).name+' · 이야기를 들려줬어요.')})
+ card({name,meta:state.f.title+'   ·   '+(i+1)+' / '+lines.length,portrait:humanPortrait(n),text:lines[i],action:more?'다음':'고마워'},more?()=>humanTalk(n,i+1):()=>{closePanel();note(facts(n).name+' · 이야기를 들려줬어요.')})
  const row=add('div','','actions extra')
  addAct(row,'우산몬 모습으로',()=>{setForm(n,false);closePanel()})
 }
