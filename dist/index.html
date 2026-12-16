@@ -3657,9 +3657,9 @@ function drawArrivalWalk(k,t,paused){
  const sheet=images['c'+actor],size=46*s,px=x0+(x1-x0)*k
  if(sheet){
   const phase=paused||k>=1?0:Math.floor(t*9)%8
-  const pose=k>=1||paused?null:sideFrame(sheet,actor,1,phase)
+  const pose=k>=1||paused?null:sideFrame(sheet,actor,2,phase) // 2 = 오른쪽을 보고 걷기
   if(pose)c.drawImage(pose,px-size/2,y-size+3*s,size,size)
-  else c.drawImage(sheet,0,192,192,192,px-size/2,y-size+3*s,size,size)
+  else c.drawImage(sheet,0,384,192,192,px-size/2,y-size+3*s,size,size)
  }
 }
 
