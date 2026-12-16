@@ -45,7 +45,7 @@ const run=async()=>{
   global.gc?.()
  }
  assert(report.minPin>84);assert(report.minDoor>=200)
- assert.equal(report.choices,431);assert.equal(report.maps,100)
+ assert.equal(report.choices,433);assert.equal(report.maps,100)
  fs.writeFileSync('checks/guide.json',JSON.stringify(report,null,2));console.log(report)
 }
 eval(header+';('+run.toString()+')().catch(e=>{console.error(e);process.exitCode=1})')

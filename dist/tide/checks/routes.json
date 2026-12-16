@@ -3,8 +3,8 @@
     "total": 100,
     "outbound": 100,
     "return": 100,
-    "points": 431,
-    "pass": 2367,
+    "points": 433,
+    "pass": 2381,
     "fail": 0
   },
   "report": {
@@ -34,8 +34,8 @@
       "errors": []
     },
     "seodo": {
-      "paths": 9,
-      "points": 3,
+      "paths": 16,
+      "points": 4,
       "errors": []
     },
     "light": {
@@ -179,8 +179,8 @@
       "errors": []
     },
     "mulgol": {
-      "paths": 9,
-      "points": 3,
+      "paths": 16,
+      "points": 4,
       "errors": []
     },
     "arch": {

@@ -50,8 +50,8 @@
     "cells": 1447,
     "before": 1447,
     "ratio": 1,
-    "minDoor": 455,
-    "minPoint": 210
+    "minDoor": 205,
+    "minPoint": 148
   },
   "light": {
     "width": 1536,
@@ -311,8 +311,8 @@
     "cells": 10123,
     "before": 10123,
     "ratio": 1,
-    "minDoor": 625,
-    "minPoint": 317
+    "minDoor": 216,
+    "minPoint": 145
   },
   "arch": {
     "width": 2304,

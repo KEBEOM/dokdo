@@ -219,7 +219,7 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
  if(!small){
   assert.equal(Object.keys(app.record.album).length,100)
   assert.equal(app.record.stamps.length,6)
-  assert.equal(app.record.found.length,431)
+  assert.equal(app.record.found.length,433) // v3.12 서도 계단 길 두 곳 추가
   assert.equal(app.record.visits.length,100)
   app.passport();snap(els.content.children[0],'finish');app.closePanel()
   for(const m of app.DATA.species){

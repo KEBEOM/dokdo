@@ -141,7 +141,7 @@ const entrancePlans={
  east:[['선착장 주변','dokdo','whet','buchae'],['등대와 주변 시설','light','guard','heli']],
  west:[['서도 서쪽 바위','gunham','neop']],
  dodong:[['선착장 · 독도행','dokdo','terminal','haengnam'],['버스 정류장','nari','jeodong','sadong','yak'],['마을 골목','home','lane','lab']],
- dokdo:[['서도 관찰','seodo','west'],['동도 관찰','light','east','strata','dsea']],
+ dokdo:[['서도 가는 작은 배','seodo','west'],['동도 관찰','light','east','strata','dsea']],
  jeodong:[['시내버스','dodong','loop','bongnae'],['내수전 방면','naesu','pebble'],['저동 바닷길','drying','breakwater']],
  nari:[['버스 정류장','dodong','cheonbu'],['산길 입구','albong','seongin','terrace']],
  cheonbu:[['해안길','elephant','samseon'],['마을 방면','nari','chusan'],['해중전망대','observatory','usea']],
