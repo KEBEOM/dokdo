@@ -35,6 +35,7 @@ function setupCover(){
   add('p','하늘이의 그림을 완성할 독도 사진을 찍어 주세요. 편지(L)에서 목표를 확인하고 이야기를 다시 볼 수 있어요. 수첩 속 추억 앨범(V)에서 번외 이야기와 여는 방법을 확인해요.')
   add('p','우산몬을 누르면 관찰할 수 있어요. 사진을 찍고 인사하기를 눌러 보세요. 친구가 다가오면 동행을 제안할 수 있어요. 도장을 여섯 개 모으면 기념 엽서가 열려요.')
   add('p','U 소리 설정  ·  C 주변 우산몬  ·  F 도감  ·  J 도장  ·  K 공부 수첩  ·  P 여행 사진  ·  M 지도  ·  H 표시 전환  ·  Esc 닫기')
+  add('p','왼쪽 위 ‘목표’(G)를 누르면 지금 할 일과 다음 할 일이 보여요. (조사) 지점을 살핀 뒤 ‘경치 보기’로 풍경을 감상할 수 있어요.')
   add('p','이동 지점은 바닥의 금빛 고리(포탈)예요. 걸어 들어가면 이동 안내가 열려요. 전망·지형도·잠수 같은 관찰 화면에서는 왼쪽 위 ‘나가기’나 Esc로 걷던 곳에 돌아가요.')
   add('p','공부 수첩(K)에는 독도 공부 8쪽, 확인 문제, 지명 사전, 배움의 기록이 있어요. 탐험 도중 언제든 펼쳐 봐요.')
   add('small','우산몬은 실제 생물에서 상상한 친구들이에요. 게임에 나오는 위치는 실제 서식 기록과 다를 수 있어요.')
@@ -45,6 +46,7 @@ function setupCover(){
   add('small','위쪽 배를 누르면 이 화면으로 돌아와요. 도장 메뉴에서는 탐험 기록을 내보낼 수 있어요.')
   button(hasStarted?'탐험 계속하기':'탐험 시작',begin)
   button('공부 수첩 펼치기',()=>studyBook(),'plain')
+  button('처음부터 다시 하기',restartAsk,'plain')
  }
  $('change').onclick=()=>{altArt=!altArt;try{localStorage.setItem('dokdo-cover',altArt?'voyage':'camera')}catch{}coverPaint()}
  coverShow()
@@ -60,11 +62,12 @@ function card(options,fn){
  show(options.name,'conversation')
  const cv=add('canvas'),go=button(options.action,fn,'')
  go.id='next';go.setAttribute('aria-label',[options.name,options.meta,options.text,options.action].join('. '))
- activeCard={cv,options,fn};cardPaint();go.focus({preventScroll:true})
+ activeCard={cv,options,fn,go};cardPaint();go.focus({preventScroll:true})
 }
 function talk(p,i=0){
  if(!i){p.d=faceDir(state.me.x-p.x,state.me.y-p.y);state.me.d=faceDir(p.x-state.me.x,p.y-state.me.y);p.moving=state.me.moving=false;p.step=state.me.step=0}
  if(sound&&!i)score.sfx('talk');const script=DATA.lines[p.actor];if(!script)return
+ if(!i){record.talked??={};if(!record.talked[p.actor]){record.talked[p.actor]=true;remember()}}
  const more=i+1<script.length
  card({name:DATA.names[p.actor],meta:state.f.title+'   ·   '+(i+1)+' / '+script.length,portrait:images['c'+p.actor],text:script[i],action:more?'다음':'대화 마치기'},more?()=>talk(p,i+1):()=>{closePanel();note(DATA.names[p.actor]+' · 대화를 마쳤다!');if(state.id==='lab'&&p.actor===2)unlockMoments(['loupe'])})
 }
@@ -85,6 +88,7 @@ function nearby(){
  let animal
  for(const a of state.animals||[]){
   let dist=Math.hypot(a.x-state.me.x,a.y-state.me.y)
+  if(walkField()){const [u,v]=meetSpot(a);dist=Math.min(dist,Math.hypot(u-state.me.x,v-state.me.y)+12)}
   if(dist<limit){limit=dist;animal=a}
  }
  return [i,d,person,animal]
@@ -228,6 +232,7 @@ function inspect(i){
  meta='★ '+(ids.every(discoveries)?'새 장소 35곳 관찰 완료!':topics[state.f.topic]+'　'+n+' / '+section.length+(n===section.length?'　관찰 완료!':'　별을 받았어요.'))
  }
  card({name,meta:dest?meta:'✓ 조사 완료  ·  '+meta,text:desc,action:dest?verb:'조사 마치기'},dest?()=>move(dest,true):()=>{closePanel();note(name+obj(name)+' 조사했다!');unlockMoments([key==='post:2'&&'mail',key==='bongnae:1'&&'spray'])})
+ if(!dest&&scenic(i)){const row=el('div','','actions extra');addAct(row,'🔭 경치 보기',()=>viewpoint(i),true);$('content').append(row,activeCard.go)}
 }
 // v3.02 포탈: 누른 자리가 이동 포탈 고리 안인지(걷는 장면만)
 function portalAt(x,y){
@@ -249,7 +254,16 @@ function portalStep(){
  if(fresh!==undefined&&!panel.open&&!busy){state.cancel();halt();inspect(fresh)}
 }
 function visit(i){closePanel();let [x,y]=state.f.points[i];if(Math.hypot(x-state.me.x,y-state.me.y)<61)return inspect(i);state.go(x,y,()=>inspect(i))}
-function use(){if(panel.open)return;let [i,d,p,a]=nearby();if(a)observe(a.n);else if(p)talk(p);else if(d<73)inspect(i);else if(record.buddy&&state.follow)visitFriend();else if(SITES[state.id])creatureList();else journal()}
+// v3.03 우산몬이 물 위·바위처럼 걸을 수 없는 곳에 있으면 가장 가까운 길 위 자리(만남 자리)까지 가서 관찰해요
+const walkField=()=>['land','pier','room'].includes(state.f.type)
+const meetCache=new Map()
+function meetSpot(a){
+ const k=state.id+':'+a.n,c=meetCache.get(k)
+ if(c&&Math.hypot(c.x-a.x,c.y-a.y)<40)return c.at
+ const at=state.grid.ok(a.x,a.y)?[a.x,a.y]:state.grid.nearby(a.x,a.y)
+ meetCache.set(k,{x:a.x,y:a.y,at});return at
+}
+function use(){if(panel.open)return;let [i,d,p,a]=nearby();if(a)observe(a.n);else if(p)talk(p);else if(d<73)inspect(i);else if(record.buddy&&state.follow)meetBuddy();else if(SITES[state.id])creatureList();else journal()}
 function switchMarkers(){
  markers=(markers+1)%3
  note(['표시 숨김','가까운 지점 위주로 표시','전체 지점 표시'][markers])
@@ -384,12 +398,13 @@ function localMap(){
 }
 function paint(){
  const chartView=state.f.type==='chart'
- state.animals=chartView?[]:wildAt(state.id,clock);state.seen=record.seen;state.buddy=chartView?0:record.buddy;state.focus=pinned
+ state.animals=chartView?[]:wildAt(state.id,clock).filter(a=>legendOpen(a.n));state.seen=record.seen;state.buddy=chartView?0:record.buddy;state.focus=pinned
+ state.legends=LEGEND_LADDER.map(([n])=>n);state.humanActor=humanForm(state.buddy)?FORM_ACTOR[state.buddy]:null
  updateTravel(state,clock);state.showMap=!folded
  unproject=render(g,state,images,zoom,clock,folded?0:markers,found)
  if(state.mini){
   const m=state.mini,key=[m.x,m.y,m.width,m.h].join()
-  if(key!==state.miniKey){state.miniKey=key;Object.assign($('localMap').style,{left:m.x+'px',top:m.y+'px',width:m.width+'px',height:m.h+'px'});Object.assign($('exitView').style,{left:m.x+'px',top:(m.y+m.h+10)+'px'})}
+  if(key!==state.miniKey){state.miniKey=key;Object.assign($('localMap').style,{left:m.x+'px',top:m.y+'px',width:m.width+'px',height:m.h+'px'});Object.assign($('sideStack').style,{left:m.x+'px',top:(m.y+m.h+10)+'px'})}
  }
  let [i,d,p,a]=nearby(),s=a?facts(a.n).name+' 관찰':p?DATA.names[p.actor]+' · 대화':d<73?pointTag(state.f.points[i][4],found.has(state.id+':'+i))+state.f.points[i][2]:record.buddy&&state.follow?facts(record.buddy).name+' · 말 걸기':SITES[state.id]?'주변 살피기':'장소 수첩'
  if($('use').textContent!==s)$('use').textContent=s
@@ -414,6 +429,8 @@ function frame(t){
  }
  if(greeting&&panel.open){greeting.age+=dt;greeting.tick+=dt;if(greeting.tick>=.05&&!calmMode){paintGreeting(greeting,images);greeting.tick=0}}
  if(movie){movie.age+=dt;movie.tick+=dt;if(movie.tick>=.1){filmPaint();movie.tick=0}}
+ if(viewing&&!panel.open){viewStep(dt);paint();requestAnimationFrame(frame);return}
+ goalClock+=dt;if(goalClock>.5&&!titleOpen){goalClock=0;updateGoal()}
  if(!titleOpen&&!panel.open&&!busy){
  if(state.me.moving&&Math.floor(clock/3)!==Math.floor((clock+dt)/3))remember()
  const elapsed=dt;clock+=dt
@@ -429,6 +446,7 @@ async function setup(){
  let [id,x,y]=record.started&&story.read&&Array.isArray(record.location)&&Object.hasOwn(FIELDS,record.location[0])?record.location:['dodong']
  await setScene(id,'',Number.isFinite(x)?[x,y]:false);select(record.actor);restoreMoments(record)
  $('letterBtn').onclick=storyBook;updateLetter();$('studyBtn').onclick=()=>studyBook()
+ $('goalChip').onclick=goalBook;$('viewPhoto').onclick=()=>{const keep=viewing;scenery();viewing=keep};$('viewDone').onclick=endView;updateGoal(true)
  $('snap').onclick=scenery;$('dex').onclick=()=>book(true);$('around').onclick=creatureList;$('quest').onclick=passport
  addEventListener('pagehide',remember);addEventListener('blur',remember)
  $('back').onclick=goBack;$('exitView').onclick=exitView
@@ -471,11 +489,13 @@ async function setup(){
   }
   if(e.code==='Escape'&&!$('distance').hidden){viewPanel(false);return}
   if(e.target===$('viewRange')&&e.code.startsWith('Arrow'))return
+  if(viewing&&['Escape','Space','Enter'].includes(e.code)){e.preventDefault();endView();return}
   if(e.code==='Escape'){if(folded)foldScreen();else if(!walkable(state.id)&&exitTarget())exitView();else coverShow();return}
-  if(e.code==='KeyR'&&record.buddy){e.preventDefault();if(!e.repeat)visitFriend();return}
+  if(e.code==='KeyR'&&record.buddy){e.preventDefault();if(!e.repeat)meetBuddy();return}
   if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)memoryHub();return}
   if(e.code==='KeyL'){e.preventDefault();if(!e.repeat)storyBook();return}
   if(e.code==='KeyK'){e.preventDefault();if(!e.repeat)studyBook();return}
+  if(e.code==='KeyG'){e.preventDefault();if(!e.repeat)goalBook();return}
   if(e.code==='KeyT'){e.preventDefault();if(!e.repeat)foldScreen();return}
   if(['KeyC','KeyF','KeyJ','KeyP'].includes(e.code)){e.preventDefault();if(!e.repeat)({KeyC:creatureList,KeyF:()=>book(true),KeyJ:passport,KeyP:scenery})[e.code]();return}
   if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','KeyW','KeyA','KeyS','KeyD','Space','ShiftLeft','ShiftRight','KeyE','KeyQ','KeyN','KeyM','KeyH','KeyB'].includes(e.code)){
@@ -503,7 +523,7 @@ async function setup(){
    let b=canvas.getBoundingClientRect(),[x,y]=unproject((e.clientX-b.left)/b.width*canvas.width,(e.clientY-b.top)/b.height*canvas.height)
    let a=state.f.points.map(([u,v],i)=>[i,Math.hypot((u-x)*state.f.width/state.f.height/1.5,v-y-12)]).sort((p,q)=>p[1]-q[1])[0]
    let tag=state.f.type==='chart'?tags[state.id].findIndex(([u,v])=>Math.abs(x-u)<134&&Math.abs(y-v)<28):-1
-   const npc=npcAt(x,y),animal=hitMonster(x,y),gate=portalAt(x,y);if(animal?.partner)visitFriend();else if(animal)observe(animal.n);else if(npc&&(a[1]>20||touch[3]==null))talk(npc);else if(touch[3]!=null)visit(touch[3]);else if(tag>=0)visit(tag);else if(gate>=0)visit(gate);else if(a[1]<30)visit(a[0]);else {let p=state.grid.nearby(x,y);if(Math.hypot(x-p[0],y-p[1])<85)state.go(...p);else note(state.id==='dokdo'?'관람 구역은 동도 부두예요. 수첩에서 다른 곳도 관찰할 수 있어요.':'걸을 수 있는 길이나 표시를 눌러 주세요.')}
+   const npc=npcAt(x,y),animal=hitMonster(x,y),gate=portalAt(x,y);if(animal?.partner)meetBuddy();else if(animal)observe(animal.n);else if(npc&&(a[1]>20||touch[3]==null))talk(npc);else if(touch[3]!=null)visit(touch[3]);else if(tag>=0)visit(tag);else if(gate>=0)visit(gate);else if(a[1]<30)visit(a[0]);else {let p=state.grid.nearby(x,y);if(Math.hypot(x-p[0],y-p[1])<85)state.go(...p);else note(state.id==='dokdo'?'관람 구역은 동도 부두예요. 수첩에서 다른 곳도 관찰할 수 있어요.':'걸을 수 있는 길이나 표시를 눌러 주세요.')}
   }halt()
  }
  canvas.onpointercancel=halt;canvas.onlostpointercapture=halt

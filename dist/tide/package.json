@@ -1,6 +1,6 @@
 {
   "name": "dokdo-usan-trip",
-  "version": "1.6.0-dokdo.3.01",
+  "version": "1.6.0-dokdo.3.03",
   "private": true,
   "scripts": {
     "build": "node tools/build.cjs",

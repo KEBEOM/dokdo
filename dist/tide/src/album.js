@@ -8,7 +8,8 @@ record.learning??={};record.learning.read??={};record.learning.quiz??={}
 // 사진(도감 촬영지)은 장소가 남아 있지 않아 옮기지 않는다. 다시 찍으면 된다.
 let migratedNote=''
 try{
- if(!localStorage.getItem(SAVE_KEY)){
+ if(!localStorage.getItem(SAVE_KEY)&&!localStorage.getItem('dokdo-migrated')){
+  try{localStorage.setItem('dokdo-migrated','1')}catch{}
   const old=JSON.parse(localStorage.getItem('dokdomon-save-v1')||'null'),rec=JSON.parse(localStorage.getItem('dokdo100-v1')||localStorage.getItem('dokdo65-v1')||localStorage.getItem('dokdo47-v1')||'null')
   const valid=k=>typeof k==='string'&&(([id,i])=>FIELDS[id]?.points[+i]!==undefined)(k.split(':'))
   if(old?.started||rec){
@@ -26,14 +27,15 @@ try{
   }
  }
 }catch{}
-let saving=true,filterBook='전체',bookWord='',pinned=0
+let saving=true,resetting=false,filterBook='전체',bookWord='',pinned=0
 const count=o=>Object.keys(o).length
 function updateCounter(){
  $('albumCount').textContent=count(record.album)+' / 100'
- $('nearCount').textContent=(SITES[state.id]||[]).filter(([n])=>!record.album[n]).length
+ $('nearCount').textContent=(SITES[state.id]||[]).filter(([n])=>!record.album[n]&&legendOpen(n)).length
  $('mission').textContent=record.stamps.length+' / 6'
 }
 function remember(){
+ if(resetting)return
  record.found=[...found];record.visits=[...visits];record.actor=actor;record.sound=sound
  if(state&&record.started)record.location=[state.id,Math.round(state.me.x),Math.round(state.me.y)]
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(record));saving=true}catch{saving=false}
@@ -75,8 +77,10 @@ function focusSpecies(n){
 }
 function creatureList(){
  show(state.f.title+' · 우산몬')
- if(record.buddy)button(facts(record.buddy).name+'에게 말 걸기  ·  R',visitFriend,'action sun')
- const list=SITES[state.id]||[]
+ if(record.buddy)button(facts(record.buddy).name+(humanForm(record.buddy)?'(사람 모습)':'')+'에게 말 걸기  ·  R',meetBuddy,'action sun')
+ const list=(SITES[state.id]||[]).filter(([n])=>legendOpen(n))
+ const hidden=(SITES[state.id]||[]).some(([n])=>!legendOpen(n))
+ if(hidden)add('small','✦ 이곳 어딘가에 전설의 우산몬 기운이 있어요. '+legendHint(),'reward')
  add('small',list.length?'이름을 누르면 관찰할 수 있어요. 첫 사진은 도감에 남아요.':'이곳은 우산몬이 쉬는 곳과 떨어져 있어요. 가까운 바닷가나 숲을 찾아볼까요?')
  let box=add('div','','creatures')
  for(const [n]of list)box.append(animalButton(n,()=>focusSpecies(n)))
@@ -178,7 +182,7 @@ function download(cv,n){
 }
 function observe(n,afterShot=null){
  const m=facts(n),id=state.id
- if(!m||!SITES[id]?.some(x=>x[0]===n))return
+ if(!m||!SITES[id]?.some(x=>x[0]===n)||!legendOpen(n))return
  pinned=0;record.seen[n]=true;remember()
  show(n===100?'강치 · 옛 기록':m.name+'  ·  관찰 완료','observation')
  const cv=add('canvas','','photoCard');makePost(cv,n,id)
@@ -192,7 +196,7 @@ function observe(n,afterShot=null){
   if(!record.album[n])record.album[n]=id
   if(state.f.type==='dive')record.under[n]=true
   if(sound)score.sfx('select')
-  stamp=awardBadges()
+  stamp=awardBadges();const news=legendNews();if(news)stamp=(stamp?stamp+'  ·  ':'')+news
   if(shotMoments(n,id,()=>observe(n,{stamp})))return
   }
   message.textContent='✓ '+m.name+obj(m.name)+' 촬영했다!  '+(stamp||'도감에 '+count(record.album)+'종을 담았어요.')

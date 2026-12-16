@@ -192,3 +192,24 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 #exitView:hover{filter:brightness(1.08)}
 #main.quiet #exitView{display:block}
 @media(max-width:610px){#exitView{font-size:13px;min-height:38px;padding:4px 12px}}
+
+/* v3.03 탐험 목표 · 경치 보기 */
+#sideStack{position:absolute;z-index:4;left:14px;top:214px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}
+#sideStack>button{pointer-events:auto}
+#sideStack #exitView{position:static}
+#goalChip{min-height:38px;padding:5px 14px;font-size:14px;background:#0b3550ee;color:#fff3c4;border:2px solid #ffcb64;border-radius:9px;box-shadow:0 3px #06203399;max-width:min(340px,72vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+#goalChip:hover{filter:brightness(1.12)}
+@media(max-width:610px){#goalChip{font-size:12px;min-height:32px;padding:3px 10px}}
+#main.viewing header,#main.viewing footer,#main.viewing #sideStack,#main.viewing #localMap,#main.viewing #toast{opacity:0;pointer-events:none;transition:opacity .4s}
+#viewCap{position:absolute;z-index:6;left:50%;bottom:22px;transform:translateX(-50%);width:min(760px,92vw);background:#082c45e8;color:#fff6dc;border:3px solid #ffcb64;border-radius:12px;padding:12px 16px;box-shadow:0 6px 0 #0418298c}
+#viewCap b{display:block;font-size:18px;color:#ffe08a;margin-bottom:4px}
+#viewCap p{margin:0 0 10px;font:600 15px/1.6 system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.02em;word-break:keep-all}
+#viewCap div{display:flex;gap:10px;justify-content:flex-end}
+#viewCap button{min-height:40px;padding:4px 16px;border-radius:8px;border:2px solid #092944;background:#ffcb64;color:#143450;font-weight:700}
+#viewCap #viewDone{background:#e9f4f1}
+.goals .chosen{outline:3px solid #ffcb64}
+
+/* v3.03 대화 카드 아래 덧붙인 단추(경치 보기·우산몬 모습으로): 카드 그림 밖에 보이는 단추로 */
+#panel.conversation .actions.extra{position:relative;z-index:2;display:flex;justify-content:center;gap:10px;margin:10px 0 0}
+#panel.conversation .actions.extra button{position:static;min-height:40px;padding:7px 18px;color:#0b2844;background:#fff9e8;border:3px solid #0b2844;border-radius:9px;box-shadow:0 3px #0a2339;font-weight:700;font-size:15px}
+#panel.conversation .actions.extra button:hover{background:#ffe9a8}
