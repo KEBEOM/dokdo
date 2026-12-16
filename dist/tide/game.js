@@ -231,7 +231,7 @@ function routeLabels(c,w,camera,mode,found,t=0){
   const lift=field&&dest?Math.round(actorHeight(f,me.y)*z/px*.18):0
   // v3.04 이름표는 선으로 잇지 않고 지점 바로 위에 떠 있어요(가리면 조금 더 위, 그래도 가리면 아래)
   const bob=Math.round(Math.sin(t*2.4+i)*1.5)
-  const choices=[[centered,v-height-14-lift+bob],[centered,v-height-44-lift+bob],[centered,v+16+bob]]
+  const choices=[[centered,v-height-14-lift+bob],[centered,v-height-44-lift+bob],[centered,v+16+bob],[u-wi-26,v-height/2+bob],[u+26,v-height/2+bob],[centered,v-height-84-lift+bob],[centered,v+52+bob]]
   const eligible=([a,b])=>a>=5&&a+wi<W-4&&b>(mini?50:60)&&b+height<H-(mini?55:66)&&!(a+wi>W-63&&b<174)
   const suitable=choices.filter(eligible)
   const box=suitable.find(([a,b])=>!collides(a,b,wi,height))
@@ -378,6 +378,17 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
  ctx.fillStyle='rgba(225,255,255,'+(k-.5)*1.6+')';ctx.fillRect(a*f.span,b*f.span,12,2);if(k>.94)ctx.fillRect(a*f.span+5,b*f.span-4,2,10)
  }}
  function ring(x,y,r,c){ctx.beginPath();ctx.ellipse(x,y,r*z/Z,r*.45,0,0,7);ctx.strokeStyle=c;ctx.lineWidth=3;ctx.stroke()}
+ // v3.13 길잡이 대상(사람·우산몬·지점): 노란 형광 고리와 위아래로 움직이는 화살표
+ if(w.spotTarget&&!w.noCursor){const o=w.spotTarget();if(o&&Number.isFinite(o.x)){
+  const s=actorHeight(f,o.y),p=.5+.5*Math.sin(t*5),rx=s*.42*z/Z,ry=s*.15
+  ctx.save();ctx.translate(Math.round(o.x),Math.round(o.y))
+  ctx.fillStyle='rgba(255,220,70,'+(.22+.18*p)+')';ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,7);ctx.fill()
+  ctx.lineWidth=Math.max(3,s*.03);ctx.strokeStyle='#0b2844';ctx.beginPath();ctx.ellipse(0,0,rx+2,ry+2,0,0,7);ctx.stroke()
+  ctx.strokeStyle='rgba(255,216,77,'+(.75+.25*p)+')';ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,7);ctx.stroke()
+  const k=Math.max(4,Math.round(s*.05)),ay=-s*1.25+Math.round(Math.sin(t*4)*s*.06)
+  for(let j=0;j<5;j++){ctx.fillStyle='#0b2844';ctx.fillRect(Math.round(-(5-j)*k-k*.5),Math.round(ay+j*k-k*.5),Math.round((5-j)*2*k+k),Math.round(k*2))}
+  for(let j=0;j<4;j++){ctx.fillStyle=j%2?'#ffc93a':'#ffe27a';ctx.fillRect(Math.round(-(4-j)*k),Math.round(ay+j*k),Math.round((4-j)*2*k),k)}
+  ctx.restore()}}
  // v3.11 이동 출입구 표시: 땅 위의 은은한 금빛 발판과 위아래로 움직이는 화살표(밟아도 저절로 열리지 않고, 누르거나 Space로 들어간다)
  if(['land','room','pier'].includes(f.type)&&!w.noCursor&&w.gates){
   for(const g of w.gates.visible){

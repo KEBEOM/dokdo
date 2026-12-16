@@ -284,3 +284,16 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 #goalChip{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25;padding-top:4px;padding-bottom:6px}
 #goalChip::before{content:'지금 할 일';display:block;font-size:11px;letter-spacing:.12em;color:#8cebd6;margin-bottom:2px}
 @media(max-width:610px){#goalChip::before{font-size:10px}}
+
+/* v3.13 ‘지금 할 일’ 길잡이: 노란 형광펜 테두리와 말풍선 */
+#sideStack .goalRow{display:flex;gap:6px;align-items:stretch}
+#goalList{min-width:38px;padding:0 10px;border-radius:9px;border:2px solid #65c9c1;background:#0b3550ee;color:#fff3c4;font-size:17px;font-weight:700}
+#goalChip{border-color:#ffd25a!important;box-shadow:0 0 0 2px #0b284488,0 0 12px #ffd25a66}
+#goalChip:hover{filter:brightness(1.1)}
+#spot{position:fixed;z-index:60;pointer-events:none;border:4px solid #ffd84d;border-radius:12px;background:rgba(255,226,90,.16);box-shadow:0 0 0 3px #0b2844,0 0 26px 8px rgba(255,214,77,.75);animation:spotPulse 1s ease-in-out infinite}
+#spotTip{position:fixed;z-index:61;pointer-events:none;background:#ffd84d;color:#0b2844;font:700 15px/1.3 Galmuri,system-ui,"Malgun Gothic",sans-serif;padding:7px 12px;border-radius:9px;border:3px solid #0b2844;box-shadow:0 4px 0 #0b284488;white-space:nowrap;animation:spotBob 1s ease-in-out infinite}
+#spotTip::after{content:'';position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);border:8px solid transparent;border-top-color:#0b2844}
+#spotTip.below::after{bottom:auto;top:-11px;border-top-color:transparent;border-bottom-color:#0b2844}
+@keyframes spotPulse{0%,100%{box-shadow:0 0 0 3px #0b2844,0 0 18px 4px rgba(255,214,77,.6)}50%{box-shadow:0 0 0 3px #0b2844,0 0 34px 12px rgba(255,214,77,.9)}}
+@keyframes spotBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){#spot,#spotTip{animation:none}}

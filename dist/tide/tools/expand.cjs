@@ -126,10 +126,14 @@ function corridor(f,line,r){
 }
 // 독도 탐험대 v3.10: data/fields-original.json은 v3.03까지 그림에 맞춰 넓힌 길(1536 × 1024 기준)이다.
 // v3.02 독도 가상 탐사 장면(virtual)은 인물 크기를 따로 맞춰 두었으므로 배율 1, 길과 지점은 그대로 둔다.
+// 장면별 인물 크기 배율(기준: 문 높이의 약 0.8, 벤치·탁자 폭의 절반, 의자 한 칸 폭). 그 밖의 실내 1.75, 야외 1.4
+const SIZE_FIX={dodong:1.2,jeodong:1.25,dokdo:1.2,nari:1.3,cheonbu:1.3,museum:1.25,school:1.5,garden:1.6,yak:1.6,lane:1.55,market:1.8,stalls:1.8,deck:1.7,cabin:1.6,terminal:1.6,gallery:1.7}
 for(const [id,f] of Object.entries(F)){
  if(f.virtual){f.span=1;f.worldW=1536;f.worldH=1024;continue}
  const s=f.span=['dodong','jeodong','dokdo','nari','cheonbu','market','stalls'].includes(id)?1.75:f.type==='room'?1.25:f.type==='chart'?1.375:1.5
  f.worldW=1536*s;f.worldH=1024*s
+ // v3.13 인물 크기 보정: 지도를 넓힐 때 인물은 그대로라 문·의자·책상·벤치보다 작아졌다. 그림 속 지형지물에 맞춰 장면별로 키운다.
+ f.size=Math.round(f.size*(SIZE_FIX[id]??(f.type==='room'?1.75:1.4)))
  const paths=outdoor[id]||indoor[id]
  if(paths){
   const r=thin.has(id)?2.6:f.type==='room'?4.2:['nari','lane','seokpo','chusan','terrace','drying','dodong','jeodong'].includes(id)?3.3:4.5

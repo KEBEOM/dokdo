@@ -30,7 +30,7 @@ function meet(n){
  const [watch,gesture,response]=helloLines(n)
  const old=record.buddy
  const conf=old?'지금 동행 중인 '+facts(old).name+'에게 작별 인사를 하고 새 친구와 함께 갈까요?':''
- const tip=add('small',conf||'우산몬은 상상 속 친구예요. 실제 생물은 멀리서 눈으로 관찰해요.','source')
+ const tip=add('small',conf||'우산 관찰 카메라가 몸짓과 소리를 말로 바꿔 줬어요. 실제 생물은 멀리서 눈으로 관찰해요.','source')
  const ep=greeting={n,cv,step:0,age:0,tick:0,id:state.id,actor}
  function leave(){closePanel();note(old?'지금 친구와 계속 걷기로 했다.':'조용히 인사를 나눴다!')}
  function page(step){

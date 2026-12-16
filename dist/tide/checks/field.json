@@ -3,24 +3,24 @@
   "points": 296,
   "scales": {
     "land": [
-      15,
-      47
+      18,
+      76
     ],
     "pier": [
       15,
-      41
+      49
     ],
     "room": [
-      25,
-      37
+      42,
+      64
     ],
     "dive": [
       39,
       72
     ],
     "lens": [
-      12,
-      38
+      15,
+      53
     ]
   },
   "samples": 26640,
@@ -57,5 +57,5 @@
     "nightsea",
     "night"
   ],
-  "scheduled": 5951
+  "scheduled": 5954
 }

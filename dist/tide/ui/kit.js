@@ -135,5 +135,5 @@ function drawCard(c,o){
   lettering(c,o.action,bx+(bw-16)/2,H-73,26,ink,'center',bw-60)
   for(let i=0;i<4;i++){c.fillStyle=ink;c.fillRect(bx+bw-36+i*4,H-81+i*3,4,23-i*6)}
  }
- return {width:W,height:H,lines:rows,close:[X-32,Y-32,64,64]}
+ return {width:W,height:H,lines:rows,close:[X-32,Y-32,64,64],action:[bx,H-102,bw,66]}
 }

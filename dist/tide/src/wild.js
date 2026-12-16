@@ -5,7 +5,7 @@ function creatureSize(n,f,y){
  const base=n===100?.62:n<=20?(n>=17?.34:.26):n<=33?.17:n<=51?([45,49,50].includes(n)?.39:.28):n<=66?([52,63,64,65].includes(n)?.34:.21):[75,76,79,80,81].includes(n)?.42:n>=89||[68,82,84,85,86,88].includes(n)?.25:.36
  const scale=f.type==='lens'?.58:1
  if(f.type==='dive')return Math.round(184*base)
- return Math.max(f.type==='lens'?12:15,Math.round(Math.min(124,actorHeight(f,y))*base*scale))
+ return Math.max(f.type==='lens'?12:15,Math.round(Math.min(210,actorHeight(f,y))*base*scale))
 }
 function wildAt(id,t){
  const f=FIELDS[id],r=1.5*f.height/f.width

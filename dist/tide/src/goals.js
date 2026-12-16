@@ -12,7 +12,7 @@ const GOALS=[
  {t:'승 · 단서: 가제바위의 이름',hint:'서도 북쪽의 가제바위를 살펴봐요. 서도 지형도나 대한봉에서 갈 수 있어요.',where:'gaje',done:()=>!!story.clues?.gaje,go:()=>goTo('gaje')},
  {t:'전 · 밤의 독도등대에서 이야기 듣기',hint:'단서 다섯 개를 모으면 동도 독도등대에서 밤의 이야기가 시작돼요.',where:'light',done:()=>!!story.truth,go:()=>allClues()?goTo('light'):(closePanel(),note('단서 '+clueCount()+' / 5  ·  '+nextClueHint()))},
  {t:'전 · 괭이갈매기 둥지의 그물 치우기',hint:'괭이갈매기 쉼터에서 둥지가 놀라지 않게 그물을 걷어 내요.',where:'gullcliff',done:()=>!!story.netDone,go:()=>goTo('gullcliff')},
- {t:'결 · 하늘이에게 답장 보내기',hint:'독도에서 찍은 우산몬 사진으로 편지(L)에서 답장을 써요. 한가운데는 강치 자리로 남겨 둬요.',done:()=>!!story.sent,go:()=>storyBook()},
+ {click:'답장',t:'결 · 하늘이에게 답장 보내기',hint:'독도에서 찍은 우산몬 사진으로 편지(L)에서 답장을 써요. 한가운데는 강치 자리로 남겨 둬요.',done:()=>!!story.sent,go:()=>storyBook()},
  {t:'동행 친구와 교감하기',hint:'동행 친구를 누르거나 R키 → 말 걸기·쓰다듬기·먹이 주기.',done:()=>Object.values(record.care||{}).some(c=>(c.talk||0)+(c.pet||0)+(c.feed||0)>0),go:()=>{closePanel();if(record.buddy&&state.follow)meetBuddy();else goTo('dodong',()=>walkAnimal(67))}},
  {t:'경치 보기',hint:'(조사) 지점을 살핀 뒤 ‘경치 보기’를 눌러 풍경을 감상해요.',done:()=>Object.keys(record.views||{}).length>0,go:()=>{const i=fieldScene()?state.f.points.findIndex((p,k)=>scenic(k)):-1;if(i>=0)walkTo(i,()=>viewpoint(i));else goTo('bongnae',()=>walkTo(1,()=>viewpoint(1)))}},
  {t:'공부 수첩 읽고 확인 문제 풀기',hint:'아래 ‘공부’(K)에서 한 쪽을 읽고 확인 문제를 풀어요.',done:()=>studyCount()>0&&Object.keys(record.learning.quiz).length>0,go:()=>studyBook()},
@@ -36,18 +36,21 @@ function goTo(id,then){
 }
 function walkTo(i,then){
  const [x,y]=state.f.points[i]
+ spotTarget(()=>({x,y}))
  if(Math.hypot(x-state.me.x,y-state.me.y)<40)return then()
  if(!(state.go(x,y,then)>0))then()
 }
-function walkPoint(pred){const i=state.f.points.findIndex(pred);if(i>=0)visit(i,true);else note('이곳에서는 다 살펴봤어요.')}
+function walkPoint(pred){const i=state.f.points.findIndex(pred);if(i>=0){const p=state.f.points[i];spotTarget(()=>({x:p[0],y:p[1]}));visit(i,true)}else note('이곳에서는 다 살펴봤어요.')}
 function walkPerson(actorIx){
  const p=state.people.find(p=>p.actor===actorIx);if(!p)return note('사람을 찾지 못했어요.')
+ spotTarget(()=>p)
  const [x,y]=state.grid.nearby(p.x+(p.x>state.me.x?-55:55),p.y+8)
  if(!(state.go(x,y,()=>talk(p))>0))talk(p)
 }
 function walkAnimal(n){
  const a=state.animals.find(a=>a.n===n)
  if(!a){note(facts(n).name+' · 지금은 안 보여요. 조금 기다리거나 다른 시간에 와 봐요.');return}
+ spotTarget(()=>state.animals.find(a=>a.n===n))
  const [x,y]=meetSpot(a)
  if(!(state.go(x,y,()=>observe(n))>0))observe(n)
 }
@@ -76,7 +79,7 @@ function goalBook(){
  GOALS.forEach((g,k)=>{
   const ok=goalDone(g),p=g.prog?.(),b=el('button',(ok?'✓ ':k===i?'▶ ':'')+g.t+(p?'  ('+Math.min(p[0],p[1])+'/'+p[1]+')':''),k===i?'chosen':'')
   b.append(el('b',ok?'완료':k===i?'지금 할 일':'다음'))
-  b.onclick=()=>{if(!ok&&g.go){note('🎯 '+g.t+'  ·  '+goalText(g));g.go()}else{show(g.t,'compact');add('p',goalText(g),'fact');button('목표 목록',goalBook,'plain')}}
+  b.onclick=()=>{if(!ok&&g.go){guide(g)}else{show(g.t,'compact');add('p',goalText(g),'fact');button('목표 목록',goalBook,'plain')}}
   box.append(b)
  })
 }

@@ -39,7 +39,7 @@ function setupCover(){
   add('p','왼쪽 위 ‘목표’(O)를 누르면 지금 할 일과 다음 할 일이 보이고, 목표를 누르면 그곳까지 데려다줘요. 미니맵을 누르거나 G를 누르면 길 찾기 지도가 열려요. (조사) 지점을 살핀 뒤 ‘경치 보기’로 풍경을 감상할 수 있어요.')
   add('p','이동 지점은 바닥의 금빛 고리(포탈)예요. 걸어 들어가면 이동 안내가 열려요. 전망·지형도·잠수 같은 관찰 화면에서는 왼쪽 위 ‘나가기’나 Esc로 걷던 곳에 돌아가요.')
   add('p','공부 수첩(K)에는 독도 공부 8쪽, 확인 문제, 지명 사전, 배움의 기록이 있어요. 탐험 도중 언제든 펼쳐 봐요.')
-  add('small','우산몬은 실제 생물에서 상상한 친구들이에요. 게임에 나오는 위치는 실제 서식 기록과 다를 수 있어요.')
+  add('small','우산몬은 김 박사님의 ‘우산 관찰 카메라’로 본 울릉도·독도(옛 이름 우산)의 실제 생물이에요. 말과 표정은 게임 속 상상이고, 게임에 나오는 위치는 실제 서식 기록과 다를 수 있어요.')
   add('p','도동항에서 출발해요. 길을 누르거나 방향키로 걸어 보세요. 사람을 누르면 이야기를 들을 수 있어요.')
   add('p','화살표나 배가 그려진 지명표를 누르면 그곳으로 걸어가요. 돋보기 표시는 관찰할 곳이에요. 가까이 가서 스페이스 키를 눌러도 돼요.')
   add('p','장소 이동에서 100곳을 찾아보세요. 독도에서는 동도 부두를 걷고, 다른 지형은 관찰 화면에서 살펴봐요.')
@@ -57,7 +57,7 @@ function cardPaint(){
  const {cv,options}=activeCard
  const r=drawCard(cv.getContext('2d'),{...options,tall:innerWidth<720&&innerHeight>innerWidth})
  panel.style.width=Math.floor(Math.min(innerWidth*.96,954,innerHeight*.86*r.width/r.height))+'px'
- locate($('close'),r.close,r.width,r.height)
+ locate($('close'),r.close,r.width,r.height);activeCard.box=r
 }
 function card(options,fn){
  show(options.name,'conversation')
@@ -528,7 +528,7 @@ async function setup(){
  await setScene(id,'',Number.isFinite(x)?[x*FIELDS[id].span,y*FIELDS[id].span]:false);select(record.actor);restoreMoments(record)
  $('letterBtn').onclick=storyBook;updateLetter();$('studyBtn').onclick=()=>studyBook()
  $('ozIn').onclick=()=>obsZoomTo((state.obsZoom||1)*1.5);$('ozOut').onclick=()=>obsZoomTo((state.obsZoom||1)/1.5);$('ozAll').onclick=()=>obsZoomTo(1);canvas.addEventListener?.('wheel',e=>{if(!obsScene()||panel.open)return;e.preventDefault();obsZoomTo((state.obsZoom||1)*(e.deltaY<0?1.2:1/1.2))},{passive:false});
- $('acSkip').onclick=arrivalSkip;$('acPause').onclick=arrivalPause;$('goalChip').onclick=goalBook;$('viewPhoto').onclick=()=>{const keep=viewing;scenery();viewing=keep};$('viewDone').onclick=endView;updateGoal(true)
+ $('acSkip').onclick=arrivalSkip;$('acPause').onclick=arrivalPause;$('goalChip').onclick=()=>guide(GOALS.find(g=>!goalDone(g)));$('goalList').onclick=goalBook;$('viewPhoto').onclick=()=>{const keep=viewing;scenery();viewing=keep};$('viewDone').onclick=endView;updateGoal(true)
  $('snap').onclick=scenery;$('dex').onclick=()=>book(true);$('around').onclick=creatureList;$('quest').onclick=passport
  addEventListener('pagehide',remember);addEventListener('blur',remember)
  $('back').onclick=goBack;$('exitView').onclick=exitView
