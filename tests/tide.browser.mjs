@@ -105,7 +105,7 @@ async function run(kind) {
   assert(r.portal.noRings && r.portal.labels.every(n => /^\((이동|조사|조사 완료)\) /.test(n)), JSON.stringify(r.portal));
   r.portal.gates = await ev(() => state.gates.visible.filter(g => g.dest).map(g => g.name));
   r.portal.world = await ev(() => [state.f.worldW, state.f.worldH, state.f.span]);
-  assert(r.portal.gates.length <= 3 && r.portal.gates.includes('버스 정류장') && r.portal.gates.includes('마을 골목'), JSON.stringify(r.portal.gates));
+  assert(r.portal.gates.length <= 6 && r.portal.gates.includes('버스 정류장') && r.portal.gates.includes('마을 골목'), JSON.stringify(r.portal.gates));
   await page.keyboard.press('KeyG'); await wait(400);
   r.portal.map = await ev(() => ({ cls: panel.className, pins: document.querySelectorAll('#content .wayList button').length }));
   await shot('09-guide-map');
@@ -126,6 +126,29 @@ async function run(kind) {
   await page.keyboard.down('ArrowDown'); await wait(120); await page.keyboard.up('ArrowDown');
   r.portal.keyStop = await ev(() => !state.target());
   assert(r.portal.escStop && r.portal.keyStop, JSON.stringify(r.portal));
+  // v3.11 명소 도착 카드: 저동항으로(명소) → 카드·틈새 지식·잠시 멈춤(P)·바로 가기(Space). 가게→도동항·뒤로 가기는 생략
+  r.card = {};
+  await ev(() => { move('jeodong'); }); await until(() => !document.getElementById('arrivalCard').hidden, 4000);
+  r.card.early = await ev(() => JSON.stringify({ a: arrival && { t: arrival.t, need: arrival.need, skip: arrival.skip }, busy, id: state.id, panel: panel.open, movie: !!movie }));
+  await wait(700);
+  r.card.open = await ev(() => ({ title: document.getElementById('acTitle').textContent, fact: document.getElementById('acFact').textContent, img: document.getElementById('acImg').naturalWidth > 0, busy }));
+  await shot('13-arrival-card');
+  await page.keyboard.press('KeyP'); await wait(400);
+  const t1 = await ev(() => arrival && arrival.t); await wait(800); const t2 = await ev(() => arrival && arrival.t);
+  r.card.paused = t1 !== null && Math.abs(t2 - t1) < .05;
+  await page.keyboard.press('KeyP'); await wait(200);
+  await page.keyboard.press('Space'); const tSkip = Date.now();
+  await until(() => state.id === 'jeodong' && !busy && document.getElementById('arrivalCard').hidden, 8000);
+  r.card.arrived = await ev(() => state.id); r.card.skipMs = Date.now() - tSkip;
+  await ev(() => goBack()); await wait(250); r.card.backNoCard = await ev(() => document.getElementById('arrivalCard').hidden); await until(() => state.id === 'dodong' && !busy, 6000);
+  await ev(() => move('cafe')); await until(() => state.id === 'cafe' && !busy, 6000);
+  await ev(() => move('dodong')); await wait(250); r.card.roomNoCard = await ev(() => document.getElementById('arrivalCard').hidden); await until(() => state.id === 'dodong' && !busy, 6000);
+  await ev(() => closePanel());
+  assert(r.card.open.title === '저동항' && r.card.open.fact.length > 10 && r.card.paused && r.card.arrived === 'jeodong' && r.card.skipMs < 1500 && r.card.backNoCard && r.card.roomNoCard, JSON.stringify(r.card));
+  await ev(() => { cardScale = .12; });
+  // v3.11 도동항 가게 문: 마을 가게·민박·식당이 각자 문 앞 출입구
+  r.card.shopDoors = await ev(() => state.gates.visible.filter(g => g.dest).map(g => g.name));
+  assert(['마을 가게', '바닷마을 민박', '항구 식당'].every(n => r.card.shopDoors.includes(n)), JSON.stringify(r.card.shopDoors));
   // NPC 머리 위 반투명 이름표
   r.portal.npcNames = await ev(() => typeof DATA.names[state.people[0]?.actor] === 'string');
   // 우산몬과 이름표가 겹쳐도 우산몬이 먼저: 누른 자리에 이름표가 있는 것처럼 만들고 갈매기를 눌러 본다
@@ -355,6 +378,19 @@ async function run(kind) {
   await shot('11-bongnae-stairs');
   assert(r.v303.stairs && Math.hypot(r.v303.stairsAt[0] - 150, r.v303.stairsAt[1] - 840) < 16, JSON.stringify(r.v303.stairsAt));
   await ev(() => move('dokdo')); await until(() => state.id === 'dokdo' && !busy, 6000); await ev(() => closePanel()); await wait(300);
+
+  // v3.11 관찰 화면: 탕건봉은 전체 모습부터 → 누른 곳 확대 → 전체 보기
+  await ev(() => move('tanggeon')); await until(() => state.id === 'tanggeon' && !busy, 8000); await ev(() => closePanel()); await wait(500);
+  r.obs = { start: await ev(() => ({ z: state.obsZoom || 1, full: state.camera && state.camera.ww >= state.f.worldW * state.camera.Z - 1 || state.camera.hh >= state.f.worldH * state.camera.z - 1, buttons: !document.getElementById('obsZoom').hidden })) };
+  await shot('14-tanggeon-full');
+  const tapAtW = await ev(() => { const s = unproject.toScreen ? unproject.toScreen(state.f.worldW * .3, state.f.worldH * .35) : null; return s; });
+  await ev(() => obsZoomTo(2.2, [state.f.worldW * .3, state.f.worldH * .35])); await wait(600);
+  r.obs.zoomed = await ev(() => state.obsZoom);
+  await shot('14-tanggeon-zoom');
+  await tap('#ozAll'); await wait(400);
+  r.obs.back = await ev(() => state.obsZoom);
+  assert(r.obs.start.z === 1 && r.obs.start.full && r.obs.start.buttons && r.obs.zoomed > 2 && r.obs.back === 1, JSON.stringify(r.obs));
+  await ev(() => move('dokdo')); await until(() => state.id === 'dokdo' && !busy, 8000); await ev(() => closePanel()); await wait(300);
 
   // 7 컷씬·추억 앨범: 열린 장면 다시 보기, 자동 재생 설정
   await ev(() => memoryHub()); await wait(300);

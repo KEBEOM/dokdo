@@ -255,3 +255,27 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 @keyframes placeIn{0%{opacity:0;transform:translate(-50%,-42%)}22%{opacity:1;transform:translate(-50%,-50%)}72%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-56%)}}
 @media (prefers-reduced-motion:reduce){#placeCard.show{animation:placeFade 3.3s linear forwards}@keyframes placeFade{0%,100%{opacity:0}15%,80%{opacity:1}}}
 #main.viewing #placeCard{display:none}
+
+/* v3.11 명소 도착 카드: 남색 바다 테마, PC는 왼쪽 풀샷·오른쪽 글, 세로 화면은 위 그림·아래 글. 그림은 contain(네 모서리 모두 보임) */
+#arrivalCard{position:absolute;inset:0;z-index:20;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:clamp(14px,2.4vw,36px);align-items:center;padding:clamp(14px,3vw,48px);background:radial-gradient(120% 90% at 30% 40%,#0c4364 0%,#062238 62%,#031524 100%);color:#fff7dc;opacity:0}
+#arrivalCard.in{animation:acIn .45s ease-out forwards}#arrivalCard.out{animation:acOut .4s ease-in forwards}
+@keyframes acIn{from{opacity:0}to{opacity:1}}@keyframes acOut{from{opacity:1}to{opacity:0}}
+#arrivalCard .acArt{height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+#arrivalCard .acArt img{display:block;max-width:100%;max-height:min(100%,82dvh);width:auto;height:auto;object-fit:contain;image-rendering:pixelated;border:4px solid #0b2844;outline:3px solid #65c9c1;box-shadow:0 0 0 7px #0a2339,0 14px 0 #02101d88}
+#arrivalCard.noart .acArt{display:none}#arrivalCard.noart{grid-template-columns:1fr;max-width:720px;margin:auto}
+#arrivalCard .acText{display:flex;flex-direction:column;gap:12px;min-width:0}
+#arrivalCard small{font-size:clamp(14px,1.4vw,18px);letter-spacing:.2em;color:#ffd978}
+#arrivalCard b{font-size:clamp(28px,3.3vw,46px);line-height:1.2;word-break:keep-all;text-shadow:0 3px 0 #031524}
+#arrivalCard p{margin:4px 0 0;padding:14px 16px;border-left:5px solid #ffd25a;background:#0a3350cc;border-radius:6px;font:700 clamp(16px,1.5vw,21px)/1.7 Galmuri,system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.02em;word-break:keep-all}
+#arrivalCard p::before{content:'틈새 지식';display:block;font-size:13px;color:#8cebd6;letter-spacing:.12em;margin-bottom:4px}
+#acWalk{width:100%;height:56px;display:block}
+#arrivalCard .acFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#acState{font-size:14px;color:#a9e8dc}
+#arrivalCard .acBtns{display:flex;gap:8px}
+#arrivalCard .acBtns button{min-height:40px;padding:6px 14px;border-radius:8px;border:2px solid #0b2844;background:#e9f4f1;color:#0b2844;font-weight:700;font-size:14px}
+#arrivalCard #acSkip{background:#ffcb64}
+@media (orientation:portrait),(max-width:760px){#arrivalCard{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;gap:14px;padding:16px}#arrivalCard .acArt{height:auto}#arrivalCard .acArt img{max-height:44dvh}#arrivalCard b{font-size:clamp(24px,7vw,34px)}}
+
+#obsZoom{display:flex;gap:6px;pointer-events:auto}#obsZoom[hidden]{display:none}
+#obsZoom button{min-height:38px;min-width:42px;padding:4px 12px;border-radius:9px;border:2px solid #ffcb64;background:#0b3550ee;color:#fff3c4;font-weight:700;font-size:15px;box-shadow:0 3px #06203399}
+#obsZoom button:disabled{opacity:.45}

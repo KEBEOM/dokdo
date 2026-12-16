@@ -48,9 +48,9 @@ function followCamera(w,ww,hh,scale,t){
   const cx=Math.min(f.worldW*Z-ww,Math.max(0,mx*Z-ww/2)),cy=Math.min(f.worldH*z-hh,Math.max(0,my*z-hh/2))
   w.camera={cx,cy,z,Z,ww,hh,t};w.snapCamera=false
   return {x:Math.round(cx),y:Math.round(cy),z,Z,r}}
- // v3.10 관찰 화면(원경·지형도·잠수)은 기본으로 그림 전체가 다 보이는 풀샷. ‘가깝게’로 밀면 확대된다.
+ // v3.10 관찰 화면(원경·지형도·잠수)은 기본으로 그림 전체가 다 보이는 풀샷. v3.11 확대는 관찰 전용 배율(w.obsZoom: 누른 곳 확대·＋/－·전체 보기). 보행 시야값과 따로.
  if(['lens','chart','dive'].includes(f.type)){
-  const full=Math.min(ww*r/f.worldW,hh/f.worldH),z=full*Math.max(1,scale),Z=z/r,W=f.worldW*Z,H=f.worldH*z
+  const full=Math.min(ww*r/f.worldW,hh/f.worldH),z=full*Math.max(1,w.obsZoom||1),Z=z/r,W=f.worldW*Z,H=f.worldH*z
   const tx=W<=ww?-(ww-W)/2:Math.min(W-ww,Math.max(0,me.x*Z-ww*.5)),ty=H<=hh?-(hh-H)/2:Math.min(H-hh,Math.max(0,me.y*z-hh*.5))
   const prev=w.camera;let cx=tx,cy=ty
   if(prev&&prev.z===z&&prev.ww===ww&&prev.hh===hh&&!w.snapCamera){const ease=1-Math.exp(-Math.max(0,t-prev.t)*12);cx=prev.cx+(tx-prev.cx)*ease;cy=prev.cy+(ty-prev.cy)*ease}
@@ -140,7 +140,7 @@ const pointTag=(dest,done)=>dest?'(이동) ':done?'(조사 완료) ':'(조사) '
 const entrancePlans={
  east:[['선착장 주변','dokdo','whet','buchae'],['등대와 주변 시설','light','guard','heli']],
  west:[['서도 서쪽 바위','gunham','neop']],
- dodong:[['선착장 · 독도행','dokdo','terminal','haengnam'],['버스 정류장','nari','jeodong','sadong','yak'],['마을 골목','shop','lane','cafe','inn','home','lab']],
+ dodong:[['선착장 · 독도행','dokdo','terminal','haengnam'],['버스 정류장','nari','jeodong','sadong','yak'],['마을 골목','home','lane','lab']],
  dokdo:[['서도 관찰','seodo','west'],['동도 관찰','light','east','strata','dsea']],
  jeodong:[['시내버스','dodong','loop','bongnae'],['내수전 방면','naesu','pebble'],['저동 바닷길','drying','breakwater']],
  nari:[['버스 정류장','dodong','cheonbu'],['산길 입구','albong','seongin','terrace']],
@@ -378,6 +378,22 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
  ctx.fillStyle='rgba(225,255,255,'+(k-.5)*1.6+')';ctx.fillRect(a*f.span,b*f.span,12,2);if(k>.94)ctx.fillRect(a*f.span+5,b*f.span-4,2,10)
  }}
  function ring(x,y,r,c){ctx.beginPath();ctx.ellipse(x,y,r*z/Z,r*.45,0,0,7);ctx.strokeStyle=c;ctx.lineWidth=3;ctx.stroke()}
+ // v3.11 이동 출입구 표시: 땅 위의 은은한 금빛 발판과 위아래로 움직이는 화살표(밟아도 저절로 열리지 않고, 누르거나 Space로 들어간다)
+ if(['land','room','pier'].includes(f.type)&&!w.noCursor&&w.gates){
+  for(const g of w.gates.visible){
+   if(!g.dest)continue
+   const s=actorHeight(f,g.y),rx=s*.34*z/Z,ry=s*.13,pulse=.5+.5*Math.sin(t*2.6+g.i),bob=Math.round(Math.sin(t*3.2+g.i)*s*.045)
+   ctx.save();ctx.translate(Math.round(g.x),Math.round(g.y))
+   const glow=ctx.createRadialGradient?ctx.createRadialGradient(0,0,0,0,0,rx):null
+   if(glow&&glow.addColorStop){glow.addColorStop(0,'rgba(255,224,120,'+(.6+.2*pulse)+')');glow.addColorStop(1,'rgba(255,214,92,0)');ctx.fillStyle=glow}else ctx.fillStyle='rgba(255,214,92,.3)'
+   ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,7);ctx.fill()
+   ctx.strokeStyle='rgba(255,240,180,'+(.6+.3*pulse)+')';ctx.lineWidth=Math.max(2,s*.018);ctx.setLineDash([s*.04,s*.03]);ctx.beginPath();ctx.ellipse(0,0,rx*.78,ry*.78,0,0,7);ctx.stroke();ctx.setLineDash([])
+   const k=Math.max(3,Math.round(s*.034)),ay=-s*.34+bob
+   for(let j=0;j<5;j++){ctx.fillStyle='#173445';ctx.fillRect(Math.round(-(5-j)*k-k*.5),Math.round(ay+j*k-k*.5),Math.round((5-j)*2*k+k),Math.round(k*2))}
+   for(let j=0;j<4;j++){ctx.fillStyle=j%2?'#ffd25a':'#ffe48c';ctx.fillRect(Math.round(-(4-j)*k),Math.round(ay+j*k),Math.round((4-j)*2*k),k)}
+   ctx.restore()
+  }
+ }
 
  if(w.target()&&!w.noCursor){
   const path=w.routePath()

@@ -2,11 +2,11 @@
   "dodong": {
     "width": 2688,
     "height": 1792,
-    "cells": 50385,
+    "cells": 54875,
     "before": 15271,
-    "ratio": 3.3,
-    "minDoor": 638,
-    "minPoint": 592
+    "ratio": 3.59,
+    "minDoor": 258,
+    "minPoint": 258
   },
   "dokdo": {
     "width": 2688,
@@ -101,9 +101,9 @@
   "hyeonpo": {
     "width": 2304,
     "height": 1536,
-    "cells": 27243,
-    "before": 10561,
-    "ratio": 2.58,
+    "cells": 40125,
+    "before": 16345,
+    "ratio": 2.45,
     "minDoor": 1190,
     "minPoint": 611
   },
@@ -128,9 +128,9 @@
   "samseon": {
     "width": 2304,
     "height": 1536,
-    "cells": 33561,
-    "before": 13875,
-    "ratio": 2.42,
+    "cells": 35655,
+    "before": 14806,
+    "ratio": 2.41,
     "minDoor": 1156,
     "minPoint": 568
   },
@@ -146,9 +146,9 @@
   "loop": {
     "width": 2304,
     "height": 1536,
-    "cells": 16132,
-    "before": 3733,
-    "ratio": 4.32,
+    "cells": 47141,
+    "before": 20712,
+    "ratio": 2.28,
     "minDoor": 1567,
     "minPoint": 771
   },
@@ -605,9 +605,9 @@
   "drying": {
     "width": 2304,
     "height": 1536,
-    "cells": 38411,
-    "before": 17073,
-    "ratio": 2.25,
+    "cells": 54716,
+    "before": 24092,
+    "ratio": 2.27,
     "minDoor": 786,
     "minPoint": 252
   },

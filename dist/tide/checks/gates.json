@@ -2,7 +2,7 @@
   "scenes": {
     "dodong": {
       "old": 13,
-      "new": 3
+      "new": 6
     },
     "dokdo": {
       "old": 7,
@@ -69,8 +69,8 @@
       "new": 4
     }
   },
-  "paths": 652,
+  "paths": 700,
   "choices": 111,
   "old": 111,
-  "current": 63
+  "current": 66
 }
