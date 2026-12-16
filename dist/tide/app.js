@@ -202,6 +202,7 @@ async function setScene(id,from='',back=false){
  else pinned=0
  if(!titleOpen&&story.read&&!story.arrived&&state.f.region==='독도')playPage(1)
  if(!titleOpen)arrivalMoments(id,from,back)
+ if(!titleOpen)sagaArrive(id)
 }
 function goBack(){if(!busy&&previous.length){let [id,x,y]=previous.pop();setScene(id,'',[x,y])}}
 // v3.02 관찰 화면(원경 관찰·지형도·가상 잠수)에서 걷는 장면으로 나가기: 지나온 걷는 장면이 있으면 그 자리로, 없으면 이 장면에서 이어지는 걷는 장면으로
@@ -228,6 +229,7 @@ function move(id,link=false){
  return setScene(id,link?state.id:'')
 }
 function ferry(dest){
+ if(stormBlocks(dest))return
  let out=dest==='dokdo'
  show(out?'독도로 출항':'울릉도로 귀항','compact')
  add('small',out?'울릉도에서 동남쪽으로':'독도에서 북서쪽으로')

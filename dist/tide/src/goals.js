@@ -1,15 +1,20 @@
 // 독도 탐험대 v3.03 · 탐험 목표, 경치 보기, 처음부터 다시 하기
 // ── 탐험 목표: 학생이 다음에 무엇을 할지 알 수 있게, 지금 할 일 하나를 왼쪽 위에 보여 주고 전체 목록은 G로 연다.
 const GOALS=[
+ // v3.13 본편 「사라진 바위 위의 손님」 순서: 기 → 승(단서) → 전 → 결, 그다음은 자유 탐험
+ {t:'기 · 하늘이의 편지 읽기',hint:'도동항에서 하늘이의 편지를 읽어요. 지워진 그림 속 큰 동물의 비밀을 풀어요.',where:'dodong',done:()=>!!story.read,go:()=>goTo('dodong',()=>storyBook())},
  {t:'김 박사님과 이야기하기',hint:'도동항의 ‘김 박사의 연구소’에 들어가 김 박사님을 눌러 이야기를 들어요.',where:'lab',done:()=>!!record.talked?.[2],go:()=>goTo('lab',()=>walkPerson(2))},
  {t:'첫 우산몬 사진 찍기',hint:'도동항 부두의 괭이갈매기를 누르고 ‘사진 찍기’를 눌러요.',where:'dodong',done:()=>count(record.album)>=1,go:()=>goTo('dodong',()=>walkAnimal(67))},
  {t:'우산몬과 인사하고 함께 걷기',hint:'사진을 찍은 뒤 ‘인사하기’ → ‘같이 갈래?’ → ‘함께 출발’.',where:'dodong',done:()=>!!record.buddy||Object.keys(record.friends||{}).length>0,go:()=>goTo('dodong',()=>walkAnimal(67))},
+ {t:'승 · 단서: 박물관의 옛 사진',hint:'도동 약수공원 → 독도박물관 앞뜰 → 전시실에서 옛 사진을 찾아요.',where:'gallery',done:()=>!!story.clues?.museum,go:()=>goTo('gallery')},
+ {t:'승 · 단서: 저동항 어부의 이야기',hint:'저동항에 가면 어부가 옛날 이야기를 들려줘요.',where:'jeodong',done:()=>!!story.clues?.fisher,go:()=>goTo('jeodong')},
+ {t:'승 · 독도행 배 타고 동도 부두로',hint:'도동항 선착장에서 독도행 배를 타요. 동도 부두의 바위를 살펴봐요.',where:'dodong',done:()=>!!story.clues?.empty,go:()=>goTo('dodong',()=>walkPoint(p=>p[4]==='dokdo'))},
+ {t:'승 · 단서: 가제바위의 이름',hint:'서도 북쪽의 가제바위를 살펴봐요. 서도 지형도나 대한봉에서 갈 수 있어요.',where:'gaje',done:()=>!!story.clues?.gaje,go:()=>goTo('gaje')},
+ {t:'전 · 밤의 독도등대에서 이야기 듣기',hint:'단서 다섯 개를 모으면 동도 독도등대에서 밤의 이야기가 시작돼요.',where:'light',done:()=>!!story.truth,go:()=>allClues()?goTo('light'):(closePanel(),note('단서 '+clueCount()+' / 5  ·  '+nextClueHint()))},
+ {t:'전 · 괭이갈매기 둥지의 그물 치우기',hint:'괭이갈매기 쉼터에서 둥지가 놀라지 않게 그물을 걷어 내요.',where:'gullcliff',done:()=>!!story.netDone,go:()=>goTo('gullcliff')},
+ {t:'결 · 하늘이에게 답장 보내기',hint:'독도에서 찍은 우산몬 사진으로 편지(L)에서 답장을 써요. 한가운데는 강치 자리로 남겨 둬요.',done:()=>!!story.sent,go:()=>storyBook()},
  {t:'동행 친구와 교감하기',hint:'동행 친구를 누르거나 R키 → 말 걸기·쓰다듬기·먹이 주기.',done:()=>Object.values(record.care||{}).some(c=>(c.talk||0)+(c.pet||0)+(c.feed||0)>0),go:()=>{closePanel();if(record.buddy&&state.follow)meetBuddy();else goTo('dodong',()=>walkAnimal(67))}},
- {t:'독도행 여객선 타기',hint:'도동항의 ‘(이동) 독도행 승선’ 금빛 포탈로 걸어가요.',where:'dodong',done:()=>visits.has('dokdo'),go:()=>goTo('dodong',()=>walkPoint(p=>p[4]==='dokdo'))},
- {t:'동도 부두 조사하기',hint:'동도 부두의 ‘(조사)’ 표시를 하나 살펴봐요.',where:'dokdo',done:()=>[...found].some(k=>k.startsWith('dokdo:')),go:()=>goTo('dokdo',()=>walkPoint((p,i)=>!p[4]&&!found.has('dokdo:'+i)))},
- {t:'독도등대까지 가상 탐사',hint:'동도 부두에서 ‘(이동) 동도 독도등대’ 포탈로 올라가요.',where:'dokdo',done:()=>visits.has('light'),go:()=>state.id==='light'?closePanel():goTo('dokdo',()=>walkPoint(p=>p[4]==='light'))},
  {t:'경치 보기',hint:'(조사) 지점을 살핀 뒤 ‘경치 보기’를 눌러 풍경을 감상해요.',done:()=>Object.keys(record.views||{}).length>0,go:()=>{const i=fieldScene()?state.f.points.findIndex((p,k)=>scenic(k)):-1;if(i>=0)walkTo(i,()=>viewpoint(i));else goTo('bongnae',()=>walkTo(1,()=>viewpoint(1)))}},
- {t:'하늘이에게 답장 보내기',hint:'독도에서 우산몬을 찍은 뒤 편지(L)에서 답장을 써요.',done:()=>!!story.sent,go:()=>storyBook()},
  {t:'공부 수첩 읽고 확인 문제 풀기',hint:'아래 ‘공부’(K)에서 한 쪽을 읽고 확인 문제를 풀어요.',done:()=>studyCount()>0&&Object.keys(record.learning.quiz).length>0,go:()=>studyBook()},
  {t:'도장 6개 모으기',hint:'도장(J)에서 남은 도장의 조건을 확인해요.',prog:()=>[record.stamps.length,6],go:()=>passport()},
  {t:'도감 사진 20종 모으기',hint:'장소마다 사는 우산몬이 달라요. 아래 ‘우산몬’(C)으로 이곳의 우산몬을 찾아요.',prog:()=>[count(record.album),20],go:()=>goNewSpecies()},

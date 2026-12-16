@@ -1,33 +1,47 @@
 // 하늘이의 편지. 실제 우편 또는 외부 서비스로 보내지는 내용은 없다.
-const taleTitles=['지우개 자국','바위가 움직여!','종이를 한 장 더']
+const taleTitles=['기 · 지워진 그림의 비밀','승 · 텅 빈 바위','결 · 남겨 둔 한 칸',null,'전 · 폭풍 속의 이야기']
+// 본편 순서(기·승·전·결)와 장 번호: 장 번호 4는 ‘전’(v3.13에서 추가)
+const taleOrder={0:'01',1:'02',4:'03',2:'04'},taleAction={0:'단서 찾으러 가기',1:'단서 찾으러 가기',2:'엽서 보기',4:'그물 살피러 가기'}
 function storyLines(ch,n=67,id='dokdo'){
- const m=facts(n),detail=storyDetail(n)
+ const m=facts(n),detail=storyDetail(n),truth=!!story.truth
  return [
  [
   ['port','나','드디어 울릉도 도동항이다! 저기 흰 배 보여? 우리가 독도까지 타고 갈 배야.'],
-  ['skyLetter','김 박사','승선 안내가 나오기 전에 이 편지부터 읽어 보자. 너희 학교 2학년 하늘이가 탐험대에 보낸 거야.'],
-  ['paper','하늘이의 편지','독도를 그렸는데요, 제 그림에는 아무도 안 살아요. 새를 한 마리 그렸다가 지웠어요.'],
-  ['paper','하늘이의 편지','진짜 거기 사는지 모르겠거든요. 제가 뭘 그려 넣으면 좋을까요?'],
-  ['skyLetter','나','여기 봐요. 지우개로 얼마나 문질렀는지 종이가 다 얇아졌어요.'],
-  ['skyLetter','김 박사','그럼 우리가 독도에 가서 직접 찾아보자. 하늘이가 그림을 마칠 수 있게 사진 한 장을 보내 주는 거야.'],
-  ['skyLetter','김 박사','독도행 배는 바다 날씨를 보고 떠나. 그동안 울릉도에서 우산몬을 만나는 법부터 연습해 두렴. 나는 부두 앞 연구소에 있을게.'],
-  ['skyLetter','나','네! 저기 갈매기부터 찍어 볼까? 카메라를 내려놓고 기다리면 먼저 인사하러 올지도 몰라.']
+  ['skyLetter','김 박사','배가 뜨기 전에 이 편지부터 읽어 보자. 너희 학교 2학년 하늘이가 탐험대에 보낸 거야.'],
+  ['paper','하늘이의 편지','할머니가 어릴 때 독도 바위 위에서 아주 큰 바다 동물을 봤대요. 미끈하고 까만 몸으로 바위에 누워 있었대요.'],
+  ['paper','하늘이의 편지','그려 봤는데 친구들이 그런 동물은 없다고 해서 지웠어요. 정말 있었는지 알려 주세요.'],
+  ['skyLetter','나','여기 봐요. 지우개로 문지른 자리에 바위 위에 누운 커다란 윤곽이 남아 있어요.'],
+  ['skyLetter','김 박사','좋아, 이게 우리 탐험의 수수께끼다. 증거를 모아 하늘이에게 답해 주자. 찾은 단서는 수첩에 적어 두렴.'],
+  ['port','마을 할머니','독도 바위의 큰 동물? 가제바위에 가 보거라. 이름에 답이 있지. 박물관 옛 사진도 보고, 저동항 어부한테도 물어보고.'],
+  ['port','나','단서는 박물관, 저동항, 가제바위! 배가 뜨기 전에 울릉도에서 먼저 찾아보자. 가는 길에 만나는 우산몬도 사진에 담고.']
  ],
  [
   ['uiAlt','두 시간쯤 뒤 · 독도 앞바다','배가 속도를 늦추자 창밖으로 두 개의 바위섬이 천천히 다가왔다. 하늘이의 편지를 다시 꺼내 들었다.'],
-  ['uiAlt','나','저기다! 하늘이가 그린 그림이랑 똑같아. 그런데… 멀리선 정말 바위밖에 안 보이네.'],
-  ['uiMain','동료 대원','어? 저기 하얀 바위가 움직여! 아니, 저건…'],
-  ['uiMain','나','갈매기다! 하늘이가 새를 지운 자리가 바로 저기였는데.'],
-  ['uiAlt','김 박사','가까이 다가가지 않아도 돼. 부두에서 가만히 기다려 보렴. 바위틈과 물속도 잘 살펴보고.'],
-  ['uiMain','나','하늘이한테 어떤 친구를 소개할까? 독도에서 만난 우산몬을 사진에 담아 보자.']
+  ['uiAlt','나','하늘이 편지 속 바위랑 똑같아! 그런데… 바위 위가 텅 비었어.'],
+  ['uiMain','동료 대원','괭이갈매기는 이렇게 많은데, 큰 동물은 한 마리도 안 보여.'],
+  ['uiAlt','김 박사','바위는 그대로인데 손님이 없구나. 서도 북쪽의 가제바위까지 살펴보자. 서도 지형도에서 찾을 수 있단다.'],
+  ['uiMain','나','하늘이의 수수께끼, 꼭 풀어 줄게. 그동안 만나는 우산몬도 사진에 담아 두자.']
  ],
  [
-  ['reply','나','하늘아, 네 그림에 초대하고 싶은 친구를 찾았어. 이름은 ‘'+m.name+'’!'],
+  ['reply','나','하늘아, 네 그림에 넣을 친구들을 찾았어. 첫 번째는 ‘'+m.name+'’!'],
   ['reply','관찰 수첩 · '+m.name,detail],
-  ['reply','나','엽서 뒤에 우리가 어디서 만났는지도 적었어. 이제 우체통에 넣으면 돼.'],
-  ['skySchool','며칠 뒤 · 2학년 교실','엽서가 도착한 날, 하늘이는 사진을 그림 옆에 놓고 필통에서 제일 뾰족한 연필을 꺼냈다.'],
-  ['skySchool','하늘이','여기 봐! 내가 그린 '+m.name+'! 가만, 다른 친구들은 어디에 그려 주지?'],
-  ['skySchool','하늘이의 답장','탐험대 여러분, 오늘은 지우개를 한 번도 안 썼어요. 대신 종이를 한 장 더 붙였어요!']
+  truth?['reply','나','그리고 그림 한가운데는 비워 뒀어. 강치 자리야. 바위 위에서 쉬던 강치를 기억하는 칸이야.']:['reply','나','네가 찾던 바위 위의 큰 동물 비밀도 꼭 알아내서 알려 줄게.'],
+  ['skySchool','며칠 뒤 · 2학년 교실','엽서가 도착한 날, 하늘이는 지웠던 자리 위에 연필을 다시 댔다.'],
+  truth?['skySchool','하늘이','바위 위에 강치를 다시 그렸어요. 그 옆에는 지금 독도에 사는 친구들을 그렸고요.']:['skySchool','하늘이','여기 봐! 내가 그린 '+m.name+'! 가만, 다른 친구들은 어디에 그려 주지?'],
+  ['skySchool','하늘이의 답장',truth?'다시 만날 수 있게, 지금 있는 친구들을 지킬게요. 탐험대 여러분, 고마워요!':'탐험대 여러분, 오늘은 지우개를 한 번도 안 썼어요. 대신 종이를 한 장 더 붙였어요!']
+ ],
+ null,
+ [
+  ['storm','동도 · 해 질 무렵','갑자기 바람이 거세졌다. 부두에 닿으려던 배가 뱃머리를 돌려 울릉도로 돌아갔다.'],
+  ['storm','등대지기','오늘은 배가 못 뜨겠구나. 걱정 마라, 등대에서 하룻밤 묵으면 된다.'],
+  ['night','나','밤이 깊었는데 잠이 안 와요. 저기… 등대 불빛 아래에 누가 서 있어요!'],
+  ['night','소쩍새 · 사람 모습','놀라지 마. 우리는 이 섬을 오래 지켜 온 전설의 우산몬이야. 너희가 찾는 손님 이야기를 해 줄게.'],
+  ['night','매 · 사람 모습','옛날엔 바위마다 강치가 가득했어. 울릉도와 독도는 강치가 새끼를 낳아 기르던 가장 큰 보금자리였지.'],
+  ['night','뿔쇠오리 · 사람 모습','그런데 1900년대 초부터 사람들이 너무 많이 잡아갔어. 하나둘 사라지더니 끝내 돌아오지 않았어.'],
+  ['night','김 박사','기록도 그렇게 말해 준단다. 국제자연보전연맹은 1990년대 중반에 강치를 절멸종으로 분류했어. 이제는 옛 사진과 기록으로만 만날 수 있지.'],
+  ['paper','하늘이의 추신','편지 봉투 안쪽에 접힌 쪽지가 있었다. “사실은 알아요. 이제 없다는 걸 알게 돼서… 슬퍼서 지웠어요.”'],
+  ['night','나','그래서 지웠구나… 그럼 지금 여기 사는 친구들은 우리가 지켜야겠어.'],
+  ['storm','고니 · 사람 모습','그렇다면 부탁 하나만 하자. 폭풍에 밀려온 그물이 괭이갈매기 둥지 옆에 엉켜 있어. 둥지가 놀라지 않게 도와줄래?']
  ]
  ][ch]
 }
@@ -81,8 +95,8 @@ function letterArt(c,A,n,id,photo){
   taleText(c,m.name,760,280,36,ink,'left',394)
   dot(c,A.wild,n,961,468,150,false)
  }else{
-  taleText(c,'제 그림 속에는',760,222,30,ink)
-  taleText(c,'누가 살고 있을까요?',760,282,30,ink)
+  taleText(c,'바위 위의 큰 동물,',760,222,30,ink)
+  taleText(c,'정말 있었나요?',760,282,30,ink)
   glint(c,776,397,13,'#f2b93b')
   taleText(c,'답장을 기다릴게요!',810,399,26,teal)
  }
@@ -98,6 +112,7 @@ function renderTale(c,A,ep,i,age=2,tall=false){
  c.save();c.translate(0,top);c.scale(W/1280,artH/616)
  if(ep.key)drawMoment(c,A,ep,art,age)
  else if(art==='port')openingPort(c,A,age)
+ else if(art==='night'||art==='storm')nightArt(c,A,art==='storm',age)
  else if(art==='paper'||art==='reply')letterArt(c,A,n,id,art==='reply'?photo:null)
  else{
   const img=A[art],h=img.width*616/1280
@@ -115,7 +130,7 @@ function renderTale(c,A,ep,i,age=2,tall=false){
  if(tall){for(let j=0;j<6;j++)waves(c,0,490+j*92,W,'#123b55')}
  let headerTop=tall?23:18
  tileBox(c,20,headerTop,370,56,9,'#06233ceb')
- taleText(c,ep.key?String(momentBy[ep.key].index).padStart(2,'0'):'0'+(ch+1),40,headerTop+27,24,gold)
+ taleText(c,ep.key?String(momentBy[ep.key].index).padStart(2,'0'):taleOrder[ch]||'0'+(ch+1),40,headerTop+27,24,gold)
  taleText(c,ep.key?momentBy[ep.key].title:taleTitles[ch],98,headerTop+27,25,cream,'left',277)
  const skip=[W-185,headerTop,164,56]
  tileBox(c,...skip,9,'#06233ceb')
@@ -133,7 +148,7 @@ function renderTale(c,A,ep,i,age=2,tall=false){
  const prev=[left+26,bottom-(tall?85:58),tall?135:110,tall?64:45]
  if(i)taleText(c,'‹ 이전',prev[0]+12,prev[1]+prev[3]/2,tall?29:22,teal)
  for(let j=0;j<lines.length;j++)tileBox(c,W/2+(j-(lines.length-1)*.5)*24-7,prev[1]+prev[3]/2-6,14,12,3,j===i?teal:'#c6d7cf')
- const action=last?ep.key?(ep.replay?'앨범으로':'계속하기'):['탐험 시작','관찰하러 가기','엽서 보기'][ch]:'다음'
+ const action=last?ep.key?(ep.replay?'앨범으로':'계속하기'):taleAction[ch]:'다음'
  const next=[W-left-(tall?260:237),prev[1],tall?225:208,prev[3]]
  taleText(c,action,next[0]+next[2]-34,next[1]+next[3]/2,tall?29:23,ink,'right',next[2]-38)
  const bx=next[0]+next[2]-19+Math.round(2*Math.sin(age*4)),by=next[1]+next[3]/2
@@ -194,13 +209,18 @@ function endMovie(){
   if(ch===0)story.read=true
   if(ch===1)story.arrived=true
   if(ch===2)story.sent={n,id}
+  if(ch===4){story.truth=true;story.storm=!story.netDone}
   remember();updateLetter()
  }
  if(ch===2)return showPostcard(n,id,photo)
  if(replay)return storyBook()
+ // v3.13 본편: 기가 끝나면 할머니의 귀띔(단서 1), 승이 끝나면 텅 빈 바위(단서 4), 전이 끝나면 그물 치우기
+ if(ch===0)addClue('granny',false)
+ if(ch===1)return addClue('empty',true,()=>{if(Object.keys(story.photos).length&&!story.sent)note('독도 사진이 있어요. 답장 버튼으로 엽서를 만들 수 있어요.')})
+ if(ch===4){updateGoal();return note('괭이갈매기 쉼터로 가서 엉킨 그물을 살펴봐요. 등대에서 이어지는 길이 있어요.')}
  if(ch===0&&state.f.region==='독도'&&!story.arrived)return playPage(1)
  if(Object.keys(story.photos).length&&!story.sent)return note('독도 사진이 있어요. 답장 버튼을 눌러 엽서를 만들어 보세요.')
- note(ch===0?'울릉도 도동항  ·  갈매기와 인사하거나 독도행 배에 타자!':'독도에서 우산몬을 찍고 ‘답장 쓰기’를 눌러 보자!')
+ note(ch===0?'단서 1 / 5  ·  박물관 옛 사진, 저동항 어부, 가제바위를 찾아봐요. 왼쪽 위 ‘지금 할 일’을 누르면 데려다줘요.':'독도에서 우산몬을 찍고 ‘답장 쓰기’를 눌러 보자!')
 }
 function storyBook(){
  show('하늘이의 편지','observation')
@@ -223,7 +243,8 @@ function storyBook(){
  add('small','이야기 다시 보기','source')
  button('01　'+taleTitles[0],()=>playPage(0,67,'dokdo',null,true),'plain')
  if(story.arrived)button('02　'+taleTitles[1],()=>playPage(1,67,'dokdo',null,true),'plain')
- if(story.sent)button('03　'+taleTitles[2],()=>previewReply(story.sent.n,story.sent.id,true),'plain')
+ if(story.truth)button('03　'+taleTitles[4],()=>playPage(4,67,'dokdo',null,true),'plain')
+ if(story.sent)button('04　'+taleTitles[2],()=>previewReply(story.sent.n,story.sent.id,true),'plain')
 }
 async function previewReply(n,id,replay=false){
  if(!storyPhoto(n,id))return

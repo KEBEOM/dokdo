@@ -98,6 +98,7 @@ async function run(kind) {
   await until(() => !movie && !panel.open);
   await wait(500); await shot('02-dodong-free');
   r.start.free = await ev(() => state.id === 'dodong' && story.read);
+  await ev(() => { sagaOn = false; }); // 본편 사건은 아래 ‘v3.13 본편’에서 따로 봐요
 
   // v3.10 출입구(1.7): 노란 포탈 없음, 도동항은 세 갈래(선착장·버스 정류장·마을 골목), 길 찾기 지도(G)로 자동 이동 → 도착해서 목록
   await wait(300);
@@ -261,6 +262,8 @@ async function run(kind) {
   await wait(500);
   r.ferry.arrive = await ev(() => ({ scene: state.id, movie: movie?.ch ?? null, buddyFollows: !!state.follow }));
   if (r.ferry.arrive.movie === 1) { await wait(900); await shot('05-arrive-movie'); await skipMovie(); }
+  await wait(300); r.ferry.clue = await ev(() => panel.open && document.getElementById('heading').textContent);
+  if (r.ferry.clue) { await shot('05-clue-empty'); await ev(() => activeCard?.fn()); }
   await until(() => !panel.open); await wait(500);
   await shot('05-dokdo-pier');
 
@@ -391,6 +394,35 @@ async function run(kind) {
   r.obs.back = await ev(() => state.obsZoom);
   assert(r.obs.start.z === 1 && r.obs.start.full && r.obs.start.buttons && r.obs.zoomed > 2 && r.obs.back === 1, JSON.stringify(r.obs));
   await ev(() => move('dokdo')); await until(() => state.id === 'dokdo' && !busy, 8000); await ev(() => closePanel()); await wait(300);
+
+  // v3.13 본편 「사라진 바위 위의 손님」: 단서 카드 → 밤의 등대(전) → 폭풍으로 배가 못 떠요 → 그물 치우기(정답만 통과)
+  r.saga = {};
+  await ev(() => { sagaOn = true; cardScale = .05; story.clues = { granny: true }; story.truth = false; story.storm = false; story.netDone = false; closePanel(); });
+  await ev(() => { move('gallery'); }); await until(() => state.id === 'gallery' && !busy, 8000);
+  await until(() => panel.open && /박물관의 옛 사진/.test(document.getElementById('heading').textContent), 6000).catch(() => {});
+  r.saga.clue = await ev(() => panel.open && document.getElementById('heading').textContent);
+  await shot('15-clue-card');
+  await ev(() => { activeCard?.fn(); }); await wait(200);
+  r.saga.count = await ev(() => clueCount());
+  await ev(() => { story.clues = { granny: true, museum: true, fisher: true, empty: true, gaje: true }; closePanel(); move('light'); });
+  await until(() => !!movie && movie.ch === 4, 15000).catch(() => {});
+  r.saga.night = await ev(() => movie && movie.ch);
+  for (let i = 0; i < 3 && await ev(() => !!movie); i++) { await page.keyboard.press('Space'); await wait(200); }
+  await wait(400); await shot('15-night-legends');
+  await skipMovie(); await wait(300);
+  r.saga.after = await ev(() => ({ truth: story.truth, storm: story.storm, legend: legendHint() }));
+  await ev(() => { closePanel(); move('dokdo'); }); await until(() => state.id === 'dokdo' && !busy, 8000); await ev(() => closePanel());
+  await ev(() => { ferry('dodong'); }); await wait(200);
+  r.saga.blocked = await ev(() => document.getElementById('heading').textContent);
+  await ev(() => { closePanel(); move('gullcliff'); }); await until(() => panel.open && /그물/.test(document.getElementById('heading').textContent), 8000).catch(() => {});
+  await shot('15-net-task');
+  await page.locator('#content .stations button').first().click(); await wait(200);
+  r.saga.wrong = await ev(() => !!document.querySelector('#content .warn') && !story.netDone);
+  await page.locator('#content .stations button').nth(2).click(); await wait(300);
+  r.saga.done = await ev(() => ({ net: story.netDone, storm: story.storm }));
+  await ev(() => closePanel());
+  assert(/박물관의 옛 사진/.test(r.saga.clue) && r.saga.count === 2 && r.saga.night === 4 && r.saga.after.truth && r.saga.after.storm && /배가 뜨지 않/.test(r.saga.blocked) && r.saga.wrong && r.saga.done.net && !r.saga.done.storm, JSON.stringify(r.saga));
+  await ev(() => { sagaOn = false; move('dokdo'); }); await until(() => state.id === 'dokdo' && !busy, 8000); await ev(() => closePanel()); await wait(300);
 
   // 7 컷씬·추억 앨범: 열린 장면 다시 보기, 자동 재생 설정
   await ev(() => memoryHub()); await wait(300);

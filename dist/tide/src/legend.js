@@ -3,14 +3,15 @@
 // · 폼 체인지: 동행 중인 전설의 우산몬과 교감해 하트가 4개 이상이 되면 ‘사람 모습’으로 바꿀 수 있다.
 //   사람 모습 그림은 전설마다 따로 그려진 도트(dots.png의 ‘-2’ 칸)를 쓴다. 말을 걸면 자기 이야기를 들려준다.
 //   대사의 사실은 data/species.json(생김새·사는 곳·독도·보호 등급)에서 가져왔고, 말투만 창작이다.
-const LEGEND_LADDER=[[68,10],[72,16],[70,22],[71,28],[75,34],[76,40],[18,46]]
+// v3.13 전설은 ‘전’(밤의 등대 이야기) 뒤에 열리고, 그다음은 도감 수에 맞춰 한 종씩
+const LEGEND_LADDER=[[68,4],[72,8],[70,13],[71,18],[75,24],[76,30],[18,38]]
 const isLegend=n=>LEGEND_LADDER.some(([m])=>m===n)
 const legendNeed=n=>LEGEND_LADDER.find(([m])=>m===n)?.[1]||0
 const FORM_LEVEL=4
 record.forms??={};record.legendNews??=[]
 function legendOpen(n){
  if(!isLegend(n))return true
- return !!(record.album[n]||record.friends?.[n]||record.buddy===n||count(record.album)>=legendNeed(n))
+ return !!(record.album[n]||record.friends?.[n]||record.buddy===n||story.truth&&count(record.album)>=legendNeed(n))
 }
 function nextLegend(){return LEGEND_LADDER.find(([n])=>!legendOpen(n))}
 // 사진을 찍은 뒤 새로 열린 전설 소식(한 번만)
@@ -24,6 +25,7 @@ function legendNews(){
  return '전설의 우산몬 소식!  '+facts(n).name+obj(facts(n).name)+' '+(where?where+' 근처에서':'어딘가에서')+' 봤대요.'
 }
 function legendHint(){
+ if(!story.truth)return '전설의 우산몬은 독도의 밤, 등대 이야기 뒤에 모습을 드러내요.'
  const next=nextLegend();if(!next)return ''
  return '도감 사진 '+next[1]+'종을 모으면 새로운 전설의 우산몬 소식이 들려요. (지금 '+count(record.album)+'종)'
 }

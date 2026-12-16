@@ -33,7 +33,7 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
   els.start.onclick();assert.equal(app.state().id,'dokdo');assert(!app.movie())
   assert.equal(app.state().me.x,768*app.FIELDS.dokdo.span);assert.equal(app.record.buddy,67);assert(app.record.friends[67])
   app.storyBook()
-  els.content.children.find(b=>b.textContent?.includes('지우개 자국')).onclick()
+  els.content.children.find(b=>b.textContent?.includes('지워진 그림의 비밀')).onclick()
   assert.equal(app.movie().lines[0][0],'port');step(8);emit('Escape');app.closePanel()
   assert.equal(app.state().id,'dokdo');console.log('prior save, buddy and port replay OK');return
  }
@@ -168,6 +168,7 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
  assert(els.toast.textContent.includes('도착했다'))
  await app.setScene('market');app.inspect(7);els.content.children.at(-1).onclick()
  assert(els.toast.textContent.includes('조사했다'));checks.feedback=true
+ app.story.truth=true // v3.13 전설은 밤의 이야기 뒤에 열려요
  for(let id in app.FIELDS){
   await app.setScene(id);step(1);checks.maps++;global.gc?.();if(!(checks.maps%20))console.log(checks.maps,Math.round(process.memoryUsage().rss/1e6))
   assert(app.state().id===id);app.journal();app.closePanel()
