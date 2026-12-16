@@ -8,3 +8,9 @@ __pycache__/
 screens/
 walk-stuck.png
 tests/shots-v2/
+
+# v3.00: 다시 만들 수 있는 큰 파일(npm run build · dist/tide npm test)
+dokdo-tide.html
+dist/tide/checks/*.jpg
+dist/tide/checks/*.png
+dokdo-wind.html

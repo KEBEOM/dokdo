@@ -1,0 +1,61 @@
+{
+  "sites": 73,
+  "points": 296,
+  "scales": {
+    "land": [
+      15,
+      47
+    ],
+    "pier": [
+      23,
+      41
+    ],
+    "lens": [
+      12,
+      38
+    ],
+    "room": [
+      25,
+      37
+    ],
+    "dive": [
+      39,
+      72
+    ]
+  },
+  "samples": 26640,
+  "sea": [
+    0.034,
+    1
+  ],
+  "horn": [
+    0,
+    1
+  ],
+  "leaf": [
+    0.164,
+    1
+  ],
+  "birds": [
+    0.376,
+    1
+  ],
+  "bugs": [
+    0,
+    1
+  ],
+  "note": "Node simulation, no hardware audio device",
+  "tunes": [
+    "quay",
+    "dokdo",
+    "route",
+    "meadow",
+    "town",
+    "fern",
+    "room",
+    "sail",
+    "nightsea",
+    "night"
+  ],
+  "scheduled": 5953
+}

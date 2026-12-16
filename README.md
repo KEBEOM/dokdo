@@ -1,4 +1,17 @@
-# 독도 탐험대 v0.97 — GitHub 업로드용
+# 독도 탐험대 v3.01 — GitHub 업로드용
+
+## v3.01 바로 해 보기 (v1.6 · 바닷바람과 둘만의 시간 기반)
+- **`dokdo-wind.html`을 더블클릭**하면 인터넷·서버 없이 바로 열려요(그림·소리·글꼴이 모두 들어 있는 한 파일, 약 53MB). 저장소에는 크기 때문에 넣지 않았어요 — 전달받은 ZIP에 들어 있고, `npm run build`로 다시 만들 수 있어요.
+- 웹에 올릴 때는 `dist/`를 그대로 씁니다. `dist/index.html`이 v3.01 본편(그림은 `dist/tide/` 아래), `dist/classic.html`이 예전 타일 지도판(v2.07)이에요.
+- 본편 소스는 `dist/tide/`(README_KO.md에 조작·구조·검사 설명). 고친 뒤:
+
+      cd dist/tide
+      npm install
+      npm run build      # dist/index.html · dist/tide/index.html · 맨 위 dokdo-wind.html
+      npm test
+
+  공부 수첩 자료를 다시 뽑을 때는 저장소 맨 위에서 `node scripts/tide/export-learning.mjs`, 실제 브라우저 검사는 `node tests/tide.browser.mjs`.
+
 
 코드, 이미지, 학습 데이터, 테스트가 포함된 정적 JavaScript 게임입니다.
 학생 로그인이나 Supabase, API 키가 필요하지 않습니다.

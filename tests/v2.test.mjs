@@ -17,7 +17,7 @@ const server = http.createServer((req, res) => {
 }).listen(0);
 // --offline: play the one-file build (dokdo-explorers-offline.html) opened straight from disk, like a double-click
 const offline = process.argv.includes('--offline');
-const url = offline ? `${pathToFileURL(path.join(root, 'dokdo-explorers-offline.html')).href}?test` : `http://127.0.0.1:${server.address().port}/dist/?test`;
+const url = offline ? `${pathToFileURL(path.join(root, 'dokdo-explorers-offline.html')).href}?test` : `http://127.0.0.1:${server.address().port}/dist/classic.html?test`;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });

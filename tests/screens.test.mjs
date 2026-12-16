@@ -18,7 +18,7 @@ const server = http.createServer((req, res) => {
   if (!file.startsWith(root) || !fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
 }).listen(0);
-const url = `http://127.0.0.1:${server.address().port}/dist/?test`;
+const url = `http://127.0.0.1:${server.address().port}/dist/classic.html?test`;
 const shots = process.argv.includes('--shots'), only = process.argv.find(a => a.startsWith('--only='))?.slice(7);
 
 export const DEVICES = [
