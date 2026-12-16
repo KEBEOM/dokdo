@@ -16,7 +16,7 @@ for(let ground of [0,1]){
    for(let i=0;i<288;i+=48){g.beginPath();g.moveTo(i,0);g.lineTo(i,192);g.stroke()}
    for(let i=0;i<192;i+=48){g.beginPath();g.moveTo(0,i);g.lineTo(288,i);g.stroke()}
   }else for(const p of wildAt(id,1)){
-   const u=p.x*3/16,v=p.y*3/16,s=p.size*3/16
+   const u=p.x*3/16/f.span,v=p.y*3/16/f.span,s=p.size*3/16/f.span
    dot(g,icons,p.n,u,v,s,p.flip)
    g.font='bold 12px sans-serif';g.fillStyle='#05243c';g.fillRect(u-8,v+1,18,14);g.fillStyle='#ffe490';g.fillText(''+p.n,u-7,v+13)
   }

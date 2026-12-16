@@ -1,0 +1,76 @@
+{
+  "scenes": {
+    "dodong": {
+      "old": 13,
+      "new": 3
+    },
+    "dokdo": {
+      "old": 7,
+      "new": 3
+    },
+    "jeodong": {
+      "old": 7,
+      "new": 3
+    },
+    "nari": {
+      "old": 6,
+      "new": 3
+    },
+    "light": {
+      "old": 4,
+      "new": 2
+    },
+    "cheonbu": {
+      "old": 6,
+      "new": 3
+    },
+    "lab": {
+      "old": 4,
+      "new": 3
+    },
+    "usea": {
+      "old": 6,
+      "new": 2
+    },
+    "dsea": {
+      "old": 4,
+      "new": 2
+    },
+    "daehan": {
+      "old": 4,
+      "new": 3
+    },
+    "east": {
+      "old": 12,
+      "new": 8
+    },
+    "west": {
+      "old": 12,
+      "new": 11
+    },
+    "naesu": {
+      "old": 4,
+      "new": 2
+    },
+    "classroom": {
+      "old": 4,
+      "new": 2
+    },
+    "hall": {
+      "old": 7,
+      "new": 3
+    },
+    "market": {
+      "old": 7,
+      "new": 6
+    },
+    "stalls": {
+      "old": 4,
+      "new": 4
+    }
+  },
+  "paths": 652,
+  "choices": 111,
+  "old": 111,
+  "current": 63
+}

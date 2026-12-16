@@ -8,7 +8,7 @@ for(let [k,entries] of Object.entries(SITES)){
  assert.equal(new Set(entries.map(e=>e[0])).size,entries.length)
  for(let i=0;i<90;i++)for(let p of wildAt(k,i*.43)){
   ids.add(p.n)
-  assert(p.x>p.size/2&&p.y>p.size&&p.x<1536-p.size/2&&p.y<=1024,k+'/'+p.n)
+  assert(p.x>p.size/2&&p.y>p.size&&p.x<f.worldW-p.size/2&&p.y<=f.worldH,k+'/'+p.n)
   if(f.type!=='dive')assert(p.size<actorHeight(f,p.y)*.65,k+' '+p.n)
   let v=report.scales[f.type]??=[Infinity,0];v[0]=Math.min(v[0],p.size);v[1]=Math.max(v[1],p.size)
   report.samples++
@@ -37,7 +37,7 @@ for(let k of ['createGain','createOscillator','createBiquadFilter','createBuffer
 const a=Function('window','document','DATA','setInterval','setTimeout',code(['src/music-data','src/new-music','src/soundscape','src/audio'])+';return {music,currentMusic,pump,unlock,followField,localEffect,footstep,sfx,setOn,TRACKS,level:()=>surroundings} ')({AudioContext},{addEventListener(){}},{audio:{}},()=>1,()=>0)
 a.music('sail');a.unlock()
 assert.equal(a.currentMusic(),'sail')
-function mix(id,x,y){return habitat(id,F[id],{x:x*10.24,y:y*10.24})}
+function mix(id,x,y){return habitat(id,F[id],{x:x*10.24*F[id].span,y:y*10.24*F[id].span})}
 for(const [id,k,x,y,u,v] of [['dodong','sea',75,10,75,66],['dodong','horn',14,55,116,76],['albong','leaf',68,97,70,17],['albong','birds',68,97,88,16],['albong','bugs',75,19,28,85]]){
  let far=mix(id,x,y)[k],near=mix(id,u,v)[k]
  assert(near>far+.35,k)

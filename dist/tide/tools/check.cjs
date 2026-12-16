@@ -31,7 +31,7 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
  await when
  if(resumeTest){
   els.start.onclick();assert.equal(app.state().id,'dokdo');assert(!app.movie())
-  assert.equal(app.state().me.x,768);assert.equal(app.record.buddy,67);assert(app.record.friends[67])
+  assert.equal(app.state().me.x,768*app.FIELDS.dokdo.span);assert.equal(app.record.buddy,67);assert(app.record.friends[67])
   app.storyBook()
   els.content.children.find(b=>b.textContent?.includes('지우개 자국')).onclick()
   assert.equal(app.movie().lines[0][0],'port');step(8);emit('Escape');app.closePanel()
@@ -96,8 +96,8 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
  assert(!app.companion());assert.equal(app.state().follow,follower)
  emit('KeyR');assert.equal(app.companion().n,67);app.closePanel()
  checks.friendInteraction=true
- const oldPin=app.state().mini.player[0]
- emit('ArrowRight');step(18);ev.keyup({code:'ArrowRight'});assert(app.state().me.x>764);step()
+ const prevX=app.state().me.x,oldPin=app.state().mini.player[0]
+ emit('ArrowRight');step(18);ev.keyup({code:'ArrowRight'});assert(app.state().me.x>prevX);step()
  assert(app.state().mini.player[0]>oldPin)
  assert(app.state().follow.x!==original.x&&!app.state().animals.some(a=>a.n===67))
  app.state().walkedTogether=4.1
@@ -159,6 +159,7 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
  els.map.onpointerdown(evTag);els.map.onpointerup(evTag)
  for(let n=0;n<600&&!els.panel.open;n++)app.state().tick(1/90)
  assert(els.panel.open);assert.equal(els.heading.textContent,tag.title);assert(tag.name.startsWith('(이동) ')||tag.name.startsWith('(조사'))
+ assert.equal(els.heading.textContent,app.FIELDS.market.points[tag.i][2]);checks.shopDoor=true
  const [a,b]=app.FIELDS.market.points[tag.i]
  assert(Math.hypot(app.state().me.x-a,app.state().me.y-b)<5)
  checks.followedLabel=tag.name;checks.toggleHUD=true

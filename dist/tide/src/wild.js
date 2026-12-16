@@ -15,8 +15,8 @@ function wildAt(id,t){
   let flying=bird&&[69,71,72,73,74,75,76,94,95].includes(n)||[24,28,30,31].includes(n)
   let hop=Math.max(0,Math.sin(phase*1.5))**7,free=fish||flying
   let d=free?Math.sin(phase*.63):bird||bug||n==55?Math.sin(phase*.61)**3:0
-  let x=a*16/3+d*(fish?(f.type==="dive"?41:14):flying?(bug?9:26):6)*r
-  let y=b*16/3+(free?Math.sin(phase*1.39)*(fish?(f.type==="dive"?9:4):5):bird||bug?-hop*5:0)
+  let x=a*16/3*f.span+d*(fish?(f.type==="dive"?41:14):flying?(bug?9:26):6)*r
+  let y=b*16/3*f.span+(free?Math.sin(phase*1.39)*(fish?(f.type==="dive"?9:4):5):bird||bug?-hop*5:0)
   const size=creatureSize(n,f,y)
   return {n,x,y,size,flip:free?Math.cos(phase*.63)>0:a<147,shadow:!free&&f.type!=='dive'&&!(n===70||n===81||n===75),lift:hop}
  })
@@ -89,7 +89,7 @@ function updateTravel(w,t){
  if(!path.length||ratio(path.at(-1).x-p.x,path.at(-1).y-p.y)>2)path.push({x:p.x,y:p.y})
  if(path.length>105)path.shift()
  if(!w.anchor){
-  let dx=p.x<768?-1:1
+  let dx=p.x<w.f.worldW*.5?-1:1
   let [x,y]=w.grid.nearby(p.x+dx*gap*r,p.y+6)
   if(ratio(x-p.x,y-p.y)<gap*.65)[x,y]=w.grid.nearby(p.x-dx*gap*r,p.y+6)
   w.anchor={x,y}

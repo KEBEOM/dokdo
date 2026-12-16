@@ -34,7 +34,7 @@ function walkTo(i,then){
  if(Math.hypot(x-state.me.x,y-state.me.y)<40)return then()
  if(!(state.go(x,y,then)>0))then()
 }
-function walkPoint(pred){const i=state.f.points.findIndex(pred);if(i>=0)visit(i);else note('이곳에서는 다 살펴봤어요.')}
+function walkPoint(pred){const i=state.f.points.findIndex(pred);if(i>=0)visit(i,true);else note('이곳에서는 다 살펴봤어요.')}
 function walkPerson(actorIx){
  const p=state.people.find(p=>p.actor===actorIx);if(!p)return note('사람을 찾지 못했어요.')
  const [x,y]=state.grid.nearby(p.x+(p.x>state.me.x?-55:55),p.y+8)
@@ -56,10 +56,10 @@ let goalClock=0,goalNow=-1
 function updateGoal(first=false){
  if(typeof state==='undefined'||!state)return
  const i=GOALS.findIndex(g=>!goalDone(g)),g=GOALS[i],chip=$('goalChip')
- if(!g){chip.textContent='🎯 모든 목표 완료!';chip.title='탐험 목표 (G)';goalNow=GOALS.length;return}
+ if(!g){chip.textContent='🎯 모든 목표 완료!';chip.title='탐험 목표 (O)';goalNow=GOALS.length;return}
  const p=g.prog?.()
  const text='🎯 '+g.t+(p?'  '+Math.min(p[0],p[1])+'/'+p[1]:'')
- if(chip.textContent!==text){chip.textContent=text;chip.title='탐험 목표 (G) · '+goalText(g)}
+ if(chip.textContent!==text){chip.textContent=text;chip.title='탐험 목표 (O) · '+goalText(g)}
  if(!first&&goalNow>=0&&i>goalNow){note('✓ 목표 완료: '+GOALS[goalNow].t+'   ·   다음 목표: '+g.t);if(sound)score.jingle('stamp')}
  goalNow=i
 }

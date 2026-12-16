@@ -1,0 +1,902 @@
+{
+  "dodong": {
+    "width": 2688,
+    "height": 1792,
+    "cells": 50385,
+    "before": 15271,
+    "ratio": 3.3,
+    "minDoor": 638,
+    "minPoint": 592
+  },
+  "dokdo": {
+    "width": 2688,
+    "height": 1792,
+    "cells": 37682,
+    "before": 12111,
+    "ratio": 3.11,
+    "minDoor": 491,
+    "minPoint": 379
+  },
+  "haengnam": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 14304,
+    "before": 5207,
+    "ratio": 2.75,
+    "minDoor": 1235,
+    "minPoint": 343
+  },
+  "jeodong": {
+    "width": 2688,
+    "height": 1792,
+    "cells": 72616,
+    "before": 21775,
+    "ratio": 3.33,
+    "minDoor": 573,
+    "minPoint": 206
+  },
+  "nari": {
+    "width": 2688,
+    "height": 1792,
+    "cells": 40940,
+    "before": 10847,
+    "ratio": 3.77,
+    "minDoor": 932,
+    "minPoint": 268
+  },
+  "seodo": {
+    "width": 1536,
+    "height": 1024,
+    "cells": 1447,
+    "before": 1447,
+    "ratio": 1,
+    "minDoor": 455,
+    "minPoint": 210
+  },
+  "light": {
+    "width": 1536,
+    "height": 1024,
+    "cells": 6230,
+    "before": 6230,
+    "ratio": 1,
+    "minDoor": 230,
+    "minPoint": 230
+  },
+  "sadong": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 68503,
+    "before": 28644,
+    "ratio": 2.39,
+    "minDoor": 1354,
+    "minPoint": 415
+  },
+  "tonggumi": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 32904,
+    "before": 13230,
+    "ratio": 2.49,
+    "minDoor": 1325,
+    "minPoint": 534
+  },
+  "namyang": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 35097,
+    "before": 12933,
+    "ratio": 2.71,
+    "minDoor": 1113,
+    "minPoint": 490
+  },
+  "taeha": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 27532,
+    "before": 10897,
+    "ratio": 2.53,
+    "minDoor": 889,
+    "minPoint": 482
+  },
+  "hyeonpo": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 27243,
+    "before": 10561,
+    "ratio": 2.58,
+    "minDoor": 1190,
+    "minPoint": 611
+  },
+  "elephant": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 27876,
+    "before": 10613,
+    "ratio": 2.63,
+    "minDoor": 561,
+    "minPoint": 262
+  },
+  "cheonbu": {
+    "width": 2688,
+    "height": 1792,
+    "cells": 56843,
+    "before": 18392,
+    "ratio": 3.09,
+    "minDoor": 528,
+    "minPoint": 525
+  },
+  "samseon": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 33561,
+    "before": 13875,
+    "ratio": 2.42,
+    "minDoor": 1156,
+    "minPoint": 568
+  },
+  "gwaneum": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 25518,
+    "before": 10524,
+    "ratio": 2.42,
+    "minDoor": 1157,
+    "minPoint": 664
+  },
+  "loop": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 16132,
+    "before": 3733,
+    "ratio": 4.32,
+    "minDoor": 1567,
+    "minPoint": 771
+  },
+  "bongnae": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 20347,
+    "before": 8319,
+    "ratio": 2.45,
+    "minDoor": null,
+    "minPoint": 209
+  },
+  "seongin": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 34560,
+    "before": 14279,
+    "ratio": 2.42,
+    "minDoor": 759,
+    "minPoint": 312
+  },
+  "museum": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 51356,
+    "before": 21922,
+    "ratio": 2.34,
+    "minDoor": 876,
+    "minPoint": 464
+  },
+  "yak": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 30645,
+    "before": 11919,
+    "ratio": 2.57,
+    "minDoor": 1149,
+    "minPoint": 578
+  },
+  "shop": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 29743,
+    "before": 18001,
+    "ratio": 1.65,
+    "minDoor": 463,
+    "minPoint": 211
+  },
+  "cafe": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 32785,
+    "before": 19377,
+    "ratio": 1.69,
+    "minDoor": null,
+    "minPoint": 685
+  },
+  "lab": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 33698,
+    "before": 20557,
+    "ratio": 1.64,
+    "minDoor": 404,
+    "minPoint": 353
+  },
+  "terminal": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 42809,
+    "before": 27387,
+    "ratio": 1.56,
+    "minDoor": 222,
+    "minPoint": 222
+  },
+  "cabin": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 18606,
+    "before": 11611,
+    "ratio": 1.6,
+    "minDoor": 377,
+    "minPoint": 377
+  },
+  "deck": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 36820,
+    "before": 22951,
+    "ratio": 1.6,
+    "minDoor": 814,
+    "minPoint": 814
+  },
+  "usea": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 1017,
+    "minPoint": 496
+  },
+  "dsea": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 1013,
+    "minPoint": 512
+  },
+  "guard": {
+    "width": 1536,
+    "height": 1024,
+    "cells": 3627,
+    "before": 3627,
+    "ratio": 1,
+    "minDoor": 570,
+    "minPoint": 229
+  },
+  "heli": {
+    "width": 1536,
+    "height": 1024,
+    "cells": 11088,
+    "before": 11088,
+    "ratio": 1,
+    "minDoor": 751,
+    "minPoint": 362
+  },
+  "usan": {
+    "width": 1536,
+    "height": 1024,
+    "cells": 9390,
+    "before": 9390,
+    "ratio": 1,
+    "minDoor": 703,
+    "minPoint": 243
+  },
+  "cheonjang": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 997,
+    "minPoint": 598
+  },
+  "daehan": {
+    "width": 1536,
+    "height": 1024,
+    "cells": 10126,
+    "before": 10126,
+    "ratio": 1,
+    "minDoor": 202,
+    "minPoint": 202
+  },
+  "mulgol": {
+    "width": 1536,
+    "height": 1024,
+    "cells": 10123,
+    "before": 10123,
+    "ratio": 1,
+    "minDoor": 625,
+    "minPoint": 317
+  },
+  "arch": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 972,
+    "minPoint": 740
+  },
+  "peninsula": {
+    "width": 1536,
+    "height": 1024,
+    "cells": 2066,
+    "before": 2066,
+    "ratio": 1,
+    "minDoor": 566,
+    "minPoint": 230
+  },
+  "three": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 989,
+    "minPoint": 604
+  },
+  "candle": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 952,
+    "minPoint": 902
+  },
+  "whet": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 916,
+    "minPoint": 593
+  },
+  "gaje": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 934,
+    "minPoint": 335
+  },
+  "east": {
+    "width": 2112,
+    "height": 1408,
+    "cells": 162792,
+    "before": 71688,
+    "ratio": 2.27,
+    "minDoor": 200,
+    "minPoint": 200
+  },
+  "west": {
+    "width": 2112,
+    "height": 1408,
+    "cells": 162792,
+    "before": 71688,
+    "ratio": 2.27,
+    "minDoor": 246,
+    "minPoint": 122
+  },
+  "home": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 42837,
+    "before": 26220,
+    "ratio": 1.63,
+    "minDoor": 587,
+    "minPoint": 388
+  },
+  "bed": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 40255,
+    "before": 24541,
+    "ratio": 1.64,
+    "minDoor": null,
+    "minPoint": 791
+  },
+  "inn": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 25161,
+    "before": 16092,
+    "ratio": 1.56,
+    "minDoor": null,
+    "minPoint": 408
+  },
+  "gallery": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 26569,
+    "before": 16545,
+    "ratio": 1.61,
+    "minDoor": 462,
+    "minPoint": 232
+  },
+  "albong": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 47705,
+    "before": 18130,
+    "ratio": 2.63,
+    "minDoor": 626,
+    "minPoint": 185
+  },
+  "spring": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 60134,
+    "before": 24783,
+    "ratio": 2.43,
+    "minDoor": 778,
+    "minPoint": 381
+  },
+  "chusan": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 21327,
+    "before": 8707,
+    "ratio": 2.45,
+    "minDoor": 729,
+    "minPoint": 254
+  },
+  "seokpo": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 23405,
+    "before": 8756,
+    "ratio": 2.67,
+    "minDoor": 1254,
+    "minPoint": 376
+  },
+  "taehalight": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 23690,
+    "before": 8331,
+    "ratio": 2.84,
+    "minDoor": 708,
+    "minPoint": 371
+  },
+  "daepung": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 47113,
+    "before": 20999,
+    "ratio": 2.24,
+    "minDoor": null,
+    "minPoint": 452
+  },
+  "naesu": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 37010,
+    "before": 15567,
+    "ratio": 2.38,
+    "minDoor": 669,
+    "minPoint": 313
+  },
+  "jukdo": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 39449,
+    "before": 16082,
+    "ratio": 2.45,
+    "minDoor": null,
+    "minPoint": 280
+  },
+  "classroom": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 36753,
+    "before": 23320,
+    "ratio": 1.58,
+    "minDoor": 744,
+    "minPoint": 203
+  },
+  "post": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 59924,
+    "before": 38271,
+    "ratio": 1.57,
+    "minDoor": 630,
+    "minPoint": 397
+  },
+  "observatory": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 45926,
+    "before": 28326,
+    "ratio": 1.62,
+    "minDoor": 527,
+    "minPoint": 251
+  },
+  "hut": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 36347,
+    "before": 21996,
+    "ratio": 1.65,
+    "minDoor": null,
+    "minPoint": 419
+  },
+  "tanggeon": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 1084,
+    "minPoint": 1055
+  },
+  "gunham": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 1057,
+    "minPoint": 924
+  },
+  "neop": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 1031,
+    "minPoint": 738
+  },
+  "buchae": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 1046,
+    "minPoint": 809
+  },
+  "urchin": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 389,
+    "minPoint": 267
+  },
+  "kelp": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 971,
+    "minPoint": 254
+  },
+  "lane": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 22446,
+    "before": 8930,
+    "ratio": 2.51,
+    "minDoor": 644,
+    "minPoint": 250
+  },
+  "steps": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 53840,
+    "before": 23715,
+    "ratio": 2.27,
+    "minDoor": 978,
+    "minPoint": 321
+  },
+  "drying": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 38411,
+    "before": 17073,
+    "ratio": 2.25,
+    "minDoor": 786,
+    "minPoint": 252
+  },
+  "nets": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 75002,
+    "before": 32740,
+    "ratio": 2.29,
+    "minDoor": 796,
+    "minPoint": 311
+  },
+  "hall": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 56486,
+    "before": 35720,
+    "ratio": 1.58,
+    "minDoor": 444,
+    "minPoint": 247
+  },
+  "library": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 37066,
+    "before": 23372,
+    "ratio": 1.59,
+    "minDoor": null,
+    "minPoint": 332
+  },
+  "terrace": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 26189,
+    "before": 11279,
+    "ratio": 2.32,
+    "minDoor": 863,
+    "minPoint": 305
+  },
+  "well": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 58852,
+    "before": 25714,
+    "ratio": 2.29,
+    "minDoor": 801,
+    "minPoint": 307
+  },
+  "pebble": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 43034,
+    "before": 18650,
+    "ratio": 2.31,
+    "minDoor": 660,
+    "minPoint": 347
+  },
+  "breakwater": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 58625,
+    "before": 25628,
+    "ratio": 2.29,
+    "minDoor": 1114,
+    "minPoint": 365
+  },
+  "school": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 46535,
+    "before": 19627,
+    "ratio": 2.37,
+    "minDoor": 379,
+    "minPoint": 345
+  },
+  "garden": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 39602,
+    "before": 15618,
+    "ratio": 2.54,
+    "minDoor": null,
+    "minPoint": 794
+  },
+  "market": {
+    "width": 2688,
+    "height": 1792,
+    "cells": 68190,
+    "before": 21529,
+    "ratio": 3.17,
+    "minDoor": 350,
+    "minPoint": 350
+  },
+  "stalls": {
+    "width": 2688,
+    "height": 1792,
+    "cells": 66243,
+    "before": 21367,
+    "ratio": 3.1,
+    "minDoor": 876,
+    "minPoint": 434
+  },
+  "science": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 33451,
+    "before": 19845,
+    "ratio": 1.69,
+    "minDoor": null,
+    "minPoint": 327
+  },
+  "artroom": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 30874,
+    "before": 19904,
+    "ratio": 1.55,
+    "minDoor": null,
+    "minPoint": 321
+  },
+  "music": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 41782,
+    "before": 26287,
+    "ratio": 1.59,
+    "minDoor": null,
+    "minPoint": 331
+  },
+  "lunch": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 31170,
+    "before": 20031,
+    "ratio": 1.56,
+    "minDoor": null,
+    "minPoint": 359
+  },
+  "bakery": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 41282,
+    "before": 24777,
+    "ratio": 1.67,
+    "minDoor": null,
+    "minPoint": 468
+  },
+  "books": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 46696,
+    "before": 29080,
+    "ratio": 1.61,
+    "minDoor": null,
+    "minPoint": 482
+  },
+  "fishshop": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 47606,
+    "before": 30106,
+    "ratio": 1.58,
+    "minDoor": null,
+    "minPoint": 424
+  },
+  "vegshop": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 44847,
+    "before": 27948,
+    "ratio": 1.6,
+    "minDoor": null,
+    "minPoint": 356
+  },
+  "studio": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 31340,
+    "before": 17577,
+    "ratio": 1.78,
+    "minDoor": null,
+    "minPoint": 426
+  },
+  "craft": {
+    "width": 1920,
+    "height": 1280,
+    "cells": 39974,
+    "before": 24243,
+    "ratio": 1.65,
+    "minDoor": null,
+    "minPoint": 325
+  },
+  "grotto": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 1011,
+    "minPoint": 443
+  },
+  "archview": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 1008,
+    "minPoint": 409
+  },
+  "tide": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 1117,
+    "minPoint": 518
+  },
+  "strata": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 1031,
+    "minPoint": 269
+  },
+  "gullcliff": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 1055,
+    "minPoint": 267
+  },
+  "sealedge": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 1020,
+    "minPoint": 453
+  },
+  "alleyreef": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 1051,
+    "minPoint": 443
+  },
+  "fishshoal": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 1068,
+    "minPoint": 679
+  },
+  "octopus": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 1047,
+    "minPoint": 408
+  },
+  "shells": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 1097,
+    "minPoint": 423
+  },
+  "star": {
+    "width": 2304,
+    "height": 1536,
+    "cells": 193797,
+    "before": 71688,
+    "ratio": 2.7,
+    "minDoor": 1006,
+    "minPoint": 501
+  }
+}

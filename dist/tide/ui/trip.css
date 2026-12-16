@@ -218,3 +218,40 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 #panel.cinema[open]{animation:cinemaIn .8s ease-out}
 @keyframes cinemaIn{from{opacity:0;filter:brightness(.2)}60%{opacity:1}to{opacity:1;filter:none}}
 @media (prefers-reduced-motion:reduce){#panel.cinema[open]{animation:none}}
+#panel.gateMenu{width:min(94vw,470px)}
+#panel .gateList{display:grid;gap:8px;margin:12px 0 16px}
+#panel .gateList button{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;white-space:normal;word-break:keep-all;padding:10px 14px;min-height:46px;background:#0d4257;color:#fff8df;border:2px solid #145c68;border-radius:9px;font-size:16px}
+#panel .gateList button small{margin:0;white-space:nowrap;color:#8cebd6;font-size:13px}
+#panel .gateList button:is(:hover,:focus-visible){background:#0b616b;border-color:#ffbb42}
+#panel.walkmap{width:min(1060px,96vw);padding:clamp(10px,2vw,20px);max-height:95svh}
+#panel.walkmap .walkLayout{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(246px,1fr);gap:16px;align-items:start}
+#panel.walkmap .maphelp{font-size:15px;color:#17556a;margin:6px 0 14px;word-break:keep-all}
+#panel.walkmap .hereMap{display:block;width:100%;height:auto;max-height:none;margin:0;cursor:crosshair;touch-action:manipulation;border:none;border-radius:9px;outline:3px solid #0b3649}
+#panel.walkmap .walkLeft{width:min(100%,75svh);margin:auto}
+#panel.walkmap .wayList{display:grid;gap:6px;max-height:60svh;overflow:auto;padding:2px 4px 6px}
+#panel.walkmap .wayList button{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:#0d4058;color:#fff8dc;min-height:47px;white-space:normal;word-break:keep-all;border:2px solid #21566a;text-align:left;font-size:15px}
+#panel.walkmap .wayList button:is(:hover,:focus-visible){border-color:#ffbd36;background:#096269}
+#panel.walkmap .wayList button b{flex:none;color:#092944;width:26px;height:26px;text-align:center;border-radius:50%;line-height:26px;background:#ffcc54}
+#panel.walkmap .wayList button.look b{background:#68f5d1}
+#panel.walkmap .wayList button small{margin:0 0 0 auto;flex:none;color:#a0f5dd;font-size:12px}
+#panel.walkmap .placeKey{display:flex;gap:18px;margin-top:11px;justify-content:center;font-size:13px}
+#panel.walkmap .placeKey span:before{content:'';border:2px solid #113648;display:inline-block;width:10px;height:10px;border-radius:50%;background:#f93846;margin-right:5px;vertical-align:-1px}
+#panel.walkmap .placeKey span.door:before{background:#ffcc54}
+#panel.walkmap .placeKey span.look:before{background:#68f5d1}
+#panel.walkmap .mapmsg{display:block;color:#963819;text-align:center}
+@media(max-width:680px) and (orientation:portrait){
+ #panel.walkmap .walkLayout{grid-template-columns:1fr;gap:8px}
+ #panel.walkmap .wayList{max-height:none;grid-template-columns:1fr 1fr;gap:5px}
+ #panel.walkmap .wayList button{gap:6px;font-size:13px;padding:6px}
+ #panel.walkmap .wayList button small{display:none}
+}
+
+/* v3.10 장소 이름 카드: 들어설 때 가운데에서 천천히 나타났다 사라진다 */
+#placeCard{position:absolute;z-index:5;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0;color:#fff8e2;text-shadow:0 3px 0 #06233c,0 0 18px #06233ccc,2px 0 0 #06233c,-2px 0 0 #06233c,0 -2px 0 #06233c}
+#placeCard small{display:block;font-size:clamp(13px,1.6vw,18px);letter-spacing:.18em;color:#ffd978;margin-bottom:6px}
+#placeCard b{display:block;font-size:clamp(28px,4.4vw,56px);letter-spacing:.06em;white-space:nowrap}
+#placeCard b::after{content:'';display:block;margin:10px auto 0;width:58%;height:3px;background:linear-gradient(90deg,transparent,#ffd978,transparent)}
+#placeCard.show{animation:placeIn 3.3s ease-in-out forwards}
+@keyframes placeIn{0%{opacity:0;transform:translate(-50%,-42%)}22%{opacity:1;transform:translate(-50%,-50%)}72%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-56%)}}
+@media (prefers-reduced-motion:reduce){#placeCard.show{animation:placeFade 3.3s linear forwards}@keyframes placeFade{0%,100%{opacity:0}15%,80%{opacity:1}}}
+#main.viewing #placeCard{display:none}
