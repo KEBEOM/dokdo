@@ -57,7 +57,7 @@ function habitat(id,field,m){
  if(elevated){sea*=.38;horn*=.4}
  let zone=field.type,under=+(zone==='dive'),stream=0,air=0
  let song=zone==='dive'?'nightsea':zone==='room'?'room':field.region==='독도'?'dokdo':id==='naesu'?'night':port?'quay':id==='nari'||id==='garden'?'meadow':wood||['yak','spring','bongnae','chusan'].includes(id)?'fern':['market','steps','namyang'].includes(id)?'town':'route'
- if(zone==='lens'){sea=.24+.67*proximity(Math.abs(85-y),74);if(['light','guard','heli','usan','daehan'].includes(id))sea*=.44}
+ if(zone==='lens'||field.virtual&&!beachLines[id]){sea=.24+.67*proximity(Math.abs(85-y),74);if(['light','guard','heli','usan','daehan'].includes(id))sea*=.44}
  if(zone==='chart')sea=.1
  if(id==='bongnae'||id==='spring'||id==='namyang')stream=proximity(nearestSource(x,y,null,id==='bongnae'?[73,65]:id==='spring'?[27,73]:[120,52]).d,80)*(id==='bongnae'?1:.49)
  if(id==='deck'){sea=.61+.39*sea;horn=.41+.36*horn;song='sail'}

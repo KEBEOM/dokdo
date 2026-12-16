@@ -251,11 +251,24 @@ async function run(kind) {
   r.collision.noStairs = await ev(() => !state.grid.ok(260, 200) && !state.grid.ok(300, 330));
   await shot('06-dokdo-walkway');
   assert(r.collision.walkway && Math.hypot(r.collision.walkwayReached[0] - 300, r.collision.walkwayReached[1] - 440) < 16, JSON.stringify(r.collision));
-  // 서도 관찰 → 관찰 원, 왼쪽 위 ‘나가기’로 동도 부두
-  await ev(() => move('seodo')); await until(() => state.id === 'seodo' && !busy); await wait(600);
+  // v3.02 독도 가상 탐사: 동도 위 4곳·서도 2곳·대한봉·한반도바위 아래를 걸어요(실제로는 출입 제한이라 ‘가상 탐사’ 표시)
+  r.virtual = {};
+  for (const id of ['light', 'heli', 'guard', 'usan', 'seodo', 'mulgol', 'daehan', 'peninsula']) {
+    await page.evaluate(i => move(i), id); await until(() => !busy && !panel.open && document.getElementById('heading') && true, 6000); await page.waitForFunction(i => state.id === i && !busy, id);
+    await ev(() => closePanel()); await wait(400);
+    const v = await page.evaluate(() => { const f = state.f, start = [state.me.x, state.me.y]; const far = f.points.map(p => [p, Math.hypot(p[0] - start[0], p[1] - start[1])]).sort((a, b) => b[1] - a[1])[0][0]; const n = state.go(far[0], far[1]); return { type: f.type, virtual: !!f.virtual, onPath: state.grid.ok(...start), route: n > 0, actor: actorHeight(f, state.me.y), exitHidden: document.getElementById('exitView').hidden, card: document.getElementById('toast').textContent }; });
+    await wait(1600); await ev(() => closePanel());
+    v.moved = await ev(() => state.grid.ok(state.me.x, state.me.y));
+    r.virtual[id] = v;
+    if (!mobile || id === 'light' || id === 'seodo') await shot('06-virtual-' + id);
+    assert(v.type === 'pier' && v.virtual && v.onPath && v.route && v.exitHidden && v.moved, id + ' ' + JSON.stringify(v));
+  }
+  await ev(() => move('dokdo')); await until(() => state.id === 'dokdo' && !busy, 6000); await ev(() => closePanel()); await wait(300);
+  // 원경 관찰(촛대바위) → 관찰 원, 왼쪽 위 ‘나가기’로 동도 부두
+  await ev(() => move('candle')); await until(() => state.id === 'candle' && !busy); await wait(600);
   r.collision.lens = await ev(() => state.f.type);
   r.exit = { lens: await ev(() => !document.getElementById('exitView').hidden && document.getElementById('exitView').textContent) };
-  await shot('06-seodo-lens');
+  await shot('06-candle-lens');
   await tap('#exitView'); await until(() => state.id === 'dokdo' && !busy, 6000);
   r.exit.back = await ev(() => state.id);
   // 지형도: 우산몬·동행 없음, Esc로 나가기

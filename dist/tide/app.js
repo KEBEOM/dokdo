@@ -177,7 +177,7 @@ async function setScene(id,from='',back=false){
  visits.add(id);let reward=awardBadges()
  $('localMap').setAttribute('aria-label',state.f.region+' '+state.f.title+' · 현재 위치 확대')
  $('back').disabled=!previous.length;updateExit()
- if(previous.length||Array.isArray(back)&&!titleOpen)note(state.f.title+'에 도착했다!'+(reward?'  '+reward:''))
+ if(previous.length||Array.isArray(back)&&!titleOpen)note(state.f.title+'에 도착했다!'+(state.f.virtual?'  ·  가상 탐사: 실제로는 일반인이 들어갈 수 없는 곳이에요':'')+(reward?'  '+reward:''))
  else note(reward||(id==='dokdo'?'부두를 걸어 보고, 수첩에서 동도와 서도의 지형도를 열어 보세요.':id==='dodong'?'여객선 앞 독도행 승선 표지를 누르면 배를 탈 수 있어요.':state.f.type==='chart'?'지명을 누르면 관찰할 수 있어요. 북쪽이 위예요.':['lens','dive'].includes(state.f.type)?'관찰용 화면이에요. 원을 움직여 표시를 살펴보세요.':state.f.desc.split('. ')[0].replace(/\.$/,'')+'.'))
  busy=false;resize();audio();paint()
  if(pinned&&SITES[id]?.some(x=>x[0]===pinned))note(facts(pinned).name+' · 노란 원을 찾아보세요. 아래 우산몬 버튼으로도 만날 수 있어요.')
@@ -317,7 +317,7 @@ function atlas(tab=group(state.f),topic=-1){
    let b=el('button','',id===state.id?'chosen':''),img=el('img')
    img.src=DATA.thumbs[id];img.alt='';img.loading='lazy'
    let n=f.points.filter((_,i)=>found.has(id+':'+i)).length
-   b.append(img,el('b',(discoveries(id)?'★ ':visits.has(id)?'✓ ':'')+f.title),el('small',(id===state.id?'현재 위치':modes[f.type])+'　·　기록 '+n+' / '+f.points.length))
+   b.append(img,el('b',(discoveries(id)?'★ ':visits.has(id)?'✓ ':'')+f.title),el('small',(id===state.id?'현재 위치':f.virtual?'가상 탐사':modes[f.type])+'　·　기록 '+n+' / '+f.points.length))
    b.onclick=()=>move(id)
    box.append(b)
   }

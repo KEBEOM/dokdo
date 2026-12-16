@@ -41,7 +41,8 @@ function actorHeight(f,y){return Math.round(f.size*depthScale(f,y))}
 function followCamera(w,ww,hh,scale,t){
  const {f,me}=w,r=1.5*f.height/f.width
  const fit=Math.max(ww*r/1536,hh/1024)
- const field=['land','pier','room'].includes(f.type)
+ // v3.02 독도 가상 탐사(멀리서 본 그림 위를 작은 인물이 걷는 장면)는 원경 관찰처럼 그림 축척 그대로 보여 준다(크게 확대하지 않음)
+ const field=['land','pier','room'].includes(f.type)&&!f.virtual
  const street=w.id==="market"||w.id==="stalls"
  const close=field?Math.max(fit*1.08,Math.min(hh*(street?.20:.222),ww*.243)/f.size,ww/(street?984:862)):fit*(f.type==='chart'?1:1.16)
  const normal=field?Math.max(fit*1.035,close*.85):close
