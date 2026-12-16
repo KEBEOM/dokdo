@@ -209,6 +209,23 @@ function inspect(i){
  }
  card({name,meta:dest?meta:'✓ 조사 완료  ·  '+meta,text:desc,action:dest?verb:'조사 마치기'},dest?()=>move(dest,true):()=>{closePanel();note(name+obj(name)+' 조사했다!');unlockMoments([key==='post:2'&&'mail',key==='bongnae:1'&&'spray'])})
 }
+// v3.02 포탈: 누른 자리가 이동 포탈 고리 안인지(걷는 장면만)
+function portalAt(x,y){
+ const f=state.f;if(!['land','room','pier'].includes(f.type))return -1
+ const r=1.5*f.height/f.width
+ return f.points.findIndex(([a,b,,,dest])=>dest&&Math.hypot((x-a)/r,(y-b)/.42)<portalSize(f,b)*1.1)
+}
+// 걸어서 포탈 고리에 들어서면 이동 안내창이 한 번 열린다. 고리 안에서 시작했거나 창을 닫은 뒤에는 고리를 벗어났다가 다시 들어와야 열린다.
+let portalInside=new Set(),portalScene=''
+function portalStep(){
+ const f=state.f,m=state.me
+ if(!['land','room','pier'].includes(f.type)){portalInside.clear();portalScene=state.id;return}
+ const r=1.5*f.height/f.width,now=new Set()
+ f.points.forEach(([a,b,,,dest],i)=>{if(dest&&Math.hypot((m.x-a)/r,(m.y-b)/.42)<portalSize(f,b)*.8)now.add(i)})
+ const fresh=portalScene===state.id?[...now].find(i=>!portalInside.has(i)):undefined
+ portalInside=now;portalScene=state.id
+ if(fresh!==undefined&&!panel.open&&!busy){state.cancel();halt();inspect(fresh)}
+}
 function visit(i){closePanel();let [x,y]=state.f.points[i];if(Math.hypot(x-state.me.x,y-state.me.y)<61)return inspect(i);state.go(x,y,()=>inspect(i))}
 function use(){if(panel.open)return;let [i,d,p,a]=nearby();if(a)observe(a.n);else if(p)talk(p);else if(d<73)inspect(i);else if(record.buddy&&state.follow)visitFriend();else if(SITES[state.id])creatureList();else journal()}
 function switchMarkers(){
@@ -351,7 +368,7 @@ function paint(){
   const m=state.mini,key=[m.x,m.y,m.width,m.h].join()
   if(key!==state.miniKey){state.miniKey=key;Object.assign($('localMap').style,{left:m.x+'px',top:m.y+'px',width:m.width+'px',height:m.h+'px'})}
  }
- let [i,d,p,a]=nearby(),s=a?facts(a.n).name+' 관찰':p?DATA.names[p.actor]+' · 대화':d<73?(state.f.points[i][4]?'이동 · ':found.has(state.id+':'+i)?'조사 완료 · ':'조사 · ')+state.f.points[i][2]:record.buddy&&state.follow?facts(record.buddy).name+' · 말 걸기':SITES[state.id]?'주변 살피기':'장소 수첩'
+ let [i,d,p,a]=nearby(),s=a?facts(a.n).name+' 관찰':p?DATA.names[p.actor]+' · 대화':d<73?pointTag(state.f.points[i][4],found.has(state.id+':'+i))+state.f.points[i][2]:record.buddy&&state.follow?facts(record.buddy).name+' · 말 걸기':SITES[state.id]?'주변 살피기':'장소 수첩'
  if($('use').textContent!==s)$('use').textContent=s
 }
 function settleUI(){
@@ -380,6 +397,7 @@ function frame(t){
  const has=(a,b)=>+(keys.has(a)||keys.has(b))
  const x=has('ArrowRight','KeyD')-has('ArrowLeft','KeyA')||axis[0],y=has('ArrowDown','KeyS')-has('ArrowUp','KeyW')||axis[1]
  while(dt>0){let u=Math.min(dt,1/90);state.tick(u,x,y,has('ShiftLeft','ShiftRight'));dt-=u}
+ portalStep()
  paint();walkSound();trackBuddy(elapsed)
  }
  requestAnimationFrame(frame)
@@ -462,7 +480,7 @@ async function setup(){
    let b=canvas.getBoundingClientRect(),[x,y]=unproject((e.clientX-b.left)/b.width*canvas.width,(e.clientY-b.top)/b.height*canvas.height)
    let a=state.f.points.map(([u,v],i)=>[i,Math.hypot((u-x)*state.f.width/state.f.height/1.5,v-y-12)]).sort((p,q)=>p[1]-q[1])[0]
    let tag=state.f.type==='chart'?tags[state.id].findIndex(([u,v])=>Math.abs(x-u)<134&&Math.abs(y-v)<28):-1
-   const npc=npcAt(x,y),animal=hitMonster(x,y);if(animal?.partner)visitFriend();else if(touch[3]!=null)visit(touch[3]);else if(tag>=0)visit(tag);else if(animal)observe(animal.n);else if(npc&&a[1]>20)talk(npc);else if(a[1]<30)visit(a[0]);else {let p=state.grid.nearby(x,y);if(Math.hypot(x-p[0],y-p[1])<85)state.go(...p);else note(state.id==='dokdo'?'관람 구역은 동도 부두예요. 수첩에서 다른 곳도 관찰할 수 있어요.':'걸을 수 있는 길이나 표시를 눌러 주세요.')}
+   const npc=npcAt(x,y),animal=hitMonster(x,y),gate=portalAt(x,y);if(animal?.partner)visitFriend();else if(animal)observe(animal.n);else if(npc&&(a[1]>20||touch[3]==null))talk(npc);else if(touch[3]!=null)visit(touch[3]);else if(tag>=0)visit(tag);else if(gate>=0)visit(gate);else if(a[1]<30)visit(a[0]);else {let p=state.grid.nearby(x,y);if(Math.hypot(x-p[0],y-p[1])<85)state.go(...p);else note(state.id==='dokdo'?'관람 구역은 동도 부두예요. 수첩에서 다른 곳도 관찰할 수 있어요.':'걸을 수 있는 길이나 표시를 눌러 주세요.')}
   }halt()
  }
  canvas.onpointercancel=halt;canvas.onlostpointercapture=halt

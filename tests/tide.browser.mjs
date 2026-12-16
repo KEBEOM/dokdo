@@ -100,11 +100,38 @@ async function run(kind) {
   await wait(500); await shot('02-dodong-free');
   r.start.free = await ev(() => state.id === 'dodong' && story.read);
 
+  // v3.02 이동 포탈·표시 글머리: 이름표는 (이동)/(조사)로 시작, 포탈에 걸어 들어가면 안내창이 한 번만
+  await wait(300);
+  r.portal = { labels: await ev(() => state.labels.map(l => l.name)) };
+  assert(r.portal.labels.length && r.portal.labels.every(n => /^\((이동|조사|조사 완료)\) /.test(n)), JSON.stringify(r.portal.labels));
+  const gateI = await ev(() => { const f = state.f, me = state.me; let best = -1, d = 1e9; f.points.forEach(([a, b, , , dest], i) => { if (dest && dest !== 'dokdo') { const t = Math.hypot(a - me.x, b - me.y); if (t < d) { d = t; best = i; } } }); return best; });
+  const gate = await page.evaluate(i => { const [a, b, title] = state.f.points[i]; const R = portalSize(state.f, b); const [x, y] = state.grid.nearby(a, b + R * 1.6); state.me.x = x; state.me.y = y; return { title, a, b, from: [x, y] }; }, gateI);
+  await wait(200); await shot('09-portal');
+  await page.keyboard.down('ArrowUp'); await until(() => panel.open, 4000).catch(() => {}); await page.keyboard.up('ArrowUp');
+  r.portal.walkIn = await ev(() => panel.open && document.getElementById('heading').textContent);
+  assert.equal(r.portal.walkIn, gate.title);
+  await shot('09-portal-card');
+  await ev(() => closePanel()); await wait(400);
+  r.portal.noRepeat = await ev(() => !panel.open);
+  await page.keyboard.down('ArrowDown'); await wait(900); await page.keyboard.up('ArrowDown');
+  await ev(() => closePanel()); await wait(100);
+  await page.evaluate(([x, y]) => { state.me.x = x; state.me.y = y; }, gate.from); await wait(150);
+  await page.keyboard.down('ArrowUp'); await until(() => panel.open, 4000).catch(() => {}); await page.keyboard.up('ArrowUp');
+  r.portal.reEnter = await ev(() => panel.open && document.getElementById('heading').textContent);
+  await ev(() => closePanel()); await wait(100);
+  // 우산몬과 이름표가 겹쳐도 우산몬이 먼저: 누른 자리에 이름표가 있는 것처럼 만들고 갈매기를 눌러 본다
+  await ev(() => { const [x, y] = state.grid.nearby(FIELDS.dodong.at[0], FIELDS.dodong.at[1]); state.me.x = x; state.me.y = y; state.snapCamera = true; });
+  await wait(400);
+  await ev(() => { window.__routeHit = routeHit; routeHit = () => ({ i: 0, name: '(이동) 시험' }); });
+
   // 3 첫 우산몬 교감: 갈매기를 눌러 관찰 → 사진 → (첫 촬영 컷씬) → 인사 → 같이 갈래? → 함께 출발
   const gull = await ev(() => { const a = state.animals.find(a => a.n === 67); return a && [a.x, a.y - a.size * .4]; });
   assert(gull, '도동항 괭이갈매기');
   await tapAt(...gull); await wait(300);
+  await ev(() => { routeHit = window.__routeHit; });
   r.greet = { observe: await ev(() => panel.open && document.getElementById('heading').textContent) };
+  r.portal.animalFirst = /괭이갈매기/.test(r.greet.observe || '');
+  assert(r.portal.animalFirst, '우산몬보다 이름표가 먼저 눌렸어요: ' + r.greet.observe);
   await shot('03-observe');
   await button('사진 찍기'); await wait(300);
   r.greet.shutterMoment = await ev(() => movie?.key || null);
@@ -125,6 +152,8 @@ async function run(kind) {
   // 동행 개체가 실제 필드에서 따라오고 복제되지 않는지: 오른쪽으로 걸어 본다
   await page.keyboard.down('ArrowRight'); await wait(1600); await page.keyboard.up('ArrowRight');
   await page.keyboard.down('ArrowUp'); await wait(900); await page.keyboard.up('ArrowUp'); await wait(600);
+  r.portal.during = await ev(() => panel.open ? document.getElementById('heading').textContent : null);
+  if (r.portal.during) await ev(() => closePanel());
   r.follow = await ev(() => ({ follow: !!state.follow, dup: state.animals.filter(a => a.n === 67).length, dist: Math.round(Math.hypot(state.follow.x - state.me.x, state.follow.y - state.me.y)), onPath: state.grid.ok(state.me.x, state.me.y) }));
   assert.equal(r.follow.dup, 0, '동행 갈매기가 둘로 보여요');
   await shot('04-follow');

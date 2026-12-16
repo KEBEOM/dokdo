@@ -17,7 +17,7 @@
   "ending": true,
   "postcard": true,
   "slider": true,
-  "followedLabel": "문구점",
+  "followedLabel": "(이동) 문구점",
   "toggleHUD": true,
   "feedback": true,
   "letterChoices": 50,
