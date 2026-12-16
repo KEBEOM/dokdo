@@ -279,3 +279,8 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 #obsZoom{display:flex;gap:6px;pointer-events:auto}#obsZoom[hidden]{display:none}
 #obsZoom button{min-height:38px;min-width:42px;padding:4px 12px;border-radius:9px;border:2px solid #ffcb64;background:#0b3550ee;color:#fff3c4;font-weight:700;font-size:15px;box-shadow:0 3px #06203399}
 #obsZoom button:disabled{opacity:.45}
+
+/* v3.12 목표 칩 위에 ‘지금 할 일’ 머리표 */
+#goalChip{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25;padding-top:4px;padding-bottom:6px}
+#goalChip::before{content:'지금 할 일';display:block;font-size:11px;letter-spacing:.12em;color:#8cebd6;margin-bottom:2px}
+@media(max-width:610px){#goalChip::before{font-size:10px}}

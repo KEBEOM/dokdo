@@ -1,5 +1,5 @@
 // Drawing coordinates for the authored walk corridors and interaction anchors: 250 x 170 survey.
-const fs=require('fs'),F=require('../data/fields-original.json')
+const fs=require('fs'),F=require('../data/fields-original.json'),GROW=fs.existsSync(__dirname+'/../data/walk-grow.json')?require('../data/walk-grow.json'):{}
 const outdoor={
  dodong:'70 44 100 44 124 46|130 42 150 41 175 41 192 41|30 131 39 104 46 89 54 81 80 81 92 70 99 55 113 51 122 46 127 26 127 9|57 89 95 90 100 99 148 99 178 91 202 92 218 99 228 119 234 130 241 131|169 85 182 86 196 85 211 95|65 81 51 86 47 100|86 48 99 48 119 49',
  dokdo:'25 119 59 119 100 119 127 119 134 109 139 90 170 90 204 90 215 108 183 109 145 111 136 119|129 90 122 85 112 78 99 71 88 66',
@@ -138,6 +138,8 @@ for(const [id,f] of Object.entries(F)){
   if(!['dive','chart','lens'].includes(f.type))throw Error(id)
   f.paths=[[[35,42],[1500,42],[1500,983],[35,983]]]
  }
+ // v3.12 바닥 색으로 넓힌 걷는 영역(tools/grow-walk.py → data/walk-grow.json, 1536 × 1024 기준 사각형)
+ for(const [x0,y0,x1,y1] of GROW[id]||[])f.paths.push([[x0,y0],[x1,y0],[x1,y1],[x0,y1]])
  for(let [i,p]of Object.entries(pins[id]||{}))f.points[i].splice(0,2,...step(...p))
  if(id==='dodong')f.at=step(125,86)
  if(id==='market')f.at=step(109,89)
