@@ -186,3 +186,9 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 .quizChoices button:disabled{opacity:1}
 .placeList{display:grid;gap:9px;margin:12px 0;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.placeList div{background:#f1f8ec;border:1px solid #c4dccf;border-radius:9px;padding:10px 13px}
 .placeList b{color:#14587c;font-size:16px}.placeList small{margin-left:8px}.placeList p{font:600 14px/1.6 system-ui,"Malgun Gothic",sans-serif;margin:6px 0 0;letter-spacing:-.03em}
+
+/* v3.02 관찰 화면 나가기 */
+#exitView{position:absolute;z-index:4;left:14px;top:214px;min-height:44px;padding:6px 16px;font-size:15px;background:#ffcb64;color:#143450;border:3px solid #092944;border-radius:9px;box-shadow:inset 0 -4px #e5a330,0 3px #06203399;max-width:min(320px,70vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#exitView:hover{filter:brightness(1.08)}
+#main.quiet #exitView{display:block}
+@media(max-width:610px){#exitView{font-size:13px;min-height:38px;padding:4px 12px}}

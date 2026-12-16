@@ -240,10 +240,32 @@ async function run(kind) {
   assert.equal(outside, 0);
   // 부두에서 동도·서도로 걸어서 가는 길이 없는지(관찰은 지명표로)
   r.collision.noWalkToSeodo = await ev(() => !FIELDS.dokdo.paths.some(p => p.some(([x, y]) => y < 200)));
-  // 서도 관찰 → 관찰 원
+  // v3.02 동도 부두 위쪽 비스듬한 통로와 왼쪽 위 부두까지 걸어가기(돌계단으로 동도 위에는 못 올라가요)
+  // 부두 오른쪽에서 왼쪽 위 부두를 눌러 걸어가기: 지나가는 길의 포탈(동도 위쪽 관찰·동도 지형도)에서 멈추지 않아야 해요
+  r.collision.cardsWhileWalking = await ev(() => panel.open ? document.getElementById('heading').textContent : null); await ev(() => closePanel());
+  await ev(() => { const [x, y] = state.grid.nearby(1120, 600); state.me.x = x; state.me.y = y; state.snapCamera = true; }); await wait(300);
+  r.collision.walkway = await ev(() => state.go(300, 440) > 0);
+  await until(() => Math.hypot(state.me.x - 300, state.me.y - 440) < 12 || panel.open, 15000).catch(() => {});
+  r.collision.stoppedBy = await ev(() => panel.open ? document.getElementById('heading').textContent : null);
+  r.collision.walkwayReached = await ev(() => [Math.round(state.me.x), Math.round(state.me.y)]);
+  r.collision.noStairs = await ev(() => !state.grid.ok(260, 200) && !state.grid.ok(300, 330));
+  await shot('06-dokdo-walkway');
+  assert(r.collision.walkway && Math.hypot(r.collision.walkwayReached[0] - 300, r.collision.walkwayReached[1] - 440) < 16, JSON.stringify(r.collision));
+  // 서도 관찰 → 관찰 원, 왼쪽 위 ‘나가기’로 동도 부두
   await ev(() => move('seodo')); await until(() => state.id === 'seodo' && !busy); await wait(600);
   r.collision.lens = await ev(() => state.f.type);
+  r.exit = { lens: await ev(() => !document.getElementById('exitView').hidden && document.getElementById('exitView').textContent) };
   await shot('06-seodo-lens');
+  await tap('#exitView'); await until(() => state.id === 'dokdo' && !busy, 6000);
+  r.exit.back = await ev(() => state.id);
+  // 지형도: 우산몬·동행 없음, Esc로 나가기
+  await ev(() => move('east')); await until(() => state.id === 'east' && !busy); await wait(600);
+  r.exit.chart = await ev(() => ({ animals: state.animals.length, follow: !!state.follow, buddyKept: record.buddy, exit: !document.getElementById('exitView').hidden }));
+  await shot('06-east-chart');
+  await page.keyboard.press('Escape'); await until(() => state.id === 'dokdo' && !busy, 6000);
+  r.exit.esc = await ev(() => ({ id: state.id, follow: !!state.follow, title: titleOpen }));
+  assert(r.exit.lens && r.exit.back === 'dokdo' && r.exit.chart.animals === 0 && !r.exit.chart.follow && r.exit.esc.id === 'dokdo' && !r.exit.esc.title, JSON.stringify(r.exit));
+  await ev(() => move('seodo')); await until(() => state.id === 'seodo' && !busy); await wait(300);
   await ev(() => move('dsea')); await until(() => state.id === 'dsea' && !busy); await wait(800);
   r.collision.dive = await ev(() => ({ type: state.f.type, animals: state.animals.length }));
   await shot('06-dsea-dive');

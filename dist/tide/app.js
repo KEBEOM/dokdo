@@ -35,6 +35,7 @@ function setupCover(){
   add('p','하늘이의 그림을 완성할 독도 사진을 찍어 주세요. 편지(L)에서 목표를 확인하고 이야기를 다시 볼 수 있어요. 수첩 속 추억 앨범(V)에서 번외 이야기와 여는 방법을 확인해요.')
   add('p','우산몬을 누르면 관찰할 수 있어요. 사진을 찍고 인사하기를 눌러 보세요. 친구가 다가오면 동행을 제안할 수 있어요. 도장을 여섯 개 모으면 기념 엽서가 열려요.')
   add('p','U 소리 설정  ·  C 주변 우산몬  ·  F 도감  ·  J 도장  ·  K 공부 수첩  ·  P 여행 사진  ·  M 지도  ·  H 표시 전환  ·  Esc 닫기')
+  add('p','이동 지점은 바닥의 금빛 고리(포탈)예요. 걸어 들어가면 이동 안내가 열려요. 전망·지형도·잠수 같은 관찰 화면에서는 왼쪽 위 ‘나가기’나 Esc로 걷던 곳에 돌아가요.')
   add('p','공부 수첩(K)에는 독도 공부 8쪽, 확인 문제, 지명 사전, 배움의 기록이 있어요. 탐험 도중 언제든 펼쳐 봐요.')
   add('small','우산몬은 실제 생물에서 상상한 친구들이에요. 게임에 나오는 위치는 실제 서식 기록과 다를 수 있어요.')
   add('p','도동항에서 출발해요. 길을 누르거나 방향키로 걸어 보세요. 사람을 누르면 이야기를 들을 수 있어요.')
@@ -99,6 +100,7 @@ function updateEnvironment(force=false){
  if(sound)score.followField(a)
 }
 function audio(){
+ if(sound)score.unlock()
  updateEnvironment(true)
  $('sound').textContent=sound?'소리 ♫':'소리 끔'
  $('sound').title='소리 설정 (U)'
@@ -174,7 +176,7 @@ async function setScene(id,from='',back=false){
  if(p&&Number.isFinite(p[0])&&Number.isFinite(p[1])){let [x,y]=state.grid.nearby(p[0],p[1]);Object.assign(state.me,{x,y})}
  visits.add(id);let reward=awardBadges()
  $('localMap').setAttribute('aria-label',state.f.region+' '+state.f.title+' · 현재 위치 확대')
- $('back').disabled=!previous.length
+ $('back').disabled=!previous.length;updateExit()
  if(previous.length||Array.isArray(back)&&!titleOpen)note(state.f.title+'에 도착했다!'+(reward?'  '+reward:''))
  else note(reward||(id==='dokdo'?'부두를 걸어 보고, 수첩에서 동도와 서도의 지형도를 열어 보세요.':id==='dodong'?'여객선 앞 독도행 승선 표지를 누르면 배를 탈 수 있어요.':state.f.type==='chart'?'지명을 누르면 관찰할 수 있어요. 북쪽이 위예요.':['lens','dive'].includes(state.f.type)?'관찰용 화면이에요. 원을 움직여 표시를 살펴보세요.':state.f.desc.split('. ')[0].replace(/\.$/,'')+'.'))
  busy=false;resize();audio();paint()
@@ -184,6 +186,24 @@ async function setScene(id,from='',back=false){
  if(!titleOpen)arrivalMoments(id,from,back)
 }
 function goBack(){if(!busy&&previous.length){let [id,x,y]=previous.pop();setScene(id,'',[x,y])}}
+// v3.02 관찰 화면(원경 관찰·지형도·가상 잠수)에서 걷는 장면으로 나가기: 지나온 걷는 장면이 있으면 그 자리로, 없으면 이 장면에서 이어지는 걷는 장면으로
+const walkable=id=>['land','room','pier'].includes(FIELDS[id]?.type)
+function exitTarget(){
+ const k=previous.map(p=>p[0]).findLastIndex(walkable)
+ if(k>=0)return {id:previous[k][0],k}
+ const p=state.f.points.find(p=>p[4]&&walkable(p[4]))
+ return p?{id:p[4],k:-1}:null
+}
+function exitView(){
+ if(busy||walkable(state.id))return
+ const t=exitTarget();if(!t)return goBack()
+ if(t.k>=0){previous.length=t.k+1;goBack()}else move(t.id,true)
+}
+function updateExit(){
+ const show=!walkable(state.id)&&!!exitTarget(),b=$('exitView')
+ b.hidden=!show
+ if(show)b.textContent='← 나가기 · '+FIELDS[exitTarget().id].title
+}
 function move(id,link=false){
  if(id===state.id)return closePanel()
  if(['dodong','cabin','deck'].includes(state.id)&&id==='dokdo'||state.id==='dokdo'&&id==='dodong')return ferry(id)
@@ -222,7 +242,9 @@ function portalStep(){
  if(!['land','room','pier'].includes(f.type)){portalInside.clear();portalScene=state.id;return}
  const r=1.5*f.height/f.width,now=new Set()
  f.points.forEach(([a,b,,,dest],i)=>{if(dest&&Math.hypot((m.x-a)/r,(m.y-b)/.42)<portalSize(f,b)*.8)now.add(i)})
- const fresh=portalScene===state.id?[...now].find(i=>!portalInside.has(i)):undefined
+ // 눌러서 자동으로 걷는 중에는 목적지가 그 포탈일 때만 연다(지나가는 길의 포탈에서 멈추지 않게)
+ const goal=state.target(),aim=i=>!goal||Math.hypot((goal[0]-f.points[i][0])/r,(goal[1]-f.points[i][1])/.42)<portalSize(f,f.points[i][1])
+ const fresh=portalScene===state.id?[...now].find(i=>!portalInside.has(i)&&aim(i)):undefined
  portalInside=now;portalScene=state.id
  if(fresh!==undefined&&!panel.open&&!busy){state.cancel();halt();inspect(fresh)}
 }
@@ -361,12 +383,13 @@ function localMap(){
  addAct(row,'장소 수첩',journal);addAct(row,'전체 지도',()=>atlas());addAct(row,'돌아가기',closePanel,true)
 }
 function paint(){
- state.animals=wildAt(state.id,clock);state.seen=record.seen;state.buddy=record.buddy;state.focus=pinned
+ const chartView=state.f.type==='chart'
+ state.animals=chartView?[]:wildAt(state.id,clock);state.seen=record.seen;state.buddy=chartView?0:record.buddy;state.focus=pinned
  updateTravel(state,clock);state.showMap=!folded
  unproject=render(g,state,images,zoom,clock,folded?0:markers,found)
  if(state.mini){
   const m=state.mini,key=[m.x,m.y,m.width,m.h].join()
-  if(key!==state.miniKey){state.miniKey=key;Object.assign($('localMap').style,{left:m.x+'px',top:m.y+'px',width:m.width+'px',height:m.h+'px'})}
+  if(key!==state.miniKey){state.miniKey=key;Object.assign($('localMap').style,{left:m.x+'px',top:m.y+'px',width:m.width+'px',height:m.h+'px'});Object.assign($('exitView').style,{left:m.x+'px',top:(m.y+m.h+10)+'px'})}
  }
  let [i,d,p,a]=nearby(),s=a?facts(a.n).name+' 관찰':p?DATA.names[p.actor]+' · 대화':d<73?pointTag(state.f.points[i][4],found.has(state.id+':'+i))+state.f.points[i][2]:record.buddy&&state.follow?facts(record.buddy).name+' · 말 걸기':SITES[state.id]?'주변 살피기':'장소 수첩'
  if($('use').textContent!==s)$('use').textContent=s
@@ -408,7 +431,7 @@ async function setup(){
  $('letterBtn').onclick=storyBook;updateLetter();$('studyBtn').onclick=()=>studyBook()
  $('snap').onclick=scenery;$('dex').onclick=()=>book(true);$('around').onclick=creatureList;$('quest').onclick=passport
  addEventListener('pagehide',remember);addEventListener('blur',remember)
- $('back').onclick=goBack
+ $('back').onclick=goBack;$('exitView').onclick=exitView
  $('pick').onclick=roster;$('close').onclick=closePanel;$('guide').onclick=journal;$('use').onclick=use;$('atlas').onclick=atlas
  $('sound').onclick=mixer
  $('listen').onclick=()=>{
@@ -448,7 +471,7 @@ async function setup(){
   }
   if(e.code==='Escape'&&!$('distance').hidden){viewPanel(false);return}
   if(e.target===$('viewRange')&&e.code.startsWith('Arrow'))return
-  if(e.code==='Escape'){if(folded)foldScreen();else coverShow();return}
+  if(e.code==='Escape'){if(folded)foldScreen();else if(!walkable(state.id)&&exitTarget())exitView();else coverShow();return}
   if(e.code==='KeyR'&&record.buddy){e.preventDefault();if(!e.repeat)visitFriend();return}
   if(e.code==='KeyV'){e.preventDefault();if(!e.repeat)memoryHub();return}
   if(e.code==='KeyL'){e.preventDefault();if(!e.repeat)storyBook();return}
