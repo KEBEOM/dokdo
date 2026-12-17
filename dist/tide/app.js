@@ -616,4 +616,4 @@ async function setup(){
  canvas.ontouchend=e=>{if(panel.open&&e.cancelable)e.preventDefault()}
  settleUI();$('loading').style.display='none';setupCover();requestAnimationFrame(frame)
 }
-Promise.all(['skyLetter','skySchool','wild','uiMain','uiAlt','uiLogo','dodong',...Object.keys(DATA.imgs).filter(k=>k.startsWith('cs_')),...DATA.names.map((_,i)=>'c'+i)].map(load)).then(setup).catch(e=>{console.error(e);$('wait').textContent=$('loading').textContent='그림을 열 수 없어요. 최신 브라우저에서 다시 열어 주세요.'})
+Promise.all(['skyLetter','skySchool','wild','uiMain','uiAlt','uiLogo','dodong',...Object.keys(DATA.imgs).filter(k=>k.startsWith('cs_')&&!k.startsWith('cs_story')),...DATA.names.map((_,i)=>'c'+i)].map(load)).then(setup).catch(e=>{console.error(e);$('wait').textContent=$('loading').textContent='그림을 열 수 없어요. 최신 브라우저에서 다시 열어 주세요.'})

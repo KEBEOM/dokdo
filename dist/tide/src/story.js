@@ -26,25 +26,32 @@ function storyLines(ch,n=67,id='dokdo'){
   ['uiMain','나','하늘이의 수수께끼, 꼭 풀어 줄게. 그동안 만나는 우산몬도 사진에 담아 두자.']
  ],
  [
+  truth?['cs_story-14','울릉도행 배 · 노을','돌아가는 배 안에서 우리는 큰 엽서를 꾸몄다. 맨 위에는 ‘'+m.name+'’ 사진, 둘레에는 독도에서 만난 친구들, 한가운데 한 칸은 비워 두었다.']:null,
   ['reply','나','하늘아, 네 그림에 넣을 친구들을 찾았어. 첫 번째는 ‘'+m.name+'’!'],
   ['reply','관찰 수첩 · '+m.name,detail],
   truth?['reply','나','그리고 그림 한가운데는 비워 뒀어. 강치 자리야. 바위 위에서 쉬던 강치를 기억하는 칸이야.']:['reply','나','네가 찾던 바위 위의 큰 동물 비밀도 꼭 알아내서 알려 줄게.'],
-  ['skySchool','며칠 뒤 · 2학년 교실','엽서가 도착한 날, 하늘이는 지웠던 자리 위에 연필을 다시 댔다.'],
-  truth?['skySchool','하늘이','바위 위에 강치를 다시 그렸어요. 그 옆에는 지금 독도에 사는 친구들을 그렸고요.']:['skySchool','하늘이','여기 봐! 내가 그린 '+m.name+'! 가만, 다른 친구들은 어디에 그려 주지?'],
+  [truth?'cs_story-15':'skySchool','며칠 뒤 · 2학년 교실','엽서가 도착한 날, 하늘이는 지웠던 자리 위에 연필을 다시 댔다.'],
+  truth?['cs_story-15','하늘이','바위 위에 강치를 다시 그렸어요. 그 옆에는 지금 독도에 사는 친구들을 그렸고요.']:['skySchool','하늘이','여기 봐! 내가 그린 '+m.name+'! 가만, 다른 친구들은 어디에 그려 주지?'],
+  truth?['cs_story-16','학교 전시회 날','교실 벽에 커다란 독도 생태 지도가 걸렸다. 섬 둘레에는 우리가 만난 친구들, 한가운데에는 강치.']:null,
+  truth?['cs_story-17','전시회장 입구','그때 지팡이를 짚은 할머니 한 분이 들어오다 김 박사님을 보고 걸음을 멈췄다. 도동항에서 가제바위를 알려 주신 그 할머니였다.']:null,
+  truth?['cs_story-17','마을 할머니','하늘이가 우리 손녀란다. 그런데 이 안경… 혹시 바닷가 바위 뒤에 같이 숨어 있던 그 아이니?']:null,
+  truth?['cs_story-18','김 박사','맞아. 어릴 적 우리 둘이 바위 위의 강치를 처음 본 날이었지. 그 소리를 잊지 못해서 평생 섬의 소리를 녹음하게 됐단다.']:null,
+  truth?['cs_story-16','하늘이','그럼 할머니가 본 큰 동물은 진짜였네! 이제 친구들도 다 믿겠다!']:null,
   ['skySchool','하늘이의 답장',truth?'다시 만날 수 있게, 지금 있는 친구들을 지킬게요. 탐험대 여러분, 고마워요!':'탐험대 여러분, 오늘은 지우개를 한 번도 안 썼어요. 대신 종이를 한 장 더 붙였어요!']
- ],
+ ].filter(Boolean),
  null,
  [
-  ['storm','동도 · 해 질 무렵','갑자기 바람이 거세졌다. 부두에 닿으려던 배가 뱃머리를 돌려 울릉도로 돌아갔다.'],
-  ['storm','등대지기','오늘은 배가 못 뜨겠구나. 걱정 마라, 등대에서 하룻밤 묵으면 된다.'],
-  ['night','나','밤이 깊었는데 잠이 안 와요. 저기… 등대 불빛 아래에 누가 서 있어요!'],
-  ['night','소쩍새 · 사람 모습','놀라지 마. 우리는 이 섬을 오래 지켜 온 전설의 우산몬이야. 너희가 찾는 손님 이야기를 해 줄게.'],
-  ['night','매 · 사람 모습','옛날엔 바위마다 강치가 가득했어. 울릉도와 독도는 강치가 새끼를 낳아 기르던 가장 큰 보금자리였지.'],
-  ['night','뿔쇠오리 · 사람 모습','그런데 1900년대 초부터 사람들이 너무 많이 잡아갔어. 하나둘 사라지더니 끝내 돌아오지 않았어.'],
-  ['night','김 박사','우산 관찰 카메라로 아무리 찾아도 강치의 소리는 잡히지 않았어. 국제자연보전연맹은 1990년대 중반에 강치를 절멸종으로 분류했단다. 이제는 옛 사진과 기록으로만 만날 수 있지.'],
-  ['paper','하늘이의 추신','편지 봉투 안쪽에 접힌 쪽지가 있었다. “사실은 알아요. 이제 없다는 걸 알게 돼서… 슬퍼서 지웠어요.”'],
-  ['night','나','그래서 지웠구나… 그럼 지금 여기 사는 친구들은 우리가 지켜야겠어.'],
-  ['storm','고니 · 사람 모습','그렇다면 부탁 하나만 하자. 폭풍에 밀려온 그물이 괭이갈매기 둥지 옆에 엉켜 있어. 둥지가 놀라지 않게 도와줄래?']
+  ['cs_story-07','동도 · 해 질 무렵','갑자기 바람이 거세졌다. 부두에 닿으려던 배가 뱃머리를 돌려 울릉도로 돌아갔다.'],
+  ['cs_story-07','등대지기','오늘은 배가 못 뜨겠구나. 걱정 마라, 등대에서 하룻밤 묵으면 된다.'],
+  ['cs_story-08','등대 숙소','젖은 비옷을 걸어 두자 등대지기님이 김이 나는 차를 건넸다. 창밖에서는 아직 파도가 으르렁거렸다.'],
+  ['cs_story-09','나','밤이 깊었는데 잠이 안 와요. 저기… 등대 불빛 아래에 누가 서 있어요!'],
+  ['cs_story-09','소쩍새 · 사람 모습','놀라지 마. 우리는 이 섬을 오래 지켜 온 전설의 우산몬이야. 너희가 찾는 손님 이야기를 해 줄게.'],
+  ['cs_story-10','매 · 사람 모습','옛날엔 바위마다 강치가 가득했어. 울릉도와 독도는 강치가 새끼를 낳아 기르던 가장 큰 보금자리였지.'],
+  ['cs_story-11','뿔쇠오리 · 사람 모습','그런데 1900년대 초부터 사람들이 너무 많이 잡아갔어. 하나둘 사라지더니 끝내 돌아오지 않았어.'],
+  ['cs_story-11','김 박사','우산 관찰 카메라로 아무리 찾아도 강치의 소리는 잡히지 않았어. 국제자연보전연맹은 1990년대 중반에 강치를 절멸종으로 분류했단다. 이제는 옛 사진과 기록으로만 만날 수 있지.'],
+  ['cs_story-12','하늘이의 추신','편지 봉투 안쪽에 접힌 쪽지가 있었다. “사실은 알아요. 이제 없다는 걸 알게 돼서… 슬퍼서 지웠어요.”'],
+  ['cs_story-09','나','그래서 지웠구나… 그럼 지금 여기 사는 친구들은 우리가 지켜야겠어.'],
+  ['cs_story-09','고니 · 사람 모습','그렇다면 부탁 하나만 하자. 폭풍에 밀려온 그물이 괭이갈매기 둥지 옆에 엉켜 있어. 둥지가 놀라지 않게 도와줄래?']
  ]
  ][ch]
 }
@@ -118,9 +125,12 @@ function renderTale(c,A,ep,i,age=2,tall=false){
  else if(art==='night'||art==='storm')nightArt(c,A,art==='storm',age)
  else if(art==='paper'||art==='reply')letterArt(c,A,n,id,art==='reply'?photo:null)
  else{
-  const img=A[art],h=img.width*616/1280
+  const img=A[art]
+  // v3.14 본편 컷씬 그림(ui/cuts/story-*)은 장면 직전에 불러온다. 아직이면 남색 바탕으로 잠깐 기다린다.
+  if(!img){storyArt(art);c.fillStyle='#0a2a44';c.fillRect(0,0,1280,616)}
+  else{const h=img.width*616/1280
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
-  c.drawImage(img,0,Math.max(0,(img.height-h)*(art==='uiMain'?.85:.27)),img.width,Math.min(img.height,h),0,0,1280,616)
+  c.drawImage(img,0,Math.max(0,(img.height-h)*(art==='uiMain'?.85:String(art).startsWith('cs_story')?.45:.27)),img.width,Math.min(img.height,h),0,0,1280,616)}
   if(art==='uiMain'||art==='uiAlt')for(let k=0;k<14;k++){
    let r=Math.round(5*Math.sin(age*3.5+k*5))
    if(r>2)glint(c,491+(k*79)%435,432+(k*53)%90,r,'#fffceb')
@@ -177,7 +187,10 @@ function updateLetter(){
  $('letterBtn').title='하늘이의 편지 · '+hint+' (L)'
  $('letterBtn').textContent=Object.keys(story.photos).length&&!story.sent?'답장':'편지'
 }
+const storyLoading={}
+function storyArt(k){if(images[k]||storyLoading[k]||!DATA.imgs[k])return;storyLoading[k]=loadFree(DATA.imgs[k]).then(img=>{images[k]=img;if(movie)filmPaint()}).catch(()=>{})}
 function playPage(ch,n=67,id='dokdo',photo=null,replay=false,extra=null){
+ for(const [k] of (extra?[]:storyLines(ch,n,id)))if(String(k).startsWith('cs_story'))storyArt(k)
  show(extra?momentBy[extra.key].title:taleTitles[ch],'cinema')
  const cv=add('canvas','','film'),next=button('다음',()=>nextBeat(1)),previousBtn=button('이전',()=>nextBeat(-1)),skip=button('건너뛰기',()=>endMovie())
  movie={ch,n,id,photo,replay,cv,next,previousBtn,skip,...extra,lines:extra?sideScript(extra.key,extra.mem):storyLines(ch,n,id),i:0,age:0,tick:0}

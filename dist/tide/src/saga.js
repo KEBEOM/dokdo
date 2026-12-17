@@ -56,6 +56,7 @@ async function nightTale(){
 // 전: 엉킨 그물 치우기 — 정답은 ‘둥지에서 멀리 떨어져 도구로 그물만 걷어 내기’(번식 중인 새에게 다가가지 않기)
 function netTask(retry=''){
  show('괭이갈매기 둥지의 엉킨 그물','compact')
+ const pic=add('img','','sagaPic');pic.src=DATA.imgs['cs_story-13'];pic.alt='괭이갈매기 둥지 옆 바위에 엉킨 그물'
  add('p','폭풍에 밀려온 그물이 둥지 옆 바위에 엉켜 있어요. 새끼를 품은 괭이갈매기들이 날카롭게 울어요. 어떻게 도울까요?','fact')
  if(retry)add('p',retry,'warn')
  const box=add('div','','stations')

@@ -297,3 +297,6 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 @keyframes spotPulse{0%,100%{box-shadow:0 0 0 3px #0b2844,0 0 18px 4px rgba(255,214,77,.6)}50%{box-shadow:0 0 0 3px #0b2844,0 0 34px 12px rgba(255,214,77,.9)}}
 @keyframes spotBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){#spot,#spotTip{animation:none}}
+
+/* v3.14 본편 과제 창 위 컷씬 그림 */
+#content img.sagaPic{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:8px;border:3px solid #0b2844;margin:0 0 10px;image-rendering:auto}
