@@ -5,10 +5,11 @@
 let spotEl=null,spotUntil=0,guiding=null,guideSeen=''
 function spotOn(el,tip='여기를 눌러요'){
  if(!el||el===spotEl)return
- spotEl=el;spotUntil=performance.now()+15000
+ spotEl=el;spotUntil=performance.now()+15000;if(guiding)guiding.shown=true
  const box=$('spot'),t=$('spotTip');if(!box)return
  box.hidden=false;t.hidden=false;t.textContent='👆 '+tip
  el.addEventListener('click',()=>spotOff(),{once:true})
+ if(!panel._guideTap){panel._guideTap=true;panel.addEventListener('pointerdown',()=>{if(spotEl&&panel.contains(spotEl))spotOff()},true)}
  requestAnimationFrame(placeSpot)
 }
 function placeSpot(){
@@ -36,7 +37,7 @@ function spotOff(){spotEl=null;const b=$('spot'),t=$('spotTip');if(b)b.hidden=tr
 function guide(g){
  if(!g)return goalBook()
  spotOff();guideSeen=''
- guiding={g,until:performance.now()+45000}
+ guiding={g,until:performance.now()+45000,shown:false}
  note('🎯 '+g.t+'  ·  노란 표시를 따라가요')
  if(sound)score.sfx('select')
  g.go?.()
@@ -52,16 +53,19 @@ function guideButton(){
  const main=all.find(b=>!b.classList.contains('plain'))||all[0]
  return main?[main,'여기를 눌러요']:null
 }
+function guideEnd(){guiding=null;if(state)state.spotTarget=null;spotOff()}
 function guideTick(){
  if(!guiding)return
  const now=performance.now()
- if(goalDone(guiding.g)&&!panel.open&&!movie||now>guiding.until){guiding=null;state&&(state.spotTarget=null);spotOff();return}
+ // 목표를 이루면 바로 끝(사진 저장처럼 창이 열린 채로 끝나도 더는 가리키지 않는다)
+ const done=goalDone(guiding.g)
+ if(now>guiding.until||done&&(guiding.shown&&!spotEl||!panel.open&&!movie)){guideEnd();return}
  if(panel.open&&!movie&&!arrival){
   state.spotTarget=null
-  const key=$('heading')?.textContent+'|'+$('content')?.childElementCount
- if(goalDone(guiding.g))guiding.until=Math.min(guiding.until,now+20000)
-  if(key!==guideSeen||!spotEl){guideSeen=key;const pick=guideButton();if(pick)spotOn(...pick)}
- }else if(!panel.open&&spotEl&&!spotEl.closest?.('#sideStack'))spotOff()
+  // 창 내용이 바뀌었을 때만 한 번 가리킨다. 한 번 누른 화면은 다시 가리키지 않는다.
+  const key=$('heading')?.textContent+'|'+$('content')?.childElementCount+'|'+(activeCard?.options?.text||'')
+ if(key!==guideSeen&&!(done&&guiding.shown)){guideSeen=key;spotOff();const pick=guideButton();if(pick)spotOn(...pick)}
+ }else if(!panel.open&&spotEl)spotOff()
  requestAnimationFrame(guideTick)
 }
 // 필드의 대상(사람·우산몬·지점)을 노란 고리로

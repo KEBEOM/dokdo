@@ -2503,7 +2503,7 @@ function drawCard(c,o){
 }
 
 // 하늘이의 편지. 실제 우편 또는 외부 서비스로 보내지는 내용은 없다.
-const taleTitles=['기 · 지워진 그림의 비밀','승 · 텅 빈 바위','결 · 남겨 둔 한 칸',null,'전 · 폭풍 속의 이야기']
+const taleTitles=['지워진 그림의 비밀','텅 빈 바위','남겨 둔 한 칸',null,'폭풍 속의 이야기']
 // 본편 순서(기·승·전·결)와 장 번호: 장 번호 4는 ‘전’(v3.13에서 추가)
 const taleOrder={0:'01',1:'02',4:'03',2:'04'},taleAction={0:'단서 찾으러 가기',1:'단서 찾으러 가기',2:'엽서 보기',4:'그물 살피러 가기'}
 function storyLines(ch,n=67,id='dokdo'){
@@ -2523,10 +2523,10 @@ function storyLines(ch,n=67,id='dokdo'){
   ['port','나','단서는 박물관, 저동항, 가제바위! 배가 뜨기 전에 울릉도에서 먼저 찾아보자. 가는 길에 만나는 우산몬도 사진에 담고.']
  ],
  [
-  ['uiAlt','두 시간쯤 뒤 · 독도 앞바다','배가 속도를 늦추자 창밖으로 두 개의 바위섬이 천천히 다가왔다. 하늘이의 편지를 다시 꺼내 들었다.'],
-  ['uiAlt','나','하늘이 편지 속 바위랑 똑같아! 그런데… 바위 위가 텅 비었어.'],
+  ['dokdo','두 시간쯤 뒤 · 독도 동도 부두','배가 속도를 늦추고 동도 부두에 천천히 닿았다. 하늘이의 편지를 다시 꺼내 들었다.'],
+  ['gaje','나','하늘이 편지 속 바위랑 똑같아! 그런데… 바위 위가 텅 비었어.'],
   ['uiMain','동료 대원','괭이갈매기는 이렇게 많은데, 큰 동물은 한 마리도 안 보여.'],
-  ['uiAlt','김 박사','바위는 그대로인데 손님이 없구나. 서도 북쪽의 가제바위까지 살펴보자. 서도 지형도에서 찾을 수 있단다.'],
+  ['gaje','김 박사','바위는 그대로인데 손님이 없구나. 서도 북쪽의 가제바위까지 살펴보자. 서도 지형도에서 찾을 수 있단다.'],
   ['uiMain','나','하늘이의 수수께끼, 꼭 풀어 줄게. 그동안 만나는 우산몬도 사진에 담아 두자.']
  ],
  [
@@ -2694,7 +2694,7 @@ function updateLetter(){
 const storyLoading={}
 function storyArt(k){if(images[k]||storyLoading[k]||!DATA.imgs[k])return;storyLoading[k]=loadFree(DATA.imgs[k]).then(img=>{images[k]=img;if(movie)filmPaint()}).catch(()=>{})}
 function playPage(ch,n=67,id='dokdo',photo=null,replay=false,extra=null){
- for(const [k] of (extra?[]:storyLines(ch,n,id)))if(String(k).startsWith('cs_story'))storyArt(k)
+ for(const [k] of (extra?[]:storyLines(ch,n,id)))if(!images[k]&&DATA.imgs[k])storyArt(k)
  show(extra?momentBy[extra.key].title:taleTitles[ch],'cinema')
  const cv=add('canvas','','film'),next=button('다음',()=>nextBeat(1)),previousBtn=button('이전',()=>nextBeat(-1)),skip=button('건너뛰기',()=>endMovie())
  movie={ch,n,id,photo,replay,cv,next,previousBtn,skip,...extra,lines:extra?sideScript(extra.key,extra.mem):storyLines(ch,n,id),i:0,age:0,tick:0}
@@ -3529,18 +3529,18 @@ function meetBuddy(){const n=record.buddy;if(!n)return;if(humanForm(n))humanTalk
 // 독도 탐험대 v3.03 · 탐험 목표, 경치 보기, 처음부터 다시 하기
 // ── 탐험 목표: 학생이 다음에 무엇을 할지 알 수 있게, 지금 할 일 하나를 왼쪽 위에 보여 주고 전체 목록은 G로 연다.
 const GOALS=[
- // v3.13 본편 「사라진 바위 위의 손님」 순서: 기 → 승(단서) → 전 → 결, 그다음은 자유 탐험
- {t:'기 · 하늘이의 편지 읽기',hint:'도동항에서 하늘이의 편지를 읽어요. 지워진 그림 속 큰 동물의 비밀을 풀어요.',where:'dodong',done:()=>!!story.read,go:()=>goTo('dodong',()=>storyBook())},
+ // v3.13 본편 「사라진 바위 위의 손님」 순서, 그다음은 자유 탐험
+ {t:'하늘이의 편지 읽기',hint:'도동항에서 하늘이의 편지를 읽어요. 지워진 그림 속 큰 동물의 비밀을 풀어요.',where:'dodong',done:()=>!!story.read,go:()=>goTo('dodong',()=>storyBook())},
  {t:'김 박사님과 이야기하기',hint:'도동항의 ‘김 박사의 연구소’에 들어가 김 박사님을 눌러 이야기를 들어요.',where:'lab',done:()=>!!record.talked?.[2],go:()=>goTo('lab',()=>walkPerson(2))},
  {t:'첫 우산몬 사진 찍기',hint:'도동항 부두의 괭이갈매기를 누르고 ‘사진 찍기’를 눌러요.',where:'dodong',done:()=>count(record.album)>=1,go:()=>goTo('dodong',()=>walkAnimal(67))},
  {t:'우산몬과 인사하고 함께 걷기',hint:'사진을 찍은 뒤 ‘인사하기’ → ‘같이 갈래?’ → ‘함께 출발’.',where:'dodong',done:()=>!!record.buddy||Object.keys(record.friends||{}).length>0,go:()=>goTo('dodong',()=>walkAnimal(67))},
- {t:'승 · 단서: 박물관의 옛 사진',hint:'도동 약수공원 → 독도박물관 앞뜰 → 전시실에서 옛 사진을 찾아요.',where:'gallery',done:()=>!!story.clues?.museum,go:()=>goTo('gallery')},
- {t:'승 · 단서: 저동항 어부의 이야기',hint:'저동항에 가면 어부가 옛날 이야기를 들려줘요.',where:'jeodong',done:()=>!!story.clues?.fisher,go:()=>goTo('jeodong')},
- {t:'승 · 독도행 배 타고 동도 부두로',hint:'도동항 선착장에서 독도행 배를 타요. 동도 부두의 바위를 살펴봐요.',where:'dodong',done:()=>!!story.clues?.empty,go:()=>goTo('dodong',()=>walkPoint(p=>p[4]==='dokdo'))},
- {t:'승 · 단서: 가제바위의 이름',hint:'서도 북쪽의 가제바위를 살펴봐요. 서도 지형도나 대한봉에서 갈 수 있어요.',where:'gaje',done:()=>!!story.clues?.gaje,go:()=>goTo('gaje')},
- {t:'전 · 밤의 독도등대에서 이야기 듣기',hint:'단서 다섯 개를 모으면 동도 독도등대에서 밤의 이야기가 시작돼요.',where:'light',done:()=>!!story.truth,go:()=>allClues()?goTo('light'):(closePanel(),note('단서 '+clueCount()+' / 5  ·  '+nextClueHint()))},
- {t:'전 · 괭이갈매기 둥지의 그물 치우기',hint:'괭이갈매기 쉼터에서 둥지가 놀라지 않게 그물을 걷어 내요.',where:'gullcliff',done:()=>!!story.netDone,go:()=>goTo('gullcliff')},
- {click:'답장',t:'결 · 하늘이에게 답장 보내기',hint:'독도에서 찍은 우산몬 사진으로 편지(L)에서 답장을 써요. 한가운데는 강치 자리로 남겨 둬요.',done:()=>!!story.sent,go:()=>storyBook()},
+ {t:'단서: 박물관의 옛 사진',hint:'도동 약수공원 → 독도박물관 앞뜰 → 전시실에서 옛 사진을 찾아요.',where:'gallery',done:()=>!!story.clues?.museum,go:()=>goTo('gallery')},
+ {t:'단서: 저동항 어부의 이야기',hint:'저동항에 가면 어부가 옛날 이야기를 들려줘요.',where:'jeodong',done:()=>!!story.clues?.fisher,go:()=>goTo('jeodong')},
+ {t:'독도행 배 타고 동도 부두로',hint:'도동항 선착장에서 독도행 배를 타요. 동도 부두의 바위를 살펴봐요.',where:'dodong',done:()=>!!story.clues?.empty,go:()=>goTo('dodong',()=>walkPoint(p=>p[4]==='dokdo'))},
+ {t:'단서: 가제바위의 이름',hint:'서도 북쪽의 가제바위를 살펴봐요. 서도 지형도나 대한봉에서 갈 수 있어요.',where:'gaje',done:()=>!!story.clues?.gaje,go:()=>goTo('gaje')},
+ {t:'밤의 독도등대에서 이야기 듣기',hint:'단서 다섯 개를 모으면 동도 독도등대에서 밤의 이야기가 시작돼요.',where:'light',done:()=>!!story.truth,go:()=>allClues()?goTo('light'):(closePanel(),note('단서 '+clueCount()+' / 5  ·  '+nextClueHint()))},
+ {t:'괭이갈매기 둥지의 그물 치우기',hint:'괭이갈매기 쉼터에서 둥지가 놀라지 않게 그물을 걷어 내요.',where:'gullcliff',done:()=>!!story.netDone,go:()=>goTo('gullcliff')},
+ {click:'답장',t:'하늘이에게 답장 보내기',hint:'독도에서 찍은 우산몬 사진으로 편지(L)에서 답장을 써요. 한가운데는 강치 자리로 남겨 둬요.',done:()=>!!story.sent,go:()=>storyBook()},
  {t:'동행 친구와 교감하기',hint:'동행 친구를 누르거나 R키 → 말 걸기·쓰다듬기·먹이 주기.',done:()=>Object.values(record.care||{}).some(c=>(c.talk||0)+(c.pet||0)+(c.feed||0)>0),go:()=>{closePanel();if(record.buddy&&state.follow)meetBuddy();else goTo('dodong',()=>walkAnimal(67))}},
  {t:'경치 보기',hint:'(조사) 지점을 살핀 뒤 ‘경치 보기’를 눌러 풍경을 감상해요.',done:()=>Object.keys(record.views||{}).length>0,go:()=>{const i=fieldScene()?state.f.points.findIndex((p,k)=>scenic(k)):-1;if(i>=0)walkTo(i,()=>viewpoint(i));else goTo('bongnae',()=>walkTo(1,()=>viewpoint(1)))}},
  {t:'공부 수첩 읽고 확인 문제 풀기',hint:'아래 ‘공부’(K)에서 한 쪽을 읽고 확인 문제를 풀어요.',done:()=>studyCount()>0&&Object.keys(record.learning.quiz).length>0,go:()=>studyBook()},
@@ -3850,10 +3850,11 @@ function nightArt(c,A,storm,age){
 let spotEl=null,spotUntil=0,guiding=null,guideSeen=''
 function spotOn(el,tip='여기를 눌러요'){
  if(!el||el===spotEl)return
- spotEl=el;spotUntil=performance.now()+15000
+ spotEl=el;spotUntil=performance.now()+15000;if(guiding)guiding.shown=true
  const box=$('spot'),t=$('spotTip');if(!box)return
  box.hidden=false;t.hidden=false;t.textContent='👆 '+tip
  el.addEventListener('click',()=>spotOff(),{once:true})
+ if(!panel._guideTap){panel._guideTap=true;panel.addEventListener('pointerdown',()=>{if(spotEl&&panel.contains(spotEl))spotOff()},true)}
  requestAnimationFrame(placeSpot)
 }
 function placeSpot(){
@@ -3881,7 +3882,7 @@ function spotOff(){spotEl=null;const b=$('spot'),t=$('spotTip');if(b)b.hidden=tr
 function guide(g){
  if(!g)return goalBook()
  spotOff();guideSeen=''
- guiding={g,until:performance.now()+45000}
+ guiding={g,until:performance.now()+45000,shown:false}
  note('🎯 '+g.t+'  ·  노란 표시를 따라가요')
  if(sound)score.sfx('select')
  g.go?.()
@@ -3897,16 +3898,19 @@ function guideButton(){
  const main=all.find(b=>!b.classList.contains('plain'))||all[0]
  return main?[main,'여기를 눌러요']:null
 }
+function guideEnd(){guiding=null;if(state)state.spotTarget=null;spotOff()}
 function guideTick(){
  if(!guiding)return
  const now=performance.now()
- if(goalDone(guiding.g)&&!panel.open&&!movie||now>guiding.until){guiding=null;state&&(state.spotTarget=null);spotOff();return}
+ // 목표를 이루면 바로 끝(사진 저장처럼 창이 열린 채로 끝나도 더는 가리키지 않는다)
+ const done=goalDone(guiding.g)
+ if(now>guiding.until||done&&(guiding.shown&&!spotEl||!panel.open&&!movie)){guideEnd();return}
  if(panel.open&&!movie&&!arrival){
   state.spotTarget=null
-  const key=$('heading')?.textContent+'|'+$('content')?.childElementCount
- if(goalDone(guiding.g))guiding.until=Math.min(guiding.until,now+20000)
-  if(key!==guideSeen||!spotEl){guideSeen=key;const pick=guideButton();if(pick)spotOn(...pick)}
- }else if(!panel.open&&spotEl&&!spotEl.closest?.('#sideStack'))spotOff()
+  // 창 내용이 바뀌었을 때만 한 번 가리킨다. 한 번 누른 화면은 다시 가리키지 않는다.
+  const key=$('heading')?.textContent+'|'+$('content')?.childElementCount+'|'+(activeCard?.options?.text||'')
+ if(key!==guideSeen&&!(done&&guiding.shown)){guideSeen=key;spotOff();const pick=guideButton();if(pick)spotOn(...pick)}
+ }else if(!panel.open&&spotEl)spotOff()
  requestAnimationFrame(guideTick)
 }
 // 필드의 대상(사람·우산몬·지점)을 노란 고리로

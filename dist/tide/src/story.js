@@ -1,5 +1,5 @@
 // 하늘이의 편지. 실제 우편 또는 외부 서비스로 보내지는 내용은 없다.
-const taleTitles=['기 · 지워진 그림의 비밀','승 · 텅 빈 바위','결 · 남겨 둔 한 칸',null,'전 · 폭풍 속의 이야기']
+const taleTitles=['지워진 그림의 비밀','텅 빈 바위','남겨 둔 한 칸',null,'폭풍 속의 이야기']
 // 본편 순서(기·승·전·결)와 장 번호: 장 번호 4는 ‘전’(v3.13에서 추가)
 const taleOrder={0:'01',1:'02',4:'03',2:'04'},taleAction={0:'단서 찾으러 가기',1:'단서 찾으러 가기',2:'엽서 보기',4:'그물 살피러 가기'}
 function storyLines(ch,n=67,id='dokdo'){
@@ -19,10 +19,10 @@ function storyLines(ch,n=67,id='dokdo'){
   ['port','나','단서는 박물관, 저동항, 가제바위! 배가 뜨기 전에 울릉도에서 먼저 찾아보자. 가는 길에 만나는 우산몬도 사진에 담고.']
  ],
  [
-  ['uiAlt','두 시간쯤 뒤 · 독도 앞바다','배가 속도를 늦추자 창밖으로 두 개의 바위섬이 천천히 다가왔다. 하늘이의 편지를 다시 꺼내 들었다.'],
-  ['uiAlt','나','하늘이 편지 속 바위랑 똑같아! 그런데… 바위 위가 텅 비었어.'],
+  ['dokdo','두 시간쯤 뒤 · 독도 동도 부두','배가 속도를 늦추고 동도 부두에 천천히 닿았다. 하늘이의 편지를 다시 꺼내 들었다.'],
+  ['gaje','나','하늘이 편지 속 바위랑 똑같아! 그런데… 바위 위가 텅 비었어.'],
   ['uiMain','동료 대원','괭이갈매기는 이렇게 많은데, 큰 동물은 한 마리도 안 보여.'],
-  ['uiAlt','김 박사','바위는 그대로인데 손님이 없구나. 서도 북쪽의 가제바위까지 살펴보자. 서도 지형도에서 찾을 수 있단다.'],
+  ['gaje','김 박사','바위는 그대로인데 손님이 없구나. 서도 북쪽의 가제바위까지 살펴보자. 서도 지형도에서 찾을 수 있단다.'],
   ['uiMain','나','하늘이의 수수께끼, 꼭 풀어 줄게. 그동안 만나는 우산몬도 사진에 담아 두자.']
  ],
  [
@@ -190,7 +190,7 @@ function updateLetter(){
 const storyLoading={}
 function storyArt(k){if(images[k]||storyLoading[k]||!DATA.imgs[k])return;storyLoading[k]=loadFree(DATA.imgs[k]).then(img=>{images[k]=img;if(movie)filmPaint()}).catch(()=>{})}
 function playPage(ch,n=67,id='dokdo',photo=null,replay=false,extra=null){
- for(const [k] of (extra?[]:storyLines(ch,n,id)))if(String(k).startsWith('cs_story'))storyArt(k)
+ for(const [k] of (extra?[]:storyLines(ch,n,id)))if(!images[k]&&DATA.imgs[k])storyArt(k)
  show(extra?momentBy[extra.key].title:taleTitles[ch],'cinema')
  const cv=add('canvas','','film'),next=button('다음',()=>nextBeat(1)),previousBtn=button('이전',()=>nextBeat(-1)),skip=button('건너뛰기',()=>endMovie())
  movie={ch,n,id,photo,replay,cv,next,previousBtn,skip,...extra,lines:extra?sideScript(extra.key,extra.mem):storyLines(ch,n,id),i:0,age:0,tick:0}
