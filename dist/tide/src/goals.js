@@ -72,7 +72,8 @@ function updateGoal(first=false){
  const key=g.t+'|'+(p?p[0]:'')
  if(chip.dataset.key!==key){
   chip.dataset.key=key;chip.textContent=''
-  chip.append(el('span','🎯 지금 할 일','gTag'),el('b',g.t+(p?'  '+Math.min(p[0],p[1])+'/'+p[1]:''),'gTitle'),el('small',tip,'gTip'),el('span','▶ 데려다줘','gGo'))
+  const box=el('span','','gText');box.append(el('b',g.t+(p?'  '+Math.min(p[0],p[1])+'/'+p[1]:''),'gTitle'),el('small',tip,'gTip'))
+  chip.append(el('span','🎯 지금 할 일','gTag'),box,el('span','▶ 데려다줘','gGo'))
   chip.title=goalText(g)
  }
  if(!first&&goalNow>=0&&i>goalNow){note('✓ 해냈어요! '+GOALS[goalNow].t+'   ·   다음: '+g.t);if(sound)score.jingle('stamp');chip.classList.remove('nudge');void chip.offsetWidth;chip.classList.add('done')}
