@@ -2,17 +2,17 @@
 // ── 탐험 목표: 학생이 다음에 무엇을 할지 알 수 있게, 지금 할 일 하나를 왼쪽 위에 보여 주고 전체 목록은 G로 연다.
 const GOALS=[
  // v3.13 본편 「사라진 바위 위의 손님」 순서, 그다음은 자유 탐험
- {t:'하늘이의 편지 읽기',hint:'도동항에서 하늘이의 편지를 읽어요. 지워진 그림 속 큰 동물의 비밀을 풀어요.',where:'dodong',done:()=>!!story.read,go:()=>goTo('dodong',()=>storyBook())},
- {t:'김 박사님과 이야기하기',hint:'도동항의 ‘김 박사의 연구소’에 들어가 김 박사님을 눌러 이야기를 들어요.',where:'lab',done:()=>!!record.talked?.[2],go:()=>goTo('lab',()=>walkPerson(2))},
- {t:'첫 우산몬 사진 찍기',hint:'도동항 부두의 괭이갈매기를 누르고 ‘사진 찍기’를 눌러요.',where:'dodong',done:()=>count(record.album)>=1,go:()=>goTo('dodong',()=>walkAnimal(67))},
- {t:'우산몬과 인사하고 함께 걷기',hint:'사진을 찍은 뒤 ‘인사하기’ → ‘같이 갈래?’ → ‘함께 출발’.',where:'dodong',done:()=>!!record.buddy||Object.keys(record.friends||{}).length>0,go:()=>goTo('dodong',()=>walkAnimal(67))},
- {t:'단서: 박물관의 옛 사진',hint:'도동 약수공원 → 독도박물관 앞뜰 → 전시실에서 옛 사진을 찾아요.',where:'gallery',done:()=>!!story.clues?.museum,go:()=>goTo('gallery')},
- {t:'단서: 저동항 어부의 이야기',hint:'저동항에 가면 어부가 옛날 이야기를 들려줘요.',where:'jeodong',done:()=>!!story.clues?.fisher,go:()=>goTo('jeodong')},
- {t:'독도행 배 타고 동도 부두로',hint:'도동항 선착장에서 독도행 배를 타요. 동도 부두의 바위를 살펴봐요.',where:'dodong',done:()=>!!story.clues?.empty,go:()=>goTo('dodong',()=>walkPoint(p=>p[4]==='dokdo'))},
- {t:'단서: 가제바위의 이름',hint:'서도 북쪽의 가제바위를 살펴봐요. 서도 지형도나 대한봉에서 갈 수 있어요.',where:'gaje',done:()=>!!story.clues?.gaje,go:()=>goTo('gaje')},
- {t:'밤의 독도등대에서 이야기 듣기',hint:'단서 다섯 개를 모으면 동도 독도등대에서 밤의 이야기가 시작돼요.',where:'light',done:()=>!!story.truth,go:()=>allClues()?goTo('light'):(closePanel(),note('단서 '+clueCount()+' / 5  ·  '+nextClueHint()))},
- {t:'괭이갈매기 둥지의 그물 치우기',hint:'괭이갈매기 쉼터에서 둥지가 놀라지 않게 그물을 걷어 내요.',where:'gullcliff',done:()=>!!story.netDone,go:()=>goTo('gullcliff')},
- {click:'답장',t:'하늘이에게 답장 보내기',hint:'독도에서 찍은 우산몬 사진으로 편지(L)에서 답장을 써요. 한가운데는 강치 자리로 남겨 둬요.',done:()=>!!story.sent,go:()=>storyBook()},
+ {short:'편지를 열어 읽어요',t:'하늘이의 편지 읽기',hint:'도동항에서 하늘이의 편지를 읽어요. 지워진 그림 속 큰 동물의 비밀을 풀어요.',where:'dodong',done:()=>!!story.read,go:()=>goTo('dodong',()=>storyBook())},
+ {animal:67,short:'괭이갈매기를 누르고 ‘사진 찍기’',t:'첫 우산몬 사진 찍기',hint:'도동항 부두의 괭이갈매기를 누르고 ‘사진 찍기’를 눌러요.',where:'dodong',done:()=>count(record.album)>=1,go:()=>goTo('dodong',()=>walkAnimal(67))},
+ {animal:67,short:'갈매기를 눌러 ‘인사하기’',t:'우산몬과 인사하고 함께 걷기',hint:'사진을 찍은 뒤 ‘인사하기’ → ‘같이 갈래?’ → ‘함께 출발’.',where:'dodong',done:()=>!!record.buddy||Object.keys(record.friends||{}).length>0,go:()=>goTo('dodong',()=>walkAnimal(67))},
+ {who:2,short:'연구소의 김 박사님을 눌러요',t:'김 박사님과 이야기하기',hint:'도동항의 ‘김 박사의 연구소’에 들어가 김 박사님을 눌러 이야기를 들어요.',where:'lab',done:()=>!!record.talked?.[2],go:()=>goTo('lab',()=>walkPerson(2))},
+ {short:'독도박물관 전시실로 가요',t:'단서: 박물관의 옛 사진',hint:'도동 약수공원 → 독도박물관 앞뜰 → 전시실에서 옛 사진을 찾아요.',where:'gallery',done:()=>!!story.clues?.museum,go:()=>goTo('gallery')},
+ {short:'저동항으로 가요',t:'단서: 저동항 어부의 이야기',hint:'저동항에 가면 어부가 옛날 이야기를 들려줘요.',where:'jeodong',done:()=>!!story.clues?.fisher,go:()=>goTo('jeodong')},
+ {short:'선착장에서 독도행 배를 타요',t:'독도행 배 타고 동도 부두로',hint:'도동항 선착장에서 독도행 배를 타요. 동도 부두의 바위를 살펴봐요.',where:'dodong',done:()=>!!story.clues?.empty,go:()=>goTo('dodong',()=>walkPoint(p=>p[4]==='dokdo'))},
+ {short:'서도 북쪽 가제바위로 가요',t:'단서: 가제바위의 이름',hint:'서도 북쪽의 가제바위를 살펴봐요. 서도 지형도나 대한봉에서 갈 수 있어요.',where:'gaje',done:()=>!!story.clues?.gaje,go:()=>goTo('gaje')},
+ {short:'동도 독도등대로 가요',t:'밤의 독도등대에서 이야기 듣기',hint:'단서 다섯 개를 모으면 동도 독도등대에서 밤의 이야기가 시작돼요.',where:'light',done:()=>!!story.truth,go:()=>allClues()?goTo('light'):(closePanel(),note('단서 '+clueCount()+' / 5  ·  '+nextClueHint()))},
+ {short:'괭이갈매기 쉼터로 가요',t:'괭이갈매기 둥지의 그물 치우기',hint:'괭이갈매기 쉼터에서 둥지가 놀라지 않게 그물을 걷어 내요.',where:'gullcliff',done:()=>!!story.netDone,go:()=>goTo('gullcliff')},
+ {click:'답장',short:'아래 ‘편지’에서 답장을 써요',t:'하늘이에게 답장 보내기',hint:'독도에서 찍은 우산몬 사진으로 편지(L)에서 답장을 써요. 한가운데는 강치 자리로 남겨 둬요.',done:()=>!!story.sent,go:()=>storyBook()},
  {t:'동행 친구와 교감하기',hint:'동행 친구를 누르거나 R키 → 말 걸기·쓰다듬기·먹이 주기.',done:()=>Object.values(record.care||{}).some(c=>(c.talk||0)+(c.pet||0)+(c.feed||0)>0),go:()=>{closePanel();if(record.buddy&&state.follow)meetBuddy();else goTo('dodong',()=>walkAnimal(67))}},
  {t:'경치 보기',hint:'(조사) 지점을 살핀 뒤 ‘경치 보기’를 눌러 풍경을 감상해요.',done:()=>Object.keys(record.views||{}).length>0,go:()=>{const i=fieldScene()?state.f.points.findIndex((p,k)=>scenic(k)):-1;if(i>=0)walkTo(i,()=>viewpoint(i));else goTo('bongnae',()=>walkTo(1,()=>viewpoint(1)))}},
  {t:'공부 수첩 읽고 확인 문제 풀기',hint:'아래 ‘공부’(K)에서 한 쪽을 읽고 확인 문제를 풀어요.',done:()=>studyCount()>0&&Object.keys(record.learning.quiz).length>0,go:()=>studyBook()},
@@ -61,15 +61,45 @@ function goNewSpecies(){
  creatureList()
 }
 let goalClock=0,goalNow=-1
+// v3.15 화면 위 가운데 ‘지금 할 일’ 막대: 할 일 · 한 줄 도움말 · ‘데려다줘’. 처음에는 단추를 줄이고, 갈 곳은 늘 노란 화살표로.
+let goalIdle=0,goalNudged=false,lastGoalI=-1
 function updateGoal(first=false){
  if(typeof state==='undefined'||!state)return
  const i=GOALS.findIndex(g=>!goalDone(g)),g=GOALS[i],chip=$('goalChip')
+ easyHud()
  if(!g){chip.textContent='🎯 모든 목표 완료!';chip.title='탐험 목표 (O)';goalNow=GOALS.length;return}
- const p=g.prog?.()
- const text='🎯 '+g.t+(p?'  '+Math.min(p[0],p[1])+'/'+p[1]:'')
- if(chip.textContent!==text){chip.textContent=text;chip.title='탐험 목표 (O) · '+goalText(g)}
- if(!first&&goalNow>=0&&i>goalNow){note('✓ 목표 완료: '+GOALS[goalNow].t+'   ·   다음 목표: '+g.t);if(sound)score.jingle('stamp')}
+ const p=g.prog?.(),tip=g.short||(typeof g.hint==='function'?g.hint():g.hint||'')
+ const key=g.t+'|'+(p?p[0]:'')
+ if(chip.dataset.key!==key){
+  chip.dataset.key=key;chip.textContent=''
+  chip.append(el('span','🎯 지금 할 일','gTag'),el('b',g.t+(p?'  '+Math.min(p[0],p[1])+'/'+p[1]:''),'gTitle'),el('small',tip,'gTip'),el('span','▶ 데려다줘','gGo'))
+  chip.title=goalText(g)
+ }
+ if(!first&&goalNow>=0&&i>goalNow){note('✓ 해냈어요! '+GOALS[goalNow].t+'   ·   다음: '+g.t);if(sound)score.jingle('stamp');chip.classList.remove('nudge');void chip.offsetWidth;chip.classList.add('done')}
+ if(i!==lastGoalI){lastGoalI=i;goalIdle=0;goalNudged=false}
  goalNow=i
+ goalAim(g)
+ // 20초 동안 진행이 없으면 막대를 반짝이며 한 번 알려 준다
+ if(!panel.open&&!movie&&!busy){goalIdle+=.5;if(goalIdle>=20&&!goalNudged){goalNudged=true;chip.classList.add('nudge');note('어디로 갈지 모르겠으면 위의 ‘▶ 데려다줘’를 눌러요.')}}
+}
+// 지금 장면에서 가야 할 곳(사람·우산몬·출입구)을 늘 노란 고리와 화살표로
+function goalAim(g){
+ if(guiding||!fieldScene()){if(!guiding&&state)state.spotTarget=null;return}
+ let fn=null
+ if(g.who!=null&&state.people.some(p=>p.actor===g.who))fn=()=>state.people.find(p=>p.actor===g.who)
+ else if(g.animal&&state.animals.some(a=>a.n===g.animal))fn=()=>state.animals.find(a=>a.n===g.animal)
+ else{
+  const where=g.where
+  if(where&&where!==state.id){const pt=state.f.points.find(p=>p[4]===where);if(pt)fn=()=>({x:pt[0],y:pt[1]})}
+ }
+ state.spotTarget=fn
+}
+// 처음에는 꼭 필요한 단추만: 첫 사진 전에는 도장·도감·공부·편지·시야·숨김·사진 단추를 감춘다
+function easyHud(){
+ const m=$('main');if(!m?.classList)return
+ const easy=count(record.album)<1&&!record.stamps.length
+ if(m.classList.contains('easy')&&!easy&&!m._easyNoted){m._easyNoted=true;setTimeout(()=>note('새 단추가 생겼어요!  도감 · 도장 · 편지 · 공부'),1800)}
+ m.classList.toggle('easy',easy)
 }
 function goalBook(){
  const i=GOALS.findIndex(g=>!goalDone(g))

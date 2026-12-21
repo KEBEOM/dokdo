@@ -102,7 +102,8 @@ async function run(kind) {
   // v3.13 ‘지금 할 일’ 길잡이: 누르면 바로 실행(김 박사 연구소로) → 필드에서 노란 고리 → 창이 열리면 노란 형광펜
   r.guide = { goal: await ev(() => GOALS.find(g => !goalDone(g)).t) };
   await tap('#goalChip');
-  await until(() => state.id === 'lab' && !busy, 8000); await until(() => !!(state.spotTarget && state.spotTarget()), 5000).catch(() => {});
+  r.guide.easy = await ev(() => document.getElementById('main').classList.contains('easy') && getComputedStyle(document.getElementById('dex')).display === 'none');
+  await until(() => !busy, 8000); await until(() => !!(state.spotTarget && state.spotTarget()), 5000).catch(() => {});
   r.guide.target = await ev(() => !!(state.spotTarget && state.spotTarget()));
   await shot('16-guide-field');
   await until(() => panel.open && !document.getElementById('spot').hidden, 20000).catch(() => {});
@@ -110,7 +111,7 @@ async function run(kind) {
   r.guide.tip = await ev(() => document.getElementById('spotTip').textContent);
   await shot('16-guide-spot');
   await ev(() => { closePanel(); spotOff(); guiding = null; state.spotTarget = null; });
-  assert(/김 박사/.test(r.guide.goal) && r.guide.target && r.guide.spot && /눌러/.test(r.guide.tip), JSON.stringify(r.guide));
+  assert(/사진/.test(r.guide.goal) && r.guide.easy && r.guide.target && r.guide.spot && /눌러/.test(r.guide.tip), JSON.stringify(r.guide));
   await ev(() => { move('dodong'); }); await until(() => state.id === 'dodong' && !busy, 8000); await ev(() => closePanel()); await wait(300);
 
   // v3.10 출입구(1.7): 노란 포탈 없음, 도동항은 세 갈래(선착장·버스 정류장·마을 골목), 길 찾기 지도(G)로 자동 이동 → 도착해서 목록

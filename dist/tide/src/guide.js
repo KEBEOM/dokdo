@@ -53,7 +53,7 @@ function guideButton(){
  const main=all.find(b=>!b.classList.contains('plain'))||all[0]
  return main?[main,'여기를 눌러요']:null
 }
-function guideEnd(){guiding=null;if(state)state.spotTarget=null;spotOff()}
+function guideEnd(){guiding=null;if(state)state.spotTarget=null;spotOff();updateGoal()}
 function guideTick(){
  if(!guiding)return
  const now=performance.now()

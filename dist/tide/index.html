@@ -239,9 +239,6 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 #sideStack{position:absolute;z-index:4;left:14px;top:214px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}
 #sideStack>button{pointer-events:auto}
 #sideStack #exitView{position:static}
-#goalChip{min-height:38px;padding:5px 14px;font-size:14px;background:#0b3550ee;color:#fff3c4;border:2px solid #ffcb64;border-radius:9px;box-shadow:0 3px #06203399;max-width:min(340px,72vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
-#goalChip:hover{filter:brightness(1.12)}
-@media(max-width:610px){#goalChip{font-size:12px;min-height:32px;padding:3px 10px}}
 #main.viewing header,#main.viewing footer,#main.viewing #sideStack,#main.viewing #localMap,#main.viewing #toast{opacity:0;pointer-events:none;transition:opacity .4s}
 #viewCap{position:absolute;z-index:6;left:50%;bottom:22px;transform:translateX(-50%);width:min(760px,92vw);background:#082c45e8;color:#fff6dc;border:3px solid #ffcb64;border-radius:12px;padding:12px 16px;box-shadow:0 6px 0 #0418298c}
 #viewCap b{display:block;font-size:18px;color:#ffe08a;margin-bottom:4px}
@@ -323,15 +320,10 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 #obsZoom button:disabled{opacity:.45}
 
 /* v3.12 목표 칩 위에 ‘지금 할 일’ 머리표 */
-#goalChip{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25;padding-top:4px;padding-bottom:6px}
-#goalChip::before{content:'지금 할 일';display:block;font-size:11px;letter-spacing:.12em;color:#8cebd6;margin-bottom:2px}
-@media(max-width:610px){#goalChip::before{font-size:10px}}
 
 /* v3.13 ‘지금 할 일’ 길잡이: 노란 형광펜 테두리와 말풍선 */
 #sideStack .goalRow{display:flex;gap:6px;align-items:stretch}
 #goalList{min-width:38px;padding:0 10px;border-radius:9px;border:2px solid #65c9c1;background:#0b3550ee;color:#fff3c4;font-size:17px;font-weight:700}
-#goalChip{border-color:#ffd25a!important;box-shadow:0 0 0 2px #0b284488,0 0 12px #ffd25a66}
-#goalChip:hover{filter:brightness(1.1)}
 #spot{position:fixed;z-index:60;pointer-events:none;border:4px solid #ffd84d;border-radius:12px;background:rgba(255,226,90,.16);box-shadow:0 0 0 3px #0b2844,0 0 26px 8px rgba(255,214,77,.75);animation:spotPulse 1s ease-in-out infinite}
 #spotTip{position:fixed;z-index:61;pointer-events:none;background:#ffd84d;color:#0b2844;font:700 15px/1.3 Galmuri,system-ui,"Malgun Gothic",sans-serif;padding:7px 12px;border-radius:9px;border:3px solid #0b2844;box-shadow:0 4px 0 #0b284488;white-space:nowrap;animation:spotBob 1s ease-in-out infinite}
 #spotTip::after{content:'';position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);border:8px solid transparent;border-top-color:#0b2844}
@@ -342,6 +334,27 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 
 /* v3.14 본편 과제 창 위 컷씬 그림 */
 #content img.sagaPic{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:8px;border:3px solid #0b2844;margin:0 0 10px;image-rendering:auto}
+
+/* v3.15 ‘지금 할 일’ 막대(화면 위 가운데): 무엇을 할지 늘 크게 보이게 */
+#goalBar{position:absolute;z-index:6;left:50%;top:12px;transform:translateX(-50%);display:flex;gap:6px;align-items:stretch;max-width:min(640px,calc(100% - 520px));pointer-events:auto}
+#goalChip{display:grid!important;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:12px;row-gap:2px;align-items:center;text-align:left;min-height:58px;padding:7px 10px 7px 14px!important;background:#fff8e2!important;color:#0b2844!important;border:3px solid #0b2844!important;border-radius:12px!important;box-shadow:0 4px 0 #0b284488,0 0 0 3px #ffd25a!important;font-size:15px}
+#goalChip .gTag{grid-row:1/3;font-size:12px;font-weight:700;color:#0b2844;background:#ffd25a;border-radius:7px;padding:5px 7px;white-space:nowrap}
+#goalChip .gTitle{font-size:17px;line-height:1.2;word-break:keep-all;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#goalChip .gTip{grid-column:2;font-size:13px;color:#43607a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#goalChip .gGo{grid-column:3;grid-row:1/3;background:#ff9f2e;color:#fff;font-weight:800;font-size:15px;border-radius:9px;padding:9px 12px;border:2px solid #0b2844;box-shadow:0 3px 0 #0b2844;white-space:nowrap}
+#goalChip:hover .gGo{filter:brightness(1.08)}
+#goalChip.nudge{animation:goalNudge 1s ease-in-out 6}
+#goalChip.done{animation:goalDone .7s ease-out}
+@keyframes goalNudge{0%,100%{transform:none}50%{transform:scale(1.05);box-shadow:0 4px 0 #0b284488,0 0 0 6px #ffd25a,0 0 28px #ffd25a}}
+@keyframes goalDone{0%{transform:scale(.94);background:#d9ffcf}100%{transform:none}}
+#goalBar #goalList{min-width:44px;font-size:20px}
+@media (max-width:900px){#goalBar{top:auto;bottom:86px;max-width:calc(100% - 16px);width:calc(100% - 16px)}#goalChip{flex:1;min-height:52px}#goalChip .gTitle{font-size:15px}#goalChip .gTip{font-size:12px}}
+@media (prefers-reduced-motion:reduce){#goalChip.nudge,#goalChip.done{animation:none}}
+#main.viewing #goalBar,#main.film #goalBar{display:none}
+/* 처음(첫 사진 전)에는 꼭 필요한 단추만 */
+#main.easy #quest,#main.easy #dex,#main.easy #studyBtn,#main.easy #letterBtn,#main.easy #zoom,#main.easy #hud,#main.easy #snap{display:none!important}
+@media (max-width:900px){#goalBar{bottom:calc(var(--bot,0px) + 62px)}#main #toast{bottom:calc(var(--bot,0px) + 132px)}#goalChip .gTag{display:none}#goalChip{grid-template-columns:1fr auto!important}#goalChip .gTitle,#goalChip .gTip{grid-column:1}#goalChip .gGo{grid-column:2}}
+#goalChip{height:auto!important;max-height:none!important;overflow:visible!important;line-height:1.25!important;white-space:normal!important}#goalChip .gTip{line-height:1.3;padding-bottom:1px}
 </style></head>
 <!-- Copyright &copy; 2019–2025 Lee Minseo (quiple@quiple.dev)
 
@@ -449,7 +462,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button id="localMap" aria-label="현재 위치 지도 확대"></button><button id="snap" title="여행 사진 찍기 (P)" aria-label="여행 사진 찍기"><svg width="24" height="21" viewBox="0 0 24 21" aria-hidden="true"><path fill="#fff4d5" d="M1 5h6V2h10v3h6v14H1z"/><circle fill="#062a4c" cx="12" cy="12" r="6"/><circle fill="#75dfda" cx="12" cy="12" r="3"/><path fill="#d36a31" d="M19 7h2v2h-2z"/></svg></button><button id="zoom" aria-expanded="false" aria-controls="distance">시야 조절</button>
 <div id="distance" hidden><div><label for="viewRange">시야 조절</label><button id="resetView">기본</button><button id="hideView" aria-label="시야 조절 닫기">×</button></div>
 <input type="range" id="viewRange" min="0" max="100" step="1" value="50" aria-label="왼쪽으로 밀면 넓게, 오른쪽으로 밀면 가깝게">
-<div><span>넓게</span><span>가깝게</span></div></div><div id="sideStack"><div class="goalRow"><button id="goalChip" title="누르면 바로 시작하고 노란 표시로 알려 줘요">🎯 목표</button><button id="goalList" title="목표 목록 (O)" aria-label="목표 목록">☰</button></div><div id="obsZoom" hidden><button id="ozAll" title="그림 전체 보기">⤢ 전체 보기</button><button id="ozIn" aria-label="확대">＋</button><button id="ozOut" aria-label="축소">－</button></div><button id="exitView" hidden>← 나가기</button></div><div id="arrivalCard" hidden role="dialog" aria-label="이동 중"><div class="acArt"><img id="acImg" alt=""></div><div class="acText"><small id="acRegion"></small><b id="acTitle"></b><p id="acFact"></p><canvas id="acWalk" aria-hidden="true"></canvas><div class="acFoot"><span id="acState">불러오는 중…</span><div class="acBtns"><button id="acPause">잠시 멈춤 (P)</button><button id="acSkip">바로 가기 (Space)</button></div></div></div></div><div id="spot" hidden></div><div id="spotTip" hidden></div><div id="placeCard" hidden aria-live="polite"><small id="placeRegion"></small><b id="placeTitle"></b></div><div id="viewCap" hidden><b id="viewTitle"></b><p id="viewText"></p><div><button id="viewPhoto">📷 여행 사진</button><button id="viewDone">돌아가기</button></div></div><button id="hud" aria-label="화면 메뉴 숨기기" title="화면 메뉴 숨기기 (T)">숨김</button><div id="toast" role="status"></div><div id="loading">바닷길을 여는 중…</div></div>
+<div><span>넓게</span><span>가깝게</span></div></div><div class="goalRow" id="goalBar"><button id="goalChip" title="누르면 그곳까지 데려다주고 노란 표시로 알려 줘요">🎯 지금 할 일</button><button id="goalList" title="목표 목록 (O)" aria-label="목표 목록">☰</button></div><div id="sideStack"><div id="obsZoom" hidden><button id="ozAll" title="그림 전체 보기">⤢ 전체 보기</button><button id="ozIn" aria-label="확대">＋</button><button id="ozOut" aria-label="축소">－</button></div><button id="exitView" hidden>← 나가기</button></div><div id="arrivalCard" hidden role="dialog" aria-label="이동 중"><div class="acArt"><img id="acImg" alt=""></div><div class="acText"><small id="acRegion"></small><b id="acTitle"></b><p id="acFact"></p><canvas id="acWalk" aria-hidden="true"></canvas><div class="acFoot"><span id="acState">불러오는 중…</span><div class="acBtns"><button id="acPause">잠시 멈춤 (P)</button><button id="acSkip">바로 가기 (Space)</button></div></div></div></div><div id="spot" hidden></div><div id="spotTip" hidden></div><div id="placeCard" hidden aria-live="polite"><small id="placeRegion"></small><b id="placeTitle"></b></div><div id="viewCap" hidden><b id="viewTitle"></b><p id="viewText"></p><div><button id="viewPhoto">📷 여행 사진</button><button id="viewDone">돌아가기</button></div></div><button id="hud" aria-label="화면 메뉴 숨기기" title="화면 메뉴 숨기기 (T)">숨김</button><div id="toast" role="status"></div><div id="loading">바닷길을 여는 중…</div></div>
 <footer><button id="pick"><canvas id="icon" width="96" height="96"></canvas><span id="who">여학생 대원</span> ▾</button><button id="guide">수첩</button><button id="letterBtn" title="하늘이의 편지 (L)">편지</button><button id="studyBtn" title="공부 수첩 (K)">공부</button><div class="keys"><span><b>방향키</b> 이동</span><span><b>Space</b> 대화·조사</span><span><i>➜</i> 이동</span><span><i>○</i> 조사</span></div>
 <button id="around"><svg width="22" height="19" viewBox="0 0 22 19" aria-hidden="true"><path fill="#ffd36b" d="M1 5h5V2h9v3h6v12H1z"/><circle cx="11" cy="11" r="5" fill="#0c3756"/><circle cx="11" cy="11" r="3" fill="#73e1d2"/></svg>우산몬 <b id="nearCount"></b></button><button id="use" class="accent">주변 살피기</button></footer></main>
 <dialog id="panel" aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><button class="close" id="close" aria-label="닫기">✕</button></div><div id="content"></div></dialog>
@@ -3530,17 +3543,17 @@ function meetBuddy(){const n=record.buddy;if(!n)return;if(humanForm(n))humanTalk
 // ── 탐험 목표: 학생이 다음에 무엇을 할지 알 수 있게, 지금 할 일 하나를 왼쪽 위에 보여 주고 전체 목록은 G로 연다.
 const GOALS=[
  // v3.13 본편 「사라진 바위 위의 손님」 순서, 그다음은 자유 탐험
- {t:'하늘이의 편지 읽기',hint:'도동항에서 하늘이의 편지를 읽어요. 지워진 그림 속 큰 동물의 비밀을 풀어요.',where:'dodong',done:()=>!!story.read,go:()=>goTo('dodong',()=>storyBook())},
- {t:'김 박사님과 이야기하기',hint:'도동항의 ‘김 박사의 연구소’에 들어가 김 박사님을 눌러 이야기를 들어요.',where:'lab',done:()=>!!record.talked?.[2],go:()=>goTo('lab',()=>walkPerson(2))},
- {t:'첫 우산몬 사진 찍기',hint:'도동항 부두의 괭이갈매기를 누르고 ‘사진 찍기’를 눌러요.',where:'dodong',done:()=>count(record.album)>=1,go:()=>goTo('dodong',()=>walkAnimal(67))},
- {t:'우산몬과 인사하고 함께 걷기',hint:'사진을 찍은 뒤 ‘인사하기’ → ‘같이 갈래?’ → ‘함께 출발’.',where:'dodong',done:()=>!!record.buddy||Object.keys(record.friends||{}).length>0,go:()=>goTo('dodong',()=>walkAnimal(67))},
- {t:'단서: 박물관의 옛 사진',hint:'도동 약수공원 → 독도박물관 앞뜰 → 전시실에서 옛 사진을 찾아요.',where:'gallery',done:()=>!!story.clues?.museum,go:()=>goTo('gallery')},
- {t:'단서: 저동항 어부의 이야기',hint:'저동항에 가면 어부가 옛날 이야기를 들려줘요.',where:'jeodong',done:()=>!!story.clues?.fisher,go:()=>goTo('jeodong')},
- {t:'독도행 배 타고 동도 부두로',hint:'도동항 선착장에서 독도행 배를 타요. 동도 부두의 바위를 살펴봐요.',where:'dodong',done:()=>!!story.clues?.empty,go:()=>goTo('dodong',()=>walkPoint(p=>p[4]==='dokdo'))},
- {t:'단서: 가제바위의 이름',hint:'서도 북쪽의 가제바위를 살펴봐요. 서도 지형도나 대한봉에서 갈 수 있어요.',where:'gaje',done:()=>!!story.clues?.gaje,go:()=>goTo('gaje')},
- {t:'밤의 독도등대에서 이야기 듣기',hint:'단서 다섯 개를 모으면 동도 독도등대에서 밤의 이야기가 시작돼요.',where:'light',done:()=>!!story.truth,go:()=>allClues()?goTo('light'):(closePanel(),note('단서 '+clueCount()+' / 5  ·  '+nextClueHint()))},
- {t:'괭이갈매기 둥지의 그물 치우기',hint:'괭이갈매기 쉼터에서 둥지가 놀라지 않게 그물을 걷어 내요.',where:'gullcliff',done:()=>!!story.netDone,go:()=>goTo('gullcliff')},
- {click:'답장',t:'하늘이에게 답장 보내기',hint:'독도에서 찍은 우산몬 사진으로 편지(L)에서 답장을 써요. 한가운데는 강치 자리로 남겨 둬요.',done:()=>!!story.sent,go:()=>storyBook()},
+ {short:'편지를 열어 읽어요',t:'하늘이의 편지 읽기',hint:'도동항에서 하늘이의 편지를 읽어요. 지워진 그림 속 큰 동물의 비밀을 풀어요.',where:'dodong',done:()=>!!story.read,go:()=>goTo('dodong',()=>storyBook())},
+ {animal:67,short:'괭이갈매기를 누르고 ‘사진 찍기’',t:'첫 우산몬 사진 찍기',hint:'도동항 부두의 괭이갈매기를 누르고 ‘사진 찍기’를 눌러요.',where:'dodong',done:()=>count(record.album)>=1,go:()=>goTo('dodong',()=>walkAnimal(67))},
+ {animal:67,short:'갈매기를 눌러 ‘인사하기’',t:'우산몬과 인사하고 함께 걷기',hint:'사진을 찍은 뒤 ‘인사하기’ → ‘같이 갈래?’ → ‘함께 출발’.',where:'dodong',done:()=>!!record.buddy||Object.keys(record.friends||{}).length>0,go:()=>goTo('dodong',()=>walkAnimal(67))},
+ {who:2,short:'연구소의 김 박사님을 눌러요',t:'김 박사님과 이야기하기',hint:'도동항의 ‘김 박사의 연구소’에 들어가 김 박사님을 눌러 이야기를 들어요.',where:'lab',done:()=>!!record.talked?.[2],go:()=>goTo('lab',()=>walkPerson(2))},
+ {short:'독도박물관 전시실로 가요',t:'단서: 박물관의 옛 사진',hint:'도동 약수공원 → 독도박물관 앞뜰 → 전시실에서 옛 사진을 찾아요.',where:'gallery',done:()=>!!story.clues?.museum,go:()=>goTo('gallery')},
+ {short:'저동항으로 가요',t:'단서: 저동항 어부의 이야기',hint:'저동항에 가면 어부가 옛날 이야기를 들려줘요.',where:'jeodong',done:()=>!!story.clues?.fisher,go:()=>goTo('jeodong')},
+ {short:'선착장에서 독도행 배를 타요',t:'독도행 배 타고 동도 부두로',hint:'도동항 선착장에서 독도행 배를 타요. 동도 부두의 바위를 살펴봐요.',where:'dodong',done:()=>!!story.clues?.empty,go:()=>goTo('dodong',()=>walkPoint(p=>p[4]==='dokdo'))},
+ {short:'서도 북쪽 가제바위로 가요',t:'단서: 가제바위의 이름',hint:'서도 북쪽의 가제바위를 살펴봐요. 서도 지형도나 대한봉에서 갈 수 있어요.',where:'gaje',done:()=>!!story.clues?.gaje,go:()=>goTo('gaje')},
+ {short:'동도 독도등대로 가요',t:'밤의 독도등대에서 이야기 듣기',hint:'단서 다섯 개를 모으면 동도 독도등대에서 밤의 이야기가 시작돼요.',where:'light',done:()=>!!story.truth,go:()=>allClues()?goTo('light'):(closePanel(),note('단서 '+clueCount()+' / 5  ·  '+nextClueHint()))},
+ {short:'괭이갈매기 쉼터로 가요',t:'괭이갈매기 둥지의 그물 치우기',hint:'괭이갈매기 쉼터에서 둥지가 놀라지 않게 그물을 걷어 내요.',where:'gullcliff',done:()=>!!story.netDone,go:()=>goTo('gullcliff')},
+ {click:'답장',short:'아래 ‘편지’에서 답장을 써요',t:'하늘이에게 답장 보내기',hint:'독도에서 찍은 우산몬 사진으로 편지(L)에서 답장을 써요. 한가운데는 강치 자리로 남겨 둬요.',done:()=>!!story.sent,go:()=>storyBook()},
  {t:'동행 친구와 교감하기',hint:'동행 친구를 누르거나 R키 → 말 걸기·쓰다듬기·먹이 주기.',done:()=>Object.values(record.care||{}).some(c=>(c.talk||0)+(c.pet||0)+(c.feed||0)>0),go:()=>{closePanel();if(record.buddy&&state.follow)meetBuddy();else goTo('dodong',()=>walkAnimal(67))}},
  {t:'경치 보기',hint:'(조사) 지점을 살핀 뒤 ‘경치 보기’를 눌러 풍경을 감상해요.',done:()=>Object.keys(record.views||{}).length>0,go:()=>{const i=fieldScene()?state.f.points.findIndex((p,k)=>scenic(k)):-1;if(i>=0)walkTo(i,()=>viewpoint(i));else goTo('bongnae',()=>walkTo(1,()=>viewpoint(1)))}},
  {t:'공부 수첩 읽고 확인 문제 풀기',hint:'아래 ‘공부’(K)에서 한 쪽을 읽고 확인 문제를 풀어요.',done:()=>studyCount()>0&&Object.keys(record.learning.quiz).length>0,go:()=>studyBook()},
@@ -3589,15 +3602,45 @@ function goNewSpecies(){
  creatureList()
 }
 let goalClock=0,goalNow=-1
+// v3.15 화면 위 가운데 ‘지금 할 일’ 막대: 할 일 · 한 줄 도움말 · ‘데려다줘’. 처음에는 단추를 줄이고, 갈 곳은 늘 노란 화살표로.
+let goalIdle=0,goalNudged=false,lastGoalI=-1
 function updateGoal(first=false){
  if(typeof state==='undefined'||!state)return
  const i=GOALS.findIndex(g=>!goalDone(g)),g=GOALS[i],chip=$('goalChip')
+ easyHud()
  if(!g){chip.textContent='🎯 모든 목표 완료!';chip.title='탐험 목표 (O)';goalNow=GOALS.length;return}
- const p=g.prog?.()
- const text='🎯 '+g.t+(p?'  '+Math.min(p[0],p[1])+'/'+p[1]:'')
- if(chip.textContent!==text){chip.textContent=text;chip.title='탐험 목표 (O) · '+goalText(g)}
- if(!first&&goalNow>=0&&i>goalNow){note('✓ 목표 완료: '+GOALS[goalNow].t+'   ·   다음 목표: '+g.t);if(sound)score.jingle('stamp')}
+ const p=g.prog?.(),tip=g.short||(typeof g.hint==='function'?g.hint():g.hint||'')
+ const key=g.t+'|'+(p?p[0]:'')
+ if(chip.dataset.key!==key){
+  chip.dataset.key=key;chip.textContent=''
+  chip.append(el('span','🎯 지금 할 일','gTag'),el('b',g.t+(p?'  '+Math.min(p[0],p[1])+'/'+p[1]:''),'gTitle'),el('small',tip,'gTip'),el('span','▶ 데려다줘','gGo'))
+  chip.title=goalText(g)
+ }
+ if(!first&&goalNow>=0&&i>goalNow){note('✓ 해냈어요! '+GOALS[goalNow].t+'   ·   다음: '+g.t);if(sound)score.jingle('stamp');chip.classList.remove('nudge');void chip.offsetWidth;chip.classList.add('done')}
+ if(i!==lastGoalI){lastGoalI=i;goalIdle=0;goalNudged=false}
  goalNow=i
+ goalAim(g)
+ // 20초 동안 진행이 없으면 막대를 반짝이며 한 번 알려 준다
+ if(!panel.open&&!movie&&!busy){goalIdle+=.5;if(goalIdle>=20&&!goalNudged){goalNudged=true;chip.classList.add('nudge');note('어디로 갈지 모르겠으면 위의 ‘▶ 데려다줘’를 눌러요.')}}
+}
+// 지금 장면에서 가야 할 곳(사람·우산몬·출입구)을 늘 노란 고리와 화살표로
+function goalAim(g){
+ if(guiding||!fieldScene()){if(!guiding&&state)state.spotTarget=null;return}
+ let fn=null
+ if(g.who!=null&&state.people.some(p=>p.actor===g.who))fn=()=>state.people.find(p=>p.actor===g.who)
+ else if(g.animal&&state.animals.some(a=>a.n===g.animal))fn=()=>state.animals.find(a=>a.n===g.animal)
+ else{
+  const where=g.where
+  if(where&&where!==state.id){const pt=state.f.points.find(p=>p[4]===where);if(pt)fn=()=>({x:pt[0],y:pt[1]})}
+ }
+ state.spotTarget=fn
+}
+// 처음에는 꼭 필요한 단추만: 첫 사진 전에는 도장·도감·공부·편지·시야·숨김·사진 단추를 감춘다
+function easyHud(){
+ const m=$('main');if(!m?.classList)return
+ const easy=count(record.album)<1&&!record.stamps.length
+ if(m.classList.contains('easy')&&!easy&&!m._easyNoted){m._easyNoted=true;setTimeout(()=>note('새 단추가 생겼어요!  도감 · 도장 · 편지 · 공부'),1800)}
+ m.classList.toggle('easy',easy)
 }
 function goalBook(){
  const i=GOALS.findIndex(g=>!goalDone(g))
@@ -3898,7 +3941,7 @@ function guideButton(){
  const main=all.find(b=>!b.classList.contains('plain'))||all[0]
  return main?[main,'여기를 눌러요']:null
 }
-function guideEnd(){guiding=null;if(state)state.spotTarget=null;spotOff()}
+function guideEnd(){guiding=null;if(state)state.spotTarget=null;spotOff();updateGoal()}
 function guideTick(){
  if(!guiding)return
  const now=performance.now()
