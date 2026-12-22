@@ -1,11 +1,11 @@
 // 독도 탐험대 • 독립 캔버스 그리기. 좌표 단위는 캔버스의 실제 픽셀.
-const ink='#092944',cream='#fff9e6',gold='#ffc642',teal='#086175'
+const ink='#142d50',cream='#fffdf5',gold='#ffcf55',teal='#06617a'
 function tileBox(c,x,y,w,h,r,color){
  const b=Math.ceil(r*.36)
  c.fillStyle=color
  c.fillRect(x+r,y,w-r*2,h);c.fillRect(x,y+r,w,h-r*2);c.fillRect(x+b,y+b,w-2*b,h-2*b)
 }
-function setFace(c,n){c.font='bold '+n+'px "Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif'}
+function setFace(c,n){c.font=n+'px Galmuri,"Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif'}
 function lettering(c,s,x,y,n,color=ink,align='left',max=1400){
  setFace(c,n);c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y,max)
 }
@@ -20,8 +20,8 @@ function waves(c,x,y,w,color){
 function plaque(c,x,y,w,h,lit){
  const b=(m,t)=>tileBox(c,x+m,y+m,w-m*2,h-m*2,Math.max(4,16-m),t)
  tileBox(c,x,y+6,w,h,16,'#041f39bb')
- b(0,ink);b(4,lit?'#fff2ab':'#defaff');b(8,lit?'#ce6a11':'#0d687d')
- tileBox(c,x+8,y+9,w-16,h-22,8,lit?gold:'#103957')
+ b(0,ink);b(4,lit?'#fff2ab':'#defaff');b(8,lit?'#b76131':'#1597a5')
+ tileBox(c,x+8,y+9,w-16,h-22,8,lit?gold:'#13567b')
  c.fillStyle=lit?'#ffe583':'#285875';c.fillRect(x+18,y+10,w-36,4)
 }
 function drawCover(c,art,logo,options={}){
@@ -96,44 +96,39 @@ function textRows(c,s,max){
  }
  if(t)out.push(t);return out
 }
+const quietText=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+function seaPanel(c,x,y,w,h){
+ const band=(m,col)=>tileBox(c,x+m,y+m,w-2*m,h-2*m,Math.max(2,18-m),col)
+ tileBox(c,x,y+7,w,h,18,'#0318308f')
+ band(0,ink);band(4,'#80e2ed');band(7,'#228eba');band(12,ink);band(15,'#c3f1f5');band(21,'#fffefa')
+ for(let k=30;k<w-25;k+=16){
+  c.fillStyle='#d9ffff';c.fillRect(x+k,y+7,5,4);c.fillRect(x+k,y+h-11,5,4)
+ }
+ for(let u of [x+13,x+w-13])for(let v of [y+13,y+h-13]){
+  c.fillStyle=ink;c.fillRect(u-6,v-6,12,12);c.fillStyle=gold;c.fillRect(u-4,v-4,8,8);c.fillStyle='#fff8ce';c.fillRect(u-4,v-4,4,4)
+ }
+}
 function drawCard(c,o){
- const tall=o.tall,W=tall?680:1100,left=tall?45:246,top=tall?193:113,n=tall?32:30,step=n+15
- setFace(c,n)
- const rows=textRows(c,o.text,W-left-46),H=top+Math.max(2,rows.length)*step+(tall?116:103)
- c.canvas.width=W;c.canvas.height=H
- const bg=(m,col)=>tileBox(c,m,20+m,W-2*m,H-30-2*m,22-m,col)
- tileBox(c,0,29,W,H-29,22,'#041b32af')
- bg(0,ink);bg(6,o.portrait?'#41b9af':'#438ed0');bg(12,ink);bg(15,cream)
- const x=tall?38:36,y=tall?37:53,size=tall?132:174
- tileBox(c,x,y,size,size,14,ink);tileBox(c,x+4,y+4,size-8,size-8,11,'#fefcf0')
- tileBox(c,x+9,y+9,size-18,size-18,9,o.portrait?'#95ded4':'#74cbef')
- c.fillStyle=o.portrait?'#48b7b6':'#278dba';c.fillRect(x+10,y+size-41,size-20,28)
- waves(c,x+9,y+size-46,size-18,cream)
- c.imageSmoothingEnabled=false
- if(o.portrait)c.drawImage(o.portrait,0,0,192,192,x+5,y+5,size-10,size-10)
- else{let z=tall?5:7;beacon(c,x+(size-20*z)/2,y+(size-20*z)/2,z)}
- const ax=tall?192:left, ay=tall?42:0
- setFace(c,31)
- const nameW=Math.min(W-ax-94,Math.max(180,Math.ceil(c.measureText(o.name).width)+88))
- tileBox(c,ax-3,ay,nameW,65,13,ink);tileBox(c,ax+2,ay+5,nameW-10,55,9,o.portrait?teal:'#175387')
- glint(c,ax+25,ay+33,9,gold)
+ const tall=o.tall,W=tall?676:1096,x=tall?34:42,n=tall?31:33,step=n+14
+ setFace(c,n);const rows=textRows(c,o.text,W-x*2-12),H=124+Math.max(2,rows.length)*step
+ if(c.canvas.width!==W*2||c.canvas.height!==H*2){c.canvas.width=W*2;c.canvas.height=H*2}
+ c.clearRect(0,0,W*2,H*2);c.save();c.scale(2,2)
+ const frame=(m,col)=>tileBox(c,m,23+m,W-m*2,H-32-m*2,Math.max(3,16-m),col)
+ tileBox(c,0,30,W,H-30,16,'#11254180')
+ frame(0,'#243557');frame(4,'#a5d5fa');frame(7,'#3d75aa');frame(12,'#263852');frame(15,'#dfeffc');frame(21,'#fffefd')
+ for(let a=25;a<W-29;a+=15){c.fillStyle='#c6f6fc';c.fillRect(a,H-20,5,4);c.fillRect(a,30,5,4)}
+ setFace(c,25)
+ let width=Math.min(W*.49,Math.max(151,c.measureText(o.name).width+56))
+ tileBox(c,31,0,width,50,8,'#263650');tileBox(c,35,4,width-8,42,6,'#216881')
  if(!o.blank){
-  lettering(c,o.name,ax+48,ay+30,31,cream,'left',nameW-70)
-  if(tall)lettering(c,o.meta,ax,134,25,teal,'left',W-ax-42)
-  else lettering(c,o.meta,W-105,60,22,teal,'right',W-ax-nameW-134)
-  rows.forEach((s,i)=>lettering(c,s,left,top+i*step,n,ink))
+  lettering(c,o.name,31+width/2,24,25,'#fffce7','center',width-30)
+  let rem=o.shown??Infinity
+  rows.forEach((row,i)=>{lettering(c,row.slice(0,Math.max(0,rem)),x,82+i*step,n,'#28314a');rem-=row.length})
+  lettering(c,o.meta,x,H-48,tall?17:19,'#54768b','left',W*.56)
+  lettering(c,o.shown<o.text.length?'바로 보기':o.action,W-76,H-49,22,teal,'right',W*.29)
+  for(let i=0;i<5;i++){c.fillStyle='#ce5341';c.fillRect(W-64+i*3,H-56+i*4+(o.bob||0),27-i*6,4)}
+  tileBox(c,W-70,14,44,40,6,'#324e73');lettering(c,'×',W-48,31,29,'#ffffff','center')
  }
- const X=W-59,Y=55
- tileBox(c,X-21,Y-21,42,42,7,ink)
- if(!o.blank)lettering(c,'×',X,Y-3,31,cream,'center')
- setFace(c,26)
- const bw=Math.min(W-90,Math.max(176,Math.ceil(c.measureText(o.action).width)+90)),bx=W-36-bw
- waves(c,39,H-68,bx-58,'#7ac8bf')
- waves(c,39,H-52,bx-58,'#c0e3ce')
- plaque(c,bx,H-102,bw,66,true)
- if(!o.blank){
-  lettering(c,o.action,bx+(bw-16)/2,H-73,26,ink,'center',bw-60)
-  for(let i=0;i<4;i++){c.fillStyle=ink;c.fillRect(bx+bw-36+i*4,H-81+i*3,4,23-i*6)}
- }
- return {width:W,height:H,lines:rows,close:[X-32,Y-32,64,64],action:[bx,H-102,bw,66]}
+ c.restore()
+ return {width:W,height:H,lines:rows,close:[W-83,0,78,68],action:[Math.round(W*.66),H-84,Math.round(W*.34-18),64]}
 }

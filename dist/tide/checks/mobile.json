@@ -11,6 +11,8 @@
   "declinedSwap": true,
   "sameBuddy": true,
   "friendInteraction": true,
+  "shortTap": true,
+  "walkOverlay": true,
   "miniMap": true,
   "mixer": true,
   "sailing": true,

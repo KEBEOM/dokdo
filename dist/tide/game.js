@@ -33,6 +33,7 @@ function sideFrame(sprite,i,d,phase){
 }
 // 줌과 추적을 하나의 변환으로 관리한다. 좌표는 발밑 기준이다.
 function depthScale(f,y){
+ if(f.walk)return 1
  if(!f.depth)return .92+.12*y/f.worldH
  const [top,bottom,far,near]=f.depth
  return far+(near-far)*Math.min(1,Math.max(0,(y-top)/(bottom-top)))
@@ -60,7 +61,7 @@ function followCamera(w,ww,hh,scale,t){
  }
  const street=w.id==="market"||w.id==="stalls"
  const close=field?Math.max(fit*1.08,Math.min(hh*(street?.20:.222),ww*.243)/f.size,ww/(street?984:862))*Math.pow(f.span,-.51):fit*(f.type==='chart'?1.18:1.42)
- const normal=field?Math.max(fit*1.035,close*.85):close
+ const normal=f.walk&&field?Math.max(fit*1.10,Math.min(hh/705,ww/670)):field?Math.max(fit*1.035,close*.85):close
  const z=scale<1?fit+(normal-fit)*Math.max(0,scale):normal*scale,Z=z/r
  const targetX=Math.min(f.worldW*Z-ww,Math.max(0,me.x*Z-ww*.5))
  const targetY=Math.min(f.worldH*z-hh,Math.max(0,me.y*z-hh*(street&&ww>hh?.595:.51)-(field?actorHeight(f,me.y)*z*.43:0)))
@@ -314,7 +315,105 @@ function buildGrid(paths,W=1536,H=1024){
 }
 // v3.00 바라보는 방향(시트 줄: 0 아래 1 왼쪽 2 오른쪽 3 위). 걷기와 같은 기준이다.
 function faceDir(dx,dy){return Math.abs(dx)>Math.abs(dy)?dx<0?1:2:dy<0?3:0}
+// Four-connected lattice. The only legal stops are cell centers.
+function tileWorld(id,f,actor){
+ const s=f.tile,w=f.walk[0].length,h=f.walk.length,sz=w*h
+ const legal=(u,v)=>u>=0&&v>=0&&u<w&&v<h&&f.walk[v][u]==='1'
+ const ok=(x,y)=>legal(Math.floor(x/s),Math.floor(y/s))
+ const center=k=>[(k%w+.5)*s,(Math.floor(k/w)+.5)*s],index=(x,y)=>Math.floor(x/s)+Math.floor(y/s)*w
+ const cells=[]
+ for(let k=0;k<sz;k++)if(legal(k%w,k/w|0))cells.push(k)
+ function nearby(x,y){
+  if(ok(x,y))return center(index(x,y))
+  let d=Infinity,b
+  for(let k of cells){let [u,v]=center(k),n=(x-u)**2+(y-v)**2;if(n<d){b=k;d=n}}
+  return center(b)
+ }
+ const adj=Array.from({length:sz},()=>[])
+ for(let k of cells)for(let d of [1,w,-1,-w]){
+  if(d===1&&k%w===w-1||d===-1&&k%w===0)continue
+  const j=k+d;if(legal(j%w,Math.floor(j/w)))adj[k].push(j)
+ }
+ // Use a reverse breadth first wave. Prefer continuing straight among equal paths.
+ const cache=new Map()
+ function route(a,b){
+  let k=index(...a),end=index(...b)
+  if(!ok(...a)||!ok(...b))return []
+  let cost=cache.get(end)
+  if(!cost){
+   cost=new Int16Array(sz).fill(-1);cost[end]=0
+   let queue=[end]
+   for(let l=0;l<queue.length;l++){let n=queue[l];for(let j of adj[n])if(cost[j]===-1){cost[j]=cost[n]+1;queue.push(j)}}
+   if(cache.size>40)cache.clear();cache.set(end,cost)
+  }
+  if(cost[k]<0)return []
+  let path=[],dir=0
+  while(k!==end){
+   let next=adj[k].filter(j=>cost[j]===cost[k]-1)
+   let n=next.find(j=>j-k===dir)??next[0]
+   path.push(center(n));dir=n-k;k=n
+  }
+  return path
+ }
+ const player=(n,x,y)=>({actor:n,x,y,d:0,gait:0,step:0,moving:false,leg:null,queue:[]})
+ let me=player(actor,...f.at)
+ let people=f.npcs.map(([n,x,y,u,v],i)=>({...player(n,x,y),ends:u?[[u,v],[x,y]]:null,target:0,wait:i*.62+1}))
+ let callback=null,buffer=null,auto=false
+ function cancel(){me.queue=[];auto=false;callback=null;buffer=null}
+ function steer(dx,dy){cancel();buffer=[dx,dy]}
+ function go(x,y,cb){
+  cancel()
+  let dst=nearby(x,y),a=me.leg||[me.x,me.y]
+  me.queue=route(a,dst)
+  if(!me.queue.length&&(a[0]!==dst[0]||a[1]!==dst[1]))return 0
+  if(!me.leg&&!me.queue.length){cb?.();return 1}
+  callback=cb;auto=true;return me.queue.length+Number(!!me.leg)
+ }
+ const face=(x,y)=>x>0?2:x<0?1:y<0?3:0
+ function advance(p,dt,speed){
+  let [u,v]=p.leg,dx=u-p.x,dy=v-p.y,d=Math.abs(dx)+Math.abs(dy)
+  if(dx&&dy)throw Error('Diagonal step in '+id)
+  let step=Math.min(d,speed*dt)
+  p.d=face(dx,dy);p.moving=true;p.step+=step*2/s;p.gait=(p.gait+step*4/s)%8
+  if(step>=d){p.x=u;p.y=v;p.leg=null}
+  else{p.x+=Math.sign(dx)*step;p.y+=Math.sign(dy)*step}
+ }
+ function tick(dt,dx=0,dy=0,fast=false){
+  if((dx||dy)&&auto)cancel()
+  if(!me.leg){
+   if(me.queue.length)me.leg=me.queue.shift()
+   else if(buffer||dx||dy){
+    const [a,b]=buffer||[dx,dy];buffer=null
+    let x=Math.abs(a)>=Math.abs(b)?Math.sign(a):0,y=x?0:Math.sign(b)
+    me.d=face(x,y)
+    if(ok(me.x+x*s,me.y+y*s))me.leg=[me.x+x*s,me.y+y*s]
+   }
+  }
+  if(me.leg){
+   advance(me,dt,(fast?1.65:1)*(s===64?288:202))
+   if(!me.leg&&!me.queue.length&&auto){const fn=callback;cancel();me.moving=false;fn?.()}
+  }else{me.moving=false;me.step=0}
+  for(let p of people){
+   if(!p.ends){p.moving=false;if(Math.abs(p.x-me.x)+Math.abs(p.y-me.y)<s*2.2)p.d=Math.abs(me.x-p.x)>=Math.abs(me.y-p.y)?(me.x<p.x?1:2):(me.y<p.y?3:0);continue}
+   if(p.wait>0){p.wait-=dt;p.moving=false;continue}
+   if(!p.leg){
+    if(!p.queue.length)p.queue=route([p.x,p.y],p.ends[p.target])
+    let next=p.queue[0]
+    if(!next||Math.hypot(next[0]-me.x,next[1]-me.y)<s*.8){p.moving=false;p.wait=.55;continue}
+    p.leg=p.queue.shift()
+   }
+   advance(p,dt,s===64?108:82)
+   if(!p.leg&&!p.queue.length){p.target^=1;p.wait=1.8;p.moving=false;p.d=0}
+  }
+ }
+ const gates=entrances(id,f)
+ const nearest=()=>gates.visible.map(p=>[p.i,Math.hypot(me.x-p.x,me.y-p.y)]).sort((a,b)=>a[1]-b[1])[0]
+ const steps=()=>[me.leg,...me.queue].filter(Boolean)
+ return {id,f,me,people,grid:{ok,nearby,route,center,cells,adj},go,tick,cancel,steer,nearest,gates,tile:s,target:()=>me.queue.at(-1)||auto&&me.leg,steps,routePath:steps}
+}
+
 function world(id,f,actor=0){
+ if(f.walk)return tileWorld(id,f,actor)
  let grid=buildGrid(f.paths,f.worldW,f.worldH),me={actor,x:f.at[0],y:f.at[1],d:0,step:0,moving:false},people=f.npcs.map(([actor,x,y,X,Y],i)=>({actor,x,y,ends:X?[[X,Y],[x,y]]:null,d:0,step:0,target:0,wait:i*.66+1,moving:false,look:2.5+(i*1.37)%4,home:0}))
  let trail=[],arrival=null
  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),pos=p=>[p.x,p.y]
@@ -369,14 +468,49 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
  const cam=followCamera(w,ww,hh,scale,t)
  const {x,y,r,z,Z}=cam
  if(x<0||y<0){ctx.fillStyle='#062238';ctx.fillRect(0,0,ww,hh)}
- ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(-x,-y);ctx.scale(Z,z);ctx.drawImage(images[id],0,0,f.worldW,f.worldH)
- if(['dodong','dokdo','jeodong','haengnam'].includes(id)){
- for(let j=1;j<146;j++){
- let a=(j*361.623|0)%1536,b=(j*933.09|0)%1024
- if(!(id==='dokdo'?(b>901||b>545&&b<610&&a<427||a>1410&&b<580||a>640&&a<929&&b<182):id==='dodong'?b>737&&a>498&&a<974:id==='jeodong'?(a>535&&a<966&&b<339||a>1420&&b<300):a>680&&b>705||a>1100&&b>557))continue
- let k=Math.sin(t*2.3+j*173);if(k<.5)continue
- ctx.fillStyle='rgba(225,255,255,'+(k-.5)*1.6+')';ctx.fillRect(a*f.span,b*f.span,12,2);if(k>.94)ctx.fillRect(a*f.span+5,b*f.span-4,2,10)
- }}
+ ctx.save();ctx.imageSmoothingQuality='high';ctx.imageSmoothingEnabled=z<.98;ctx.translate(-x,-y);ctx.scale(Z,z);ctx.drawImage(images[id],0,0,f.worldW,f.worldH)
+ if(w.dark){
+   const tint=f.type==='room'&&id!=='deck'?'#33275454':f.type==='dive'?'#09225172':f.type==='chart'?'#17375133':'#12245b86'
+   ctx.fillStyle=tint;ctx.fillRect(0,0,1536,1024)
+   if(images[id]&&images[id].width&&(f.windows||['dodong','jeodong','lane','sadong','hyeonpo','namyang','chusan','market','school','museum','terminal','bed','hall','classroom','home','cabin','light','seodo','taehalight','guard','breakwater'].includes(id))){
+    if(!w.glow&&typeof document!=='undefined'){
+     let s=document.createElement('canvas');s.width=images[id].width;s.height=images[id].height
+     let a=s.getContext('2d');a.drawImage(images[id],0,0,s.width,s.height)
+     try{
+      let im=a.getImageData(0,0,s.width,s.height),p=im.data
+      for(let j=0;j<p.length;j+=4){
+       let x=(j/4%s.width)*384/s.width,y=(j/(s.width*4)|0)*256/s.height,[r,g,b]=[p[j],p[j+1],p[j+2]]
+       if(b>175&&g-r>29&&b-g>20&&g>101&&r>36&&(f.windows?f.windows.some(([x0,y0,x1,y1])=>x*4>=x0&&x*4<x1&&y*4>=y0&&y*4<y1):(!['light','seodo','taehalight','breakwater','guard'].includes(id)||b-g>49)&&y<(['dodong','seodo','light','taehalight','breakwater','cabin'].includes(id)?73:123))){
+         p[j]=255;p[j+1]=177+g*.26;p[j+2]=85+g*.31;p[j+3]=195
+       }else p[j+3]=0
+      }
+      a.putImageData(im,0,0);w.glow=s
+     }catch{w.glow=false}
+    }
+    if(w.glow)ctx.drawImage(w.glow,0,0,1536,1024)
+   }
+ }
+ if(!w.empty&&f.type==='dive'){
+  for(let j=0;j<48;j++){
+    let a=(j*449+Math.cos(t+j)*9)%1536,b=(j*167+12*t)%1024
+    ctx.fillStyle='#d7ffff80';ctx.fillRect(a,b,4,4)
+  }
+ }
+ if(!w.empty&&f.type!=='chart'&&f.type!=='room'&&images[id]&&images[id].width&&typeof document!=='undefined'){
+   if(!w.surf){
+    w.surf=[]
+    let s=document.createElement('canvas');s.width=192;s.height=128
+    let a=s.getContext('2d');a.drawImage(images[id],0,0,192,128)
+    try{
+     let px=a.getImageData(0,0,192,128).data
+     for(let j=0;j<620;j++){
+       let u=(j*157)%192,v=(j*83+Math.floor(j/11)*17)%128,i=4*(u+v*192)
+       if(px[i]<66&&px[i+1]>128&&px[i+2]>153&&px[i+1]-px[i]>94&&px[i+2]-px[i+1]<62)w.surf.push([u*8,v*8])
+     }
+    }catch{}
+   }
+   w.surf.forEach(([a,b],i)=>{let q=Math.sin(i*17+t*2.1);if(q>.91){ctx.fillStyle=w.dark?'#c0dfffaa':'#fffdeed9';ctx.fillRect(a,b,12,3);if(q>.99)ctx.fillRect(a+4,b-5,3,12)}})
+ }
  function ring(x,y,r,c){ctx.beginPath();ctx.ellipse(x,y,r*z/Z,r*.45,0,0,7);ctx.strokeStyle=c;ctx.lineWidth=3;ctx.stroke()}
  // v3.13 길잡이 대상(사람·우산몬·지점): 노란 형광 고리와 위아래로 움직이는 화살표
  if(w.spotTarget&&!w.noCursor){const o=w.spotTarget();if(o&&Number.isFinite(o.x)){
@@ -406,7 +540,14 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
   }
  }
 
- if(w.target()&&!w.noCursor){
+ if(f.walk&&w.guide&&!w.empty){
+   let s=f.tile
+   for(let k of w.grid.cells){let [u,v]=w.grid.center(k);ctx.fillStyle='#0c3b5499';ctx.fillRect(u-s/2,v-s/2,s,s);ctx.fillStyle='#63f7c957';ctx.fillRect(u-s/2+2,v-s/2+2,s-4,s-4);ctx.fillStyle='#afffe0';ctx.fillRect(u-2,v-2,4,4)}
+  }
+  if(f.walk&&w.target()&&!w.noCursor){
+   for(let [u,v] of w.steps()){ctx.fillStyle='#122c49b0';ctx.fillRect(u-7,v-7,14,14);ctx.fillStyle='#fff5a3';ctx.fillRect(u-4,v-4,8,8)}
+  }
+ if(w.target()&&!w.noCursor&&!f.walk){
   const path=w.routePath()
   ctx.save();ctx.lineJoin='round';ctx.lineCap='round'
   ctx.beginPath();ctx.moveTo(me.x,me.y)
@@ -415,27 +556,38 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
   ctx.lineWidth=2.4/z;ctx.strokeStyle='#e4fff6';ctx.setLineDash([6/z,9/z]);ctx.lineDashOffset=-t*23/z;ctx.stroke();ctx.restore()
   ring(...w.target(),14,'#d2fff1')
  }
+ if(f.walk&&w.target()&&!w.noCursor)ring(...w.target(),17,'#ffffd3')
  if(w.animals)wildlife(ctx,w,images,r,t);let scope=["lens","chart","dive"].includes(f.type);if(scope&&!w.noCursor){
  const a=me.x,b=me.y;ctx.save();ctx.translate(a,b);ctx.scale(r,1);
  if(f.type==="dive"){ctx.fillStyle="#ddfaffaa";for(let j=0;j<7;j++){let q=(j*31+t*41)%164;ctx.beginPath();ctx.arc(17+Math.sin(q*.1+j)*9,-q,1+j%3,0,7);ctx.fill()}}
  for(let [radius,color,lw] of [[29,"#002647bb",6],[29,"#fffce2",3]]){ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.beginPath();ctx.arc(0,0,radius,0,7);ctx.stroke()}ctx.fillStyle="#ffce57";for(let j=0;j<4;j++){ctx.fillRect(-2,21,4,15);ctx.rotate(Math.PI/2)}ctx.fillRect(-3,-3,6,6);ctx.restore()
  }
- let group=scope?[]:[...w.people.filter(p=>p.actor!==me.actor),me].sort((a,b)=>a.y-b.y)
+ let group=(scope||w.empty)?[]:[...w.people.filter(p=>p.actor!==me.actor),me].sort((a,b)=>a.y-b.y)
  for(let p of group){
   let isMe=p===me
-  let a=Math.round(p.x),b=Math.round(p.y),s=actorHeight(f,b)
+  let a=Math.round(p.x),b=Math.round(p.y),s=f.walk?Math.round(actorHeight(f,b)*(p.actor>1?.92:1)):actorHeight(f,b)
   let col=p.moving?[1,0,2,0][Math.floor(p.step)%4]:0
   ctx.save()
   ctx.translate(a,b);ctx.scale(r,1);ctx.translate(-a,-b);if(!isMe&&Math.abs(p.x-me.x)<s*.45*r&&Math.abs(p.y-me.y)<s*.68)ctx.globalAlpha=.13
   ctx.fillStyle='rgba(34,28,53,.28)';ctx.beginPath();ctx.ellipse(a+3,b-3,s*.213,s*.057,0,0,7);ctx.fill()
-  if(p.moving&&(p.d===1||p.d===2)){
+  if(f.walk){
+   // v3.20 독도 탐험대 1.8: 머리·몸 비율과 발 기준점(칸 가운데에 발)
+   ctx.imageSmoothingEnabled=s*z<184;ctx.imageSmoothingQuality='high'
+   const side=p.moving&&(p.d===1||p.d===2)
+   const sheet=images['c'+p.actor],source=side?sideFrame(sheet,p.actor,p.d,Math.floor(p.gait||0)):sheet
+   const cx=side?0:col*192,cy=side?0:p.d*192
+   const width=Math.round(s*1.045),boot=Math.round(s*.32),top=Math.round(s*.515)
+   const cut=p.actor<2?103:111
+   ctx.drawImage(source,cx,cy,192,cut,a-Math.round(width/2),b-boot-top,width,top)
+   ctx.drawImage(source,cx,cy+cut,192,184-cut,a-Math.round(width/2),b-boot,width,boot)
+  }else if(p.moving&&(p.d===1||p.d===2)){
    const pose=sideFrame(images['c'+p.actor],p.actor,p.d,Math.floor(p.gait||0))
    ctx.drawImage(pose,a-s/2,b-Math.round(184*s/192),s,s)
   }else ctx.drawImage(images['c'+p.actor],col*192,p.d*192,192,192,a-s/2,b-Math.round(184*s/192),s,s)
   if(isMe&&markers&&!w.noCursor){let Y=b-s-6+Math.round(Math.sin(t*3)*2);for(let j=0;j<5;j++){ctx.fillStyle='#352936';ctx.fillRect(a-12+2*j,Y+2*j,24-4*j,5)}for(let j=0;j<4;j++){ctx.fillStyle='#77f5df';ctx.fillRect(a-8+2*j,Y+2+2*j,16-4*j,2)}}
   ctx.restore()
  }
- if(id==="gwaneum"&&images[id]&&me.y<799*f.span&&me.y>650*f.span)ctx.drawImage(images[id],Math.round(images[id].width*.452),Math.round(images[id].height*.633),Math.round(images[id].width*.093),Math.round(images[id].height*.022),694*f.span,648*f.span,143*f.span,23*f.span)
+ if(w.dark){ctx.fillStyle="#10183e1a";ctx.fillRect(0,0,1536,1024)}
  ctx.restore()
  w.view=cam;w.mini=null
  if(w.showMap&&!w.noCursor)positionMap(ctx,w,images[id],cam)

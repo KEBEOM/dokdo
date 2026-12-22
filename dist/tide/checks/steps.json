@@ -1,0 +1,10 @@
+{
+  "fields": 65,
+  "native": 20,
+  "cells": 15057,
+  "allowed": 53776,
+  "blocked": 6452,
+  "turns": 15016,
+  "auto": 276,
+  "npc": 45
+}

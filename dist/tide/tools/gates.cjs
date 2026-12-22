@@ -43,7 +43,7 @@ const run=async()=>{
    assert(w.labels.filter(p=>w.f.points[p.i][4]).length<=1)
   }
   if(id==='dodong'){
-   app.select(1);Object.assign(w.me,{x:Math.round(126*f.worldW/250),y:Math.round(38*f.worldH/170)});w.camera=null;step(2)
+   app.select(1);{const g=w.gates.visible.find(a=>a.name==='마을 골목'),[gx,gy]=w.grid.nearby(g.x,g.y+90);Object.assign(w.me,{x:gx,y:gy})};w.camera=null;step(2)
    console.log('dodong labels',w.labels.map(a=>a.name));snap(els.map,'gates')
    if(!small)assert(w.labels.some(a=>a.title==='마을 골목'&&a.name.startsWith('(이동) '))) // 휴대폰은 대원 몸에 가려 이름표가 비켜 앉을 수 있어요(아래 Space 확인은 그대로)
    emit('Space');assert.equal(els.heading.textContent,'마을 골목');app.closePanel()

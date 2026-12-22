@@ -1,0 +1,126 @@
+{
+  "checked": 22,
+  "doorways": [
+    {
+      "id": "dodong",
+      "dest": "home",
+      "point": [
+        160,
+        352
+      ],
+      "offCenter": 2,
+      "dw": 74,
+      "dh": 120
+    },
+    {
+      "id": "dodong",
+      "dest": "shop",
+      "point": [
+        544,
+        352
+      ],
+      "offCenter": 0,
+      "dw": 74,
+      "dh": 120
+    },
+    {
+      "id": "dodong",
+      "dest": "lab",
+      "point": [
+        992,
+        352
+      ],
+      "offCenter": 3.0399999999999636,
+      "dw": 109,
+      "dh": 120
+    },
+    {
+      "id": "dodong",
+      "dest": "cafe",
+      "point": [
+        1376,
+        352
+      ],
+      "offCenter": 2,
+      "dw": 74,
+      "dh": 120
+    },
+    {
+      "id": "dodong",
+      "dest": "inn",
+      "point": [
+        160,
+        800
+      ],
+      "offCenter": 0,
+      "dw": 76,
+      "dh": 120
+    },
+    {
+      "id": "dodong",
+      "dest": "terminal",
+      "point": [
+        1376,
+        800
+      ],
+      "offCenter": 0,
+      "dw": 115,
+      "dh": 120
+    },
+    {
+      "id": "nari",
+      "dest": "hut",
+      "point": [
+        352,
+        480
+      ],
+      "offCenter": 10.720000000000027,
+      "dw": 106,
+      "dh": 120
+    },
+    {
+      "id": "market",
+      "dest": "bakery",
+      "point": [
+        416,
+        544
+      ],
+      "offCenter": 2,
+      "dw": 74,
+      "dh": 120
+    },
+    {
+      "id": "market",
+      "dest": "books",
+      "point": [
+        736,
+        544
+      ],
+      "offCenter": 2,
+      "dw": 74,
+      "dh": 120
+    },
+    {
+      "id": "market",
+      "dest": "studio",
+      "point": [
+        1056,
+        544
+      ],
+      "offCenter": 2,
+      "dw": 74,
+      "dh": 120
+    },
+    {
+      "id": "market",
+      "dest": "craft",
+      "point": [
+        1376,
+        544
+      ],
+      "offCenter": 2,
+      "dw": 74,
+      "dh": 120
+    }
+  ]
+}

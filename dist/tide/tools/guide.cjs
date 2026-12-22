@@ -12,10 +12,10 @@ const run=async()=>{
   for(const one of options){
    report.choices+=one.choices.length
    assert(w.grid.ok(one.x,one.y))
-   for(let next of options)if(one!==next&&one.dest&&next.dest)report.minDoor=Math.min(report.minDoor,Math.hypot((one.x-next.x)*f.width/f.height/1.5,one.y-next.y))
+   for(let next of options)if(f.type!=='chart'&&one!==next&&one.dest&&next.dest)report.minDoor=Math.min(report.minDoor,Math.hypot((one.x-next.x)*f.width/f.height/1.5,one.y-next.y))
    assert(w.grid.route(f.at,[one.x,one.y]).length)
   }
-  emit('KeyG')
+  app.localMap()
   const [left,right]=els.content.children[1].children
   const map=left.children[0]
   assert.equal(right.children.length,options.length)
@@ -44,7 +44,7 @@ const run=async()=>{
   }
   global.gc?.()
  }
- assert(report.minPin>84);assert(report.minDoor>=200)
+ assert(report.minPin>84);assert(report.minDoor>=85) // v3.20 1.8 칸 지도: 건물 문은 한 칸 반 이상 떨어져 있다
  assert.equal(report.choices,433);assert.equal(report.maps,100)
  fs.writeFileSync('checks/guide.json',JSON.stringify(report,null,2));console.log(report)
 }

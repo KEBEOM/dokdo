@@ -313,3 +313,55 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 #main.viewing #goalBar,#main.film #goalBar{display:none}
 /* 처음(첫 사진 전)에는 꼭 필요한 단추만 */
 #main.easy #quest,#main.easy #dex,#main.easy #studyBtn,#main.easy #letterBtn,#main.easy #zoom,#main.easy #hud,#main.easy #snap{display:none!important}
+
+/* v3.20 독도 탐험대 1.8 항구 마을: 섬 우편선 테마 · X 탐험 메뉴 · 가까울 때만 행동 단추 · 아래 대화 상자 */
+#main #distance button#night{color:#ffe087} #main #distance>div{gap:5px} #map,.cards img{image-rendering:pixelated}
+
+/* 섬 우편선 · 1.6 */
+:root{--navy:#142d50;--sea:#06617a;--surf:#98e7ef;--paper:#fffefa;--sun:#ffcf55}
+#panel:not(.conversation):not(.cinema){background:var(--paper);color:var(--navy);border:3px solid var(--navy);border-radius:4px;box-shadow:0 0 0 3px #2895b9,0 0 0 5px var(--surf),0 0 0 8px var(--navy),0 13px #03234188,inset 0 0 0 4px #d1f4f8;max-width:calc(100vw - 26px);line-height:1.65}
+#panel:not(.conversation):not(.cinema)::backdrop{background:#07274962}
+#panel:not(.conversation):not(.cinema) .row{background:#0a657a;color:#fff;border-bottom:3px solid var(--navy);box-shadow:inset 0 4px #4acecc,0 3px var(--surf)}
+#panel:not(.conversation):not(.cinema) .row h2{font-weight:400;line-height:1.45;word-break:keep-all}
+#panel:not(.conversation):not(.cinema) .row h2:before{content:"◆";color:var(--sun);text-shadow:2px 2px var(--navy)}
+#panel:not(.conversation):not(.cinema) button,.finder input{border-radius:3px}
+#panel:not(.conversation):not(.cinema) #content button:not(.sun):not(.active):not(.done):not(.mystery):not(.accent){background:#effbfc;color:var(--navy);border:2px solid #4288a2;box-shadow:inset 0 -3px #c2e7ee,0 2px var(--navy)}
+#panel:not(.conversation):not(.cinema) #content button:is(.active,.sun,.done,.accent){background:#ffdc72;color:var(--navy);border:2px solid var(--navy);box-shadow:inset 0 -3px #f39e39,0 2px var(--navy)}
+#content :is(.creatures,.cards,.cast,.stations,.stamps){gap:10px}
+#content .stations b{color:#006579}
+#content .fact,#content .source,#content .warn,#content .reward,#content p,#content small{font-family:Galmuri,"Malgun Gothic",sans-serif;letter-spacing:0;font-weight:400;line-height:1.72;overflow-wrap:anywhere}
+#content .reward,#content .warn{padding:9px 13px;border:2px solid #4993a7;background:#e5f9fd;color:var(--sea);border-left:6px solid #20969c}
+#content .warn{background:#fff5d1;color:#7a3b25;border-color:#f1ac4c}
+#content .route{background:#0c648b;color:white;border:3px solid var(--navy);border-radius:3px;box-shadow:inset 0 -5px #4ab8d4}
+#content .stamp{border-radius:2px}
+#content .stamp i{background:#18aeab}
+#content .cards img,#content .photograph,#content .photoCard,#content .hereMap{border-radius:2px}
+#main #toast{border:3px solid #164164;background:var(--paper);color:var(--navy);border-radius:3px;box-shadow:0 0 0 3px #72d6e6,0 0 0 5px var(--navy),0 7px #01294355;line-height:1.55;padding:8px 15px}
+#main #distance,#main #position,#main button:not(#localMap){border-radius:3px}
+#main #distance{background:#104368;color:white;border:3px solid #85e6e7;box-shadow:0 0 0 3px var(--navy),0 6px #031d32a1}
+#main header button:not(:disabled),#main footer button:not(#use){border-color:#80daeb;box-shadow:0 0 0 2px var(--navy),inset 0 -3px #065d77,0 4px #10203889}
+#panel .conversation canvas,.conversation canvas,.cinema canvas,.creatures canvas,.speciesHead canvas,#content .cast canvas,#icon,.cards img{image-rendering:auto}
+#panel button:focus-visible,#main button:focus-visible{outline:3px solid #ffb63c;outline-offset:1px}
+@media(max-width:440px){#content :is(.creatures,.cards,.cast,.stations,.stamps){gap:7px}#main #toast{padding:6px 10px}}
+/* 탐험 중에는 지도와 현장 행동만 남긴다. */
+#main header,#main #snap,#main #zoom,#main footer>:not(#use){display:none}
+#main footer{justify-content:flex-end;left:auto;max-width:68vw;right:var(--right)}
+#main #use[hidden]{display:none!important}
+#main #use,#main #hud,#main:not(.quiet) #hud{width:auto;min-width:72px;max-width:100%;padding:8px 14px;height:auto;min-height:39px;font:16px/1.3 Galmuri,sans-serif;color:#233654;border:3px solid #34577a;background:#fffef1;box-shadow:inset 0 -4px #c5dde4,0 0 0 2px #fffce5,0 4px #26394996;opacity:1}
+#main #hud,#main:not(.quiet) #hud{top:var(--top);right:var(--right)}
+#main #hud:before{content:'X';display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#168671;color:#fff;font-size:13px}
+#main #use:before{content:'A';display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#cb5943;color:white;font-size:14px;flex:none}
+#main #toast{max-width:min(80vw,680px);font-size:14px}
+#panel.deckMenu{width:min(400px,92vw)}
+.deckGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.deckGrid button{font-family:Galmuri,sans-serif;padding:9px 4px;min-height:44px;font-size:15px}
+.deckGrid button:before{content:"◆";font-size:11px;color:#00857a}
+.deckGrid button:nth-child(4n):before,.deckGrid button:nth-child(4n+1):before{color:#d67436}
+#panel .deckGrid button:hover{outline:2px solid #e89436;outline-offset:0}
+#panel.conversation{margin:auto auto 2svh}
+#panel.conversation::backdrop{background:#0f21400b}
+#panel.conversation #next:focus-visible{outline:none;box-shadow:none}
+@media(max-width:640px){#main #hud,#main:not(.quiet) #hud,#main #use{font-size:13px;padding:5px 8px;min-width:55px;min-height:34px}#main #toast{font-size:12px}}
+
+.deckGrid.more{margin-top:9px;padding-top:9px;border-top:2px dashed #9ccfd9}
+.deckGrid.more button:before{color:#d6a136}

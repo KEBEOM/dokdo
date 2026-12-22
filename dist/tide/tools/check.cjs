@@ -1,7 +1,7 @@
 const fs=require('fs'),{createCanvas,loadImage}=require('@napi-rs/canvas'),assert=require('assert')
 const html=fs.readFileSync(process.argv[2]||'index.html','utf8'),src=html.split('<script>')[1].split('</script>')[0]
 const small=process.argv[3]==='phone',W=small?390:1914,H=small?820:898
-const fake=()=>({value:'',children:[],style:{},replaceChildren(){this.children=[]},append(...a){this.children.push(...a)},showModal(){this.open=true},close(){this.open=false},focus(){document.activeElement=this},setAttribute(k,v){this[k]=v},setPointerCapture(){},remove(){},click(){}})
+const fake=()=>({value:'',children:[],style:{},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},replaceChildren(){this.children=[]},append(...a){this.children.push(...a)},showModal(){this.open=true},close(){this.open=false},focus(){document.activeElement=this},setAttribute(k,v){this[k]=v},setPointerCapture(){},remove(){},click(){}})
 let els=Object.fromEntries([...html.split('<script>')[0].matchAll(/ id="(\w+)"/g)].map(m=>[m[1],fake()]))
 els.splash=createCanvas(1,1);els.map=createCanvas(1536,1024);els.map.setPointerCapture=()=>{};els.map.getBoundingClientRect=()=>({left:0,top:0,width:els.map.width,height:els.map.height});els.icon=createCanvas(96,96)
 const document={body:fake(),addEventListener(){},getElementById:id=>els[id],createElement:n=>n=='canvas'?createCanvas(192,192):fake()}
@@ -16,6 +16,8 @@ class Audio{play(){return Promise.resolve()}pause(){}}
 const store={},storage={setItem(k,v){store[k]=v},getItem(k){return store[k]}}
 const resumeTest=process.argv[4]==='resume'
 if(resumeTest)store['usan-journey-01']=JSON.stringify({album:{67:'dodong'},buddy:67,seen:{67:true},started:true,story:{read:true,arrived:true,photos:{}},location:['dokdo',768,545]})
+// v3.20 시험에서는 글자가 한 번에 보이게(움직임 줄이기). typing 인자를 주면 한 자씩 나오는 대화도 시험한다.
+global.matchMedia=q=>({matches:/reduce/.test(q)&&!process.argv.includes("typing")})
 let app=new Function('document','Image','Audio','addEventListener','requestAnimationFrame','innerWidth','innerHeight','localStorage',src+';return {visitFriend,companion:()=>companion,meet,greeting:()=>greeting,openMoment,memoryHub,snippets,sideScript,trackBuddy,movie:()=>movie,story,previewReply,storyBook,storyPhoto,pos:(x,y)=>unproject.toScreen(x,y),state:()=>state,talk,select,atlas,chart,journal,visit,closePanel,setScene,inspect,goBack,images,render,world,FIELDS,observe,record,SITES,DATA,book,detail,passport,realPhoto,MONSTER_DOTS,nearby,download,saveLog,mergeLog}')(document,Image,Audio,(k,v)=>ev[k]=v,f=>{next=f;ready()},W,H,storage)
 let time=0,step=(n=4)=>{for(let i=0;i<n;i++){next(time+=25);if(time%400===0)global.gc?.()}}
 let emit=k=>ev.keydown({code:k,preventDefault(){}})
@@ -31,7 +33,7 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
  await when
  if(resumeTest){
   els.start.onclick();assert.equal(app.state().id,'dokdo');assert(!app.movie())
-  assert.equal(app.state().me.x,768*app.FIELDS.dokdo.span);assert.equal(app.record.buddy,67);assert(app.record.friends[67])
+  assert.equal(app.state().me.x,app.state().grid.nearby(768,545)[0]);assert.equal(app.record.buddy,67);assert(app.record.friends[67])
   app.storyBook()
   els.content.children.find(b=>b.textContent?.includes('지워진 그림의 비밀')).onclick()
   assert.equal(app.movie().lines[0][0],'port');step(8);emit('Escape');app.closePanel()
@@ -96,6 +98,17 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
  assert(!app.companion());assert.equal(app.state().follow,follower)
  emit('KeyR');assert.equal(app.companion().n,67);app.closePanel()
  checks.friendInteraction=true
+ // v3.20 1.8 칸 이동: G 이동 칸 보기, 짧게 누르면 정확히 한 칸, X 탐험 메뉴
+ if(app.state().f.walk){
+  const orig=app.state().me.x,s=app.state().f.tile
+  emit('KeyG');step();assert(app.state().guide);emit('KeyG');step();assert(!app.state().guide)
+  const right=app.state().grid.ok(orig+s,app.state().me.y),k=right?'ArrowRight':'ArrowLeft',back=right?'ArrowLeft':'ArrowRight'
+  emit(k);ev.keyup({code:k});step(13)
+  assert.equal(app.state().me.x,orig+(right?s:-s))
+  emit(back);ev.keyup({code:back});step(13)
+  assert.equal(app.state().me.x,orig);checks.shortTap=true;checks.walkOverlay=true
+  emit('KeyX');assert.equal(els.heading.textContent,'탐험 메뉴');app.closePanel()
+ }
  const prevX=app.state().me.x,oldPin=app.state().mini.player[0]
  emit('ArrowRight');step(18);ev.keyup({code:'ArrowRight'});assert(app.state().me.x>prevX);step()
  assert(app.state().mini.player[0]>oldPin)
@@ -149,7 +162,7 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
  checks.slider=true
  app.inspect(0);els.content.children.at(-1).onclick();await arrived('dodong')
  assert.equal(app.movie()?.key,'homeward');assert(app.movie().mem.sent);emit('Escape')
- emit('KeyV');assert.equal(els.heading.textContent,'추억 앨범');els.content.children[1].onclick();assert(app.record.quiet);app.closePanel()
+ emit('KeyV');assert(app.state().dark);emit('KeyV');assert(!app.state().dark);emit('KeyY');assert.equal(els.heading.textContent,'추억 앨범');els.content.children[1].onclick();assert(app.record.quiet);app.closePanel()
  await app.setScene('market');step()
  emit('KeyT');step();assert.equal(app.state().labels.length,0)
  emit('KeyT');step()

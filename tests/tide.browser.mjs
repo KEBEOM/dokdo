@@ -121,7 +121,9 @@ async function run(kind) {
   r.portal.gates = await ev(() => state.gates.visible.filter(g => g.dest).map(g => g.name));
   r.portal.world = await ev(() => [state.f.worldW, state.f.worldH, state.f.span]);
   assert(r.portal.gates.length <= 6 && r.portal.gates.includes('버스 정류장') && r.portal.gates.includes('마을 골목'), JSON.stringify(r.portal.gates));
-  await page.keyboard.press('KeyG'); await wait(400);
+  // v3.20 1.8: G는 이동 칸 보기, 길 찾기 지도는 미니맵(또는 X 메뉴)
+  if (!mobile) { await page.keyboard.press('KeyG'); await wait(300); r.lanes = await ev(() => state.guide); await shot('10-lanes'); await page.keyboard.press('KeyG'); await wait(200); assert(r.lanes, 'lanes'); }
+  await ev(() => localMap()); await wait(400);
   r.portal.map = await ev(() => ({ cls: panel.className, pins: document.querySelectorAll('#content .wayList button').length }));
   await shot('09-guide-map');
   await page.locator('#content .wayList button', { hasText: '버스 정류장' }).first().click();
@@ -269,6 +271,10 @@ async function run(kind) {
   await page.locator('#content .gateList button', { hasText: '독도행 승선' }).first().click(); await wait(300);
   r.ferry.card = await ev(() => document.getElementById('heading').textContent);
   await shot('05-board');
+  // v3.20 1.8 대화 상자: 글자가 한 자씩 나오고 첫 Enter는 끝까지 보이기, 다음 Enter로 넘어가기
+  r.ferry.typing = await ev(() => activeCard.shown < activeCard.options.text.length);
+  await page.keyboard.press('Enter'); await wait(150);
+  r.ferry.revealed = await ev(() => activeCard.shown === activeCard.options.text.length && panel.open);
   await page.keyboard.press('Enter'); await wait(400);
   r.ferry.sailing = await ev(() => document.getElementById('heading').textContent);
   await shot('05-sailing');
@@ -277,7 +283,7 @@ async function run(kind) {
   r.ferry.arrive = await ev(() => ({ scene: state.id, movie: movie?.ch ?? null, buddyFollows: !!state.follow }));
   if (r.ferry.arrive.movie === 1) { await wait(900); await shot('05-arrive-movie'); await skipMovie(); }
   await wait(300); r.ferry.clue = await ev(() => panel.open && document.getElementById('heading').textContent);
-  if (r.ferry.clue) { await shot('05-clue-empty'); await ev(() => activeCard?.fn()); }
+  if (r.ferry.clue) { await shot('05-clue-empty'); await ev(() => { if (activeCard) { activeCard.shown = 1e9; activeCard.fn(); } }); }
   await until(() => !panel.open); await wait(500);
   await shot('05-dokdo-pier');
 
@@ -290,32 +296,28 @@ async function run(kind) {
   }
   r.collision = { outside, at: await ev(() => [Math.round(state.me.x), Math.round(state.me.y)]) };
   assert.equal(outside, 0);
-  // 부두에서 동도·서도로 걸어서 가는 길이 없는지(관찰은 지명표로)
-  r.collision.noWalkToSeodo = await ev(() => !FIELDS.dokdo.paths.some(p => p.some(([x, y]) => y < 350)));
-  // v3.02 동도 부두 위쪽 비스듬한 통로와 왼쪽 위 부두까지 걸어가기(돌계단으로 동도 위에는 못 올라가요)
-  // 부두 오른쪽에서 왼쪽 위 부두를 눌러 걸어가기: 지나가는 길의 포탈(동도 위쪽 관찰·동도 지형도)에서 멈추지 않아야 해요
+  // v3.20 1.8 동도 부두(칸 지도): 위쪽 바위·돌계단은 막혀 있고, 부두 왼쪽 끝까지 칸을 따라 걸어가요
   r.collision.cardsWhileWalking = await ev(() => panel.open ? document.getElementById('heading').textContent : null); await ev(() => closePanel());
-  // 멈춰 서면 열리는 추억 장면(v3.04)이 걷기 시험을 가로막지 않게 미리 보고 닫아요
   await ev(() => { if (momentWait) { const k = momentWait.key; momentWait = null; record.moments[k].watched = true; } closePanel(); });
-  await ev(() => { const [x, y] = state.grid.nearby(1960, 1050); state.me.x = x; state.me.y = y; state.snapCamera = true; }); await wait(300);
-  r.collision.walkway = await ev(() => state.go(525, 770) > 0);
-  await until(() => Math.hypot(state.me.x - 525, state.me.y - 770) < 12 || panel.open, 15000).catch(() => {});
+  r.collision.tile = await ev(() => state.f.tile);
+  r.collision.noStairs = await ev(() => !state.grid.ok(470, 300) && !state.grid.ok(760, 200));
+  const goal = await ev(() => state.grid.nearby(40, 660));
+  r.collision.walkway = await page.evaluate(([x, y]) => state.go(x, y) > 0, goal);
+  await page.waitForFunction(([x, y]) => (state.me.x === x && state.me.y === y) || panel.open, goal, { timeout: 15000 }).catch(() => {});
   r.collision.stoppedBy = await ev(() => panel.open ? document.getElementById('heading').textContent : null);
   r.collision.walkwayReached = await ev(() => [Math.round(state.me.x), Math.round(state.me.y)]);
-  r.collision.noStairs = await ev(() => !state.grid.ok(455, 350) && !state.grid.ok(525, 578));
+  r.collision.onCenter = await ev(() => { const s = state.f.tile; return (state.me.x / s - .5) % 1 === 0 && (state.me.y / s - .5) % 1 === 0; });
   await shot('06-dokdo-walkway');
-  assert(r.collision.walkway && Math.hypot(r.collision.walkwayReached[0] - 525, r.collision.walkwayReached[1] - 770) < 16, JSON.stringify(r.collision));
-  // v3.02 독도 가상 탐사: 동도 위 4곳·서도 2곳·대한봉·한반도바위 아래를 걸어요(실제로는 출입 제한이라 ‘가상 탐사’ 표시)
+  assert(r.collision.walkway && r.collision.noStairs && r.collision.onCenter && r.collision.walkwayReached[0] === goal[0] && r.collision.walkwayReached[1] === goal[1], JSON.stringify(r.collision));
+  // v3.20 독도 동도·서도 8곳은 1.8 그림의 원경 관찰 화면(관찰 원으로 살피고, 나가기로 돌아와요)
   r.virtual = {};
   for (const id of ['light', 'heli', 'guard', 'usan', 'seodo', 'mulgol', 'daehan', 'peninsula']) {
-    await page.evaluate(i => move(i), id); await until(() => !busy && !panel.open && document.getElementById('heading') && true, 6000); await page.waitForFunction(i => state.id === i && !busy, id);
-    await ev(() => closePanel()); await wait(400);
-    const v = await page.evaluate(() => { const f = state.f, start = [state.me.x, state.me.y]; const far = f.points.map(p => [p, Math.hypot(p[0] - start[0], p[1] - start[1])]).sort((a, b) => b[1] - a[1])[0][0]; const n = state.go(far[0], far[1]); return { type: f.type, virtual: !!f.virtual, onPath: state.grid.ok(...start), route: n > 0, actor: actorHeight(f, state.me.y), exitHidden: document.getElementById('exitView').hidden, card: document.getElementById('toast').textContent }; });
-    await wait(1600); await ev(() => closePanel());
-    v.moved = await ev(() => state.grid.ok(state.me.x, state.me.y));
+    await page.evaluate(i => move(i), id); await page.waitForFunction(i => state.id === i && !busy, id, { timeout: 8000 });
+    await ev(() => closePanel()); await wait(300);
+    const v = await ev(() => ({ type: state.f.type, exit: !document.getElementById('exitView').hidden, points: state.f.points.length, art: images[state.id]?.width }));
     r.virtual[id] = v;
-    if (!mobile || id === 'light' || id === 'seodo') await shot('06-virtual-' + id);
-    assert(v.type === 'pier' && v.virtual && v.onPath && v.route && v.exitHidden && v.moved, id + ' ' + JSON.stringify(v));
+    if (!mobile || id === 'light' || id === 'seodo') await shot('06-view-' + id);
+    assert(v.type === 'lens' && v.exit && v.art === 1536, id + ' ' + JSON.stringify(v));
   }
   await ev(() => move('dokdo')); await until(() => state.id === 'dokdo' && !busy, 6000); await ev(() => closePanel()); await wait(300);
   // 원경 관찰(촛대바위) → 관찰 원, 왼쪽 위 ‘나가기’로 동도 부두
@@ -387,13 +389,14 @@ async function run(kind) {
   assert(r.v303.meet.every(m => m.ok), JSON.stringify(r.v303.meet));
   const off = await ev(() => { const a = state.animals.find(a => !state.grid.ok(a.x, a.y)); if (!a) return null; const [x, y] = meetSpot(a); state.me.x = x; state.me.y = y; return a.n; });
   if (off) { await wait(150); await page.keyboard.press('Space'); await wait(300); r.v303.meetSpace = await ev(() => panel.open && document.getElementById('heading').textContent); await ev(() => closePanel()); }
-  // v3.03 봉래폭포 왼쪽 돌계단 오르기
+  // v3.20 봉래폭포(1.8 칸 지도): 가장 먼 칸까지 모퉁이를 돌아 걸어가요
   await ev(() => move('bongnae')); await until(() => state.id === 'bongnae' && !busy, 6000); await ev(() => closePanel()); await wait(300);
-  r.v303.stairs = await ev(() => state.go(150, 840) > 0);
-  await until(() => Math.hypot(state.me.x - 150, state.me.y - 840) < 14, 15000).catch(() => {});
+  const far = await ev(() => { const g = state.grid, me = [state.me.x, state.me.y]; let best = null, n = -1; for (const k of g.cells) { const c = g.center(k), r = g.route(me, c).length; if (r > n) { n = r; best = c; } } return best; });
+  r.v303.stairs = await page.evaluate(([x, y]) => state.go(x, y) > 0, far);
+  await page.waitForFunction(([x, y]) => state.me.x === x && state.me.y === y, far, { timeout: 30000 }).catch(() => {});
   r.v303.stairsAt = await ev(() => [Math.round(state.me.x), Math.round(state.me.y)]);
   await shot('11-bongnae-stairs');
-  assert(r.v303.stairs && Math.hypot(r.v303.stairsAt[0] - 150, r.v303.stairsAt[1] - 840) < 16, JSON.stringify(r.v303.stairsAt));
+  assert(r.v303.stairs && r.v303.stairsAt[0] === far[0] && r.v303.stairsAt[1] === far[1], JSON.stringify([far, r.v303.stairsAt]));
   await ev(() => move('dokdo')); await until(() => state.id === 'dokdo' && !busy, 6000); await ev(() => closePanel()); await wait(300);
 
   // v3.11 관찰 화면: 탕건봉은 전체 모습부터 → 누른 곳 확대 → 전체 보기
@@ -416,7 +419,7 @@ async function run(kind) {
   await until(() => panel.open && /박물관의 옛 사진/.test(document.getElementById('heading').textContent), 6000).catch(() => {});
   r.saga.clue = await ev(() => panel.open && document.getElementById('heading').textContent);
   await shot('15-clue-card');
-  await ev(() => { activeCard?.fn(); }); await wait(200);
+  await ev(() => { if (activeCard) { activeCard.shown = 1e9; activeCard.fn(); } }); await wait(200);
   r.saga.count = await ev(() => clueCount());
   await ev(() => { story.clues = { granny: true, museum: true, fisher: true, empty: true, gaje: true }; closePanel(); move('light'); });
   await until(() => !!movie && movie.ch === 4, 15000).catch(() => {});
