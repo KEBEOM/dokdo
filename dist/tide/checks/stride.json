@@ -1,0 +1,18 @@
+{
+  "rooms": 26,
+  "sidePoses": 192,
+  "routes": 24,
+  "standing": [
+    {
+      "actor": 0,
+      "field": 97,
+      "room": 145
+    },
+    {
+      "actor": 1,
+      "field": 97,
+      "room": 145
+    }
+  ],
+  "mirrors": 96
+}

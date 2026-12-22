@@ -1,5 +1,12 @@
 # 독도 탐험대 v1.6 인계 지침
 
+## v3.21 · 1.9.1 실내 비율과 옆걸음
+
+- 실내·여객선 26곳: data/fields-tile.json과 media/map·thumb를 1.9.1 실행판에서 꺼낸 새 실내 그림·칸(64칸)·문·NPC·hits·glass로 바꿨다. 지점 순서와 목적지는 그대로.
+- game.js: actorHeight는 실내 192(두 학생 정면 키 145), 야외 128(97). figureScale, 실내 카메라, 유리창 밤빛(glass), 두 학생만 좌우 24단계 보행·Shift 달리기·멈출 때 85ms 모으기(studentWalk). NPC와 위아래 걸음은 그대로.
+- app.js: fields hits(건물·가구 그림 영역)를 누르면 그 지점으로 간다(roomSpot).
+- 시험: tools/stride-test.cjs(대원 시트만 불러 씀). art/side-motion은 참고용 시트라 게임에서 겹쳐 그리지 않는다.
+
 ## v3.20 · 독도 탐험대 1.8 항구 마을 이식 (현재 기준)
 
 - 지도: data/fields-tile.json(1.8 원본, 칸 이동 walk/tile/windows) → tools/port-fields.cjs가 우리 추가 지점(서도 물골 가는 계단·물골 서도 어업인 숙소)과 이름(서도 가는 작은 배)을 얹어 data/fields.json을 만든다. 모든 장면은 1536 × 1024(span 1). 예전 expand.cjs·grow-walk 파이프라인은 지웠다.

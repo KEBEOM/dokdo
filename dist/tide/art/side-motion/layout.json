@@ -1,0 +1,26 @@
+{
+  "frame": [
+    192,
+    192
+  ],
+  "pivot": [
+    96,
+    184
+  ],
+  "columns": 8,
+  "rows": 6,
+  "framesPerCycle": 24,
+  "order": "row-major",
+  "firstFrame": {
+    "left": 0,
+    "right": 24
+  },
+  "source": "game.js studentWalk",
+  "composite": {
+    "girlCut": 103,
+    "boyCut": 111,
+    "widthFactor": 1.045,
+    "headFactor": 0.515,
+    "lowerFactor": 0.32
+  }
+}

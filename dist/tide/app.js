@@ -96,6 +96,11 @@ function npcAt(x,y){
 }
 // v3.20 칸 이동 장면은 칸 크기에 맞춰 ‘가까이’의 기준을 넓힌다(64칸 73, 128칸 102)
 function reach(){return state?.tile?Math.max(73,state.tile*.8):73}
+// v3.21 1.9.1: 건물·가구 그림 영역(fields hits)을 누르면 그 지점으로 간다
+function roomSpot(x,y){
+ const box=state.f.hits?.find(([i,a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h)
+ return box?box[0]:-1
+}
 function nearby(){
  const [i,d]=state.nearest()
  let person,limit=Math.min(state.tile?Math.max(99,state.tile*1.15):99,d)
@@ -652,7 +657,7 @@ async function setup(){
  const label=routeHit(state,e.clientX-b.left,e.clientY-b.top)
  if(label){canvas.title=label.name+(state.f.points[label.i][4]?' · 이동하기':' · 조사하기');canvas.style.cursor='pointer';return}
  canvas.style.cursor='crosshair'
- let p=state.gates.visible.find(p=>Math.hypot(x-p.x,y-p.y+13)<30);const npc=npcAt(x,y),animal=hitMonster(x,y);canvas.title=animal?facts(animal.n).name+(animal.partner?' · 말 걸기':' 관찰'):npc?DATA.names[npc.actor]+' · 대화':p?p.name:''
+ let p=state.gates.visible.find(p=>Math.hypot(x-p.x,y-p.y+13)<30)||(roomSpot(x,y)>=0?{name:state.f.points[roomSpot(x,y)][2]}:null);const npc=npcAt(x,y),animal=hitMonster(x,y);canvas.title=animal?facts(animal.n).name+(animal.partner?' · 말 걸기':' 관찰'):npc?DATA.names[npc.actor]+' · 대화':p?p.name:''
  return
  }let dx=e.clientX-touch[0],dy=e.clientY-touch[1],r=Math.hypot(dx,dy)
  if(r<8){axis=[0,0];return}touch[2]=true;axis=[dx/r,dy/r]}
@@ -660,7 +665,7 @@ async function setup(){
   if(touch&&!touch[2]&&!busy){
    let b=canvas.getBoundingClientRect(),[x,y]=unproject((e.clientX-b.left)/b.width*canvas.width,(e.clientY-b.top)/b.height*canvas.height)
    let a=state.gates.visible.map(({x:u,y:v,i})=>[i,Math.hypot((u-x)*state.f.width/state.f.height/1.5,v-y-12)]).sort((p,q)=>p[1]-q[1])[0]
-   const npc=npcAt(x,y),animal=hitMonster(x,y);if(animal?.partner)meetBuddy();else if(animal)observe(animal.n);else if(npc&&(a[1]>20||touch[3]==null))talk(npc);else if(touch[3]!=null)visit(touch[3]);else if(a[1]<30)visit(a[0]);else if(obsScene()&&(state.obsZoom||1)<=1)obsZoomTo(2.2,[x,y]);else {let p=state.grid.nearby(x,y);if(Math.hypot(x-p[0],y-p[1])<85)state.go(...p);else note(state.id==='dokdo'?'관람 구역은 동도 부두예요. 수첩에서 다른 곳도 관찰할 수 있어요.':'걸을 수 있는 길이나 표시를 눌러 주세요.')}
+   const npc=npcAt(x,y),animal=hitMonster(x,y);if(animal?.partner)meetBuddy();else if(animal)observe(animal.n);else if(npc&&(a[1]>20||touch[3]==null))talk(npc);else if(touch[3]!=null)visit(touch[3]);else if(a[1]<30)visit(a[0]);else if(roomSpot(x,y)>=0)visit(roomSpot(x,y));else if(obsScene()&&(state.obsZoom||1)<=1)obsZoomTo(2.2,[x,y]);else {let p=state.grid.nearby(x,y);if(Math.hypot(x-p[0],y-p[1])<85)state.go(...p);else note(state.id==='dokdo'?'관람 구역은 동도 부두예요. 수첩에서 다른 곳도 관찰할 수 있어요.':'걸을 수 있는 길이나 표시를 눌러 주세요.')}
   }halt()
  }
  canvas.onpointercancel=halt;canvas.onlostpointercapture=halt

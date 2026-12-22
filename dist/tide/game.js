@@ -2,7 +2,84 @@
 const hipLine=[141,144,165,159,157,156,156,170,157,157,157,161,165,155,170,156,168,158,157,156,170,165,154,161,155,152,153,154,151,157,153,165]
 const legs=['364267 367572','354364 e9a337','574138 543334','3275bb dc5040','ffdeb7 604335','37476c ffb431','30456c 593931','563731 643f31','39334c 352a3a','966745 583833','425572 263f57','744a31 603a29','317473 2c696a','71422c 60362a','593327 583327','344165 342a40','483041 5e3d33','fff1cd 36557b','fff1d9 505744','323653 e9586e','ffd6ac 402c38','4d4250 423040','795337 553438','33456a 262941','bda177 624131','ffc991 ef7e32','655e6c 352d3a','635d6b 39303c','353144 26212c','782033 62202a','393049 34303a','f2e2d7 b47435']
 const gaitCache=new Map()
-function sideFrame(sprite,i,d,phase){
+// Student walk: 24 poses, anchored original boots and a separate swinging sleeve.
+// All limb coordinates are in the 192px source sheet, oriented to the left.
+const studentParts=new WeakMap()
+function walkingParts(sheet,i){
+ if(studentParts.has(sheet))return studentParts.get(sheet)
+ const girl=i===0
+ function layer(){let c=document.createElement('canvas');c.width=c.height=192;return c}
+ function cut(path){
+  const cv=layer(),g=cv.getContext('2d')
+  g.beginPath();for(const [x,y]of path)g.lineTo(x,y);g.closePath();g.clip()
+  g.drawImage(sheet,0,192,192,192,0,0,192,192);return cv
+ }
+ const sleeve=girl?[[92,99],[97,92],[106,92],[111,95],[112,103],[118,106],[118,129],[114,132],[113,140],[95,142],[93,130],[90,125],[90,113],[88,111]]:
+ [[93,114],[97,106],[106,105],[111,109],[112,119],[114,122],[113,137],[110,139],[109,148],[88,148],[88,140],[91,136],[89,133],[89,120]]
+ const arm=cut(sleeve)
+ const torso=cut(girl?[[0,0],[192,0],[192,97],[109,97],[103,98],[99,103],[96,111],[95,134],[0,141]]:[[0,0],[192,0],[192,144],[109,144],[109,109],[95,110],[90,118],[88,137],[0,144]])
+ const g=torso.getContext('2d'),block=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}
+ if(girl){
+  block(91,101,20,36,'#23182b');block(90,104,18,29,'#edc6a0')
+  block(92,105,12,22,'#fff0cf');block(89,133,18,5,'#29192d')
+ }else{
+  block(90,114,21,29,'#25172e');block(90,113,17,25,'#b74622');block(90,115,13,21,'#f18123')
+  block(87,117,5,16,'#291931');block(88,121,14,7,'#382a42')
+ }
+ const shoe=cut(girl?[[75,154],[119,154],[119,184],[75,184]]:[[75,161],[119,161],[119,184],[75,184]])
+ const dim=(sprite)=>{const c=layer(),g=c.getContext('2d');g.drawImage(sprite,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#20193355';g.fillRect(0,0,192,192);return c}
+ const parts={arm,torso,shoe,rearBoot:dim(shoe),rearSleeve:dim(arm),frames:new Map()}
+ studentParts.set(sheet,parts);return parts
+}
+function studentWalk(sheet,i,d,phase,running=false,weight=1){
+ const q=walkingParts(sheet,i),girl=i===0
+ const k=((Math.round(phase*3)%24)+24)%24,key=k+(d===2?24:0)+(running?48:0)
+ if(weight===1&&q.frames.has(key))return q.frames.get(key)
+ const cv=document.createElement('canvas');cv.width=cv.height=192
+ const g=cv.getContext('2d');g.imageSmoothingEnabled=false
+ if(d===2){g.translate(192,0);g.scale(-1,1)}
+ const stride=running?38:32,t=k/24,angle=2*Math.PI*t,round=Math.round
+ const lift=round(weight*((running?7:5)*Math.sin(angle)**2-2)),dy=-lift
+ const hip=girl?134:140,armX=girl?100:101,armY=girl?102:114
+ function limb(src,px,py,x,y,rot){
+  g.save();g.translate(round(x),round(y));g.rotate(rot);g.drawImage(src,-px,-py);g.restore()
+ }
+ function sleeve(near){
+  const sway=(near?-1:1)*weight*(running?.68:.49)*Math.cos(angle-.1)
+  limb(near?q.arm:q.rearSleeve,armX,armY,near?armX:92,armY+dy+(near?0:-2),sway)
+ }
+ function leg(near){
+  const u=((k+(near?0:12))%24)/12,plant=u<=1,v=u-1
+  const run=running?1.32:1,bend=plant?0:Math.sin(v*Math.PI)
+  // Roll from heel to toe at the edges of the stance. The middle 10 ticks track world travel.
+  const reach=weight*stride*(plant?Math.max(-5/6,Math.min(5/6,2*u-1)):5/6*Math.cos(v*Math.PI)+.063*Math.sin(v*2*Math.PI))
+  const x=round(96+reach),floor=184-round(weight*run*bend*(12+4*Math.cos(v*Math.PI)))
+  const roll=plant?0:weight*run*bend*(-.50*Math.cos(v*Math.PI)-.04)
+  const bootTop=girl?154:161,ax=x+round(Math.sin(roll)*(184-bootTop-6)),ay=floor-(184-bootTop)+7
+  const hx=96+(near?2:-2),hy=hip+dy-6
+  const kx=round((hx+ax)/2-2-bend*weight*9),ky=round((hy+ay)/2-2*bend)
+  const ink='#241a31'
+  function seg(x1,y1,x2,y2,r,col){
+   g.fillStyle=col
+   const n=Math.max(Math.abs(x2-x1),Math.abs(y2-y1),1)
+   for(let j=0;j<=n;j+=1){
+    const x=round((x1+(x2-x1)*j/n)/2)*2,y=round((y1+(y2-y1)*j/n)/2)*2
+    g.fillRect(x-r,y-r+3,r*2,r*2-6)
+   }
+  }
+  for(let [r,color]of [[12,ink],[8,near?'#303558':'#292740'],[6,near?'#3d476d':'#2d324e']]){
+    seg(hx,hy,kx,ky,r,color);seg(kx,ky,ax,ay,r,color)
+  }
+  limb(near?q.shoe:q.rearBoot,girl?98:96,184,x,floor,roll)
+ }
+ sleeve(false);leg(false);leg(true)
+ limb(q.torso,96,hip,96,hip+dy,running?-.055*weight:0)
+ sleeve(true)
+ if(weight===1)q.frames.set(key,cv);return cv
+}
+
+function sideFrame(sprite,i,d,phase,running=false,weight=1){
+ if(i<2)return studentWalk(sprite,i,d,phase,running,weight)
  const key=i*16+(d-1)*8+phase
  if(gaitCache.has(key))return gaitCache.get(key)
  const cv=document.createElement('canvas');cv.width=cv.height=192
@@ -38,7 +115,9 @@ function depthScale(f,y){
  const [top,bottom,far,near]=f.depth
  return far+(near-far)*Math.min(1,Math.max(0,(y-top)/(bottom-top)))
 }
-function actorHeight(f,y){return Math.round(f.size*depthScale(f,y))}
+// v3.21 1.9.1: 실내·여객선 26곳은 인물 기준 192(정면 키 145), 야외는 128(정면 키 97)
+function actorHeight(f,y){return f.type==='room'?192:Math.round(f.size*depthScale(f,y))}
+function figureScale(f,n){return f.type==='room'?(n===3?.91:1):n>1?.92:1}
 function followCamera(w,ww,hh,scale,t){
  const {f,me}=w,r=1.5*f.height/f.width
  const fit=Math.max(ww*r/f.worldW,hh/f.worldH)
@@ -61,7 +140,7 @@ function followCamera(w,ww,hh,scale,t){
  }
  const street=w.id==="market"||w.id==="stalls"
  const close=field?Math.max(fit*1.08,Math.min(hh*(street?.20:.222),ww*.243)/f.size,ww/(street?984:862))*Math.pow(f.span,-.51):fit*(f.type==='chart'?1.18:1.42)
- const normal=f.walk&&field?Math.max(fit*1.10,Math.min(hh/705,ww/670)):field?Math.max(fit*1.035,close*.85):close
+ const normal=f.walk&&f.type==='room'?Math.max(fit,Math.min(hh/882,ww/780)):f.walk&&field?Math.max(fit*1.10,Math.min(hh/705,ww/670)):field?Math.max(fit*1.035,close*.85):close
  const z=scale<1?fit+(normal-fit)*Math.max(0,scale):normal*scale,Z=z/r
  const targetX=Math.min(f.worldW*Z-ww,Math.max(0,me.x*Z-ww*.5))
  const targetY=Math.min(f.worldH*z-hh,Math.max(0,me.y*z-hh*(street&&ww>hh?.595:.51)-(field?actorHeight(f,me.y)*z*.43:0)))
@@ -88,7 +167,7 @@ function positionMap(c,w,img,cam){
  const h=bar+ih+pad,aw=Math.min(iw,Math.round(ih*f.width/f.height)),ah=Math.min(ih,Math.round(aw*f.height/f.width))
  const ox=Math.round((width-aw)/2),oy=bar+Math.floor((ih-ah)/2)
  const u=(me.x*cam.Z-cam.x)/px,v=(me.y*cam.z-cam.y)/px
- if(u<width+edge+34&&v<y+h+(f.size||100)*cam.z/px*.85&&v<H*.54)y=H-h-72
+ if(u<width+edge+34&&v<y+h+(actorHeight(f,f.at?.[1]||0)||100)*cam.z/px*.85&&v<H*.54)y=H-h-72
  c.save();c.scale(px,px);c.translate(x,y)
  tileBox(c,-2,-2,width+4,h+6,9,ink)
  tileBox(c,0,0,width,h,8,'#87e2db');tileBox(c,2,2,width-4,h-4,7,'#092e46')
@@ -355,7 +434,7 @@ function tileWorld(id,f,actor){
   }
   return path
  }
- const player=(n,x,y)=>({actor:n,x,y,d:0,gait:0,step:0,moving:false,leg:null,queue:[]})
+ const player=(n,x,y)=>({actor:n,x,y,d:0,gait:2,step:0,moving:false,leg:null,queue:[]})
  let me=player(actor,...f.at)
  let people=f.npcs.map(([n,x,y,u,v],i)=>({...player(n,x,y),ends:u?[[u,v],[x,y]]:null,target:0,wait:i*.62+1}))
  let callback=null,buffer=null,auto=false
@@ -374,11 +453,17 @@ function tileWorld(id,f,actor){
   let [u,v]=p.leg,dx=u-p.x,dy=v-p.y,d=Math.abs(dx)+Math.abs(dy)
   if(dx&&dy)throw Error('Diagonal step in '+id)
   let step=Math.min(d,speed*dt)
-  p.d=face(dx,dy);p.moving=true;p.step+=step*2/s;p.gait=(p.gait+step*4/s)%8
+  if(p.actor<2&&dx){if(!p.moving||p.d!==face(dx,dy))p.gait=2;p.settle=.085}else p.settle=0
+  p.d=face(dx,dy);p.moving=true;p.step+=step*2/s;p.running=speed>(s===64?300:215)
+  if(p.actor<2&&dx){
+   const stride=(p.running?152:128)*Math.round(actorHeight(f)*1.045)/192
+   p.gait=(p.gait+step*8/stride)%8
+  }else p.gait=(p.gait+step*4/s)%8
   if(step>=d){p.x=u;p.y=v;p.leg=null}
   else{p.x+=Math.sign(dx)*step;p.y+=Math.sign(dy)*step}
  }
  function tick(dt,dx=0,dy=0,fast=false){
+  if(me.settle>0&&!me.leg)me.settle=Math.max(0,me.settle-dt)
   if((dx||dy)&&auto)cancel()
   if(!me.leg){
    if(me.queue.length)me.leg=me.queue.shift()
@@ -472,7 +557,30 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
  if(w.dark){
    const tint=f.type==='room'&&id!=='deck'?'#33275454':f.type==='dive'?'#09225172':f.type==='chart'?'#17375133':'#12245b86'
    ctx.fillStyle=tint;ctx.fillRect(0,0,1536,1024)
-   if(images[id]&&images[id].width&&(f.windows||['dodong','jeodong','lane','sadong','hyeonpo','namyang','chusan','market','school','museum','terminal','bed','hall','classroom','home','cabin','light','seodo','taehalight','guard','breakwater'].includes(id))){
+   if(f.type==='room'&&f.glass?.length){
+    if(!w.glow&&typeof document!=='undefined'){
+     try{
+      const c=document.createElement('canvas');c.width=1536;c.height=1024
+      const a=c.getContext('2d')
+      for(let [x,y,b,h] of f.glass){
+       x=Math.round(x);b=Math.round(b);a.drawImage(images[id],x,y,b,h,x,y,b,h)
+       let im=a.getImageData(x,y,b,h),p=im.data
+       for(let i=0;i<p.length;i+=4){
+        let r=p[i],g=p[i+1],bl=p[i+2]
+        const dx=(i/4%b-b/2)/b,dy=(Math.floor(i/4/b)-78)/Math.min(152,b)
+        const glass=b<=160?dx*dx+dy*dy<.112:Math.abs(dx)<.34&&Math.abs(dy)<.36
+        if(glass&&(bl>134&&bl>r+24&&g>90||r>221&&g>226&&bl>221)){
+          p[i]=24;p[i+1]=43+Math.floor((bl-134)*.25);p[i+2]=84+Math.floor((g-90)*.32)
+        }else p[i+3]=0
+       }
+       a.putImageData(im,x,y)
+      }
+      w.glow=c
+     }catch{}
+    }
+    if(w.glow)ctx.drawImage(w.glow,0,0)
+   }
+   if(f.type!=='room'&&images[id]&&images[id].width&&(f.windows||['dodong','jeodong','lane','sadong','hyeonpo','namyang','chusan','market','school','museum','terminal','bed','hall','classroom','home','cabin','light','seodo','taehalight','guard','breakwater'].includes(id))){
     if(!w.glow&&typeof document!=='undefined'){
      let s=document.createElement('canvas');s.width=images[id].width;s.height=images[id].height
      let a=s.getContext('2d');a.drawImage(images[id],0,0,s.width,s.height)
@@ -565,16 +673,17 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
  let group=(scope||w.empty)?[]:[...w.people.filter(p=>p.actor!==me.actor),me].sort((a,b)=>a.y-b.y)
  for(let p of group){
   let isMe=p===me
-  let a=Math.round(p.x),b=Math.round(p.y),s=f.walk?Math.round(actorHeight(f,b)*(p.actor>1?.92:1)):actorHeight(f,b)
+  let a=Math.round(p.x),b=Math.round(p.y),s=f.walk?Math.round(actorHeight(f,b)*figureScale(f,p.actor)):actorHeight(f,b)
   let col=p.moving?[1,0,2,0][Math.floor(p.step)%4]:0
   ctx.save()
-  ctx.translate(a,b);ctx.scale(r,1);ctx.translate(-a,-b);if(!isMe&&Math.abs(p.x-me.x)<s*.45*r&&Math.abs(p.y-me.y)<s*.68)ctx.globalAlpha=.13
+  ctx.translate(a,b);ctx.scale(r,1);ctx.translate(-a,-b);if(!isMe&&Math.abs(p.x-me.x)<(f.walk?Math.min(s*.45,56):s*.45)*r&&Math.abs(p.y-me.y)<(f.walk?s*.61:s*.68))ctx.globalAlpha=.13
   ctx.fillStyle='rgba(34,28,53,.28)';ctx.beginPath();ctx.ellipse(a+3,b-3,s*.213,s*.057,0,0,7);ctx.fill()
   if(f.walk){
    // v3.20 독도 탐험대 1.8: 머리·몸 비율과 발 기준점(칸 가운데에 발)
    ctx.imageSmoothingEnabled=s*z<184;ctx.imageSmoothingQuality='high'
-   const side=p.moving&&(p.d===1||p.d===2)
-   const sheet=images['c'+p.actor],source=side?sideFrame(sheet,p.actor,p.d,Math.floor(p.gait||0)):sheet
+   const easing=isMe&&!p.moving&&p.settle>0
+   const side=(p.moving||easing)&&(p.d===1||p.d===2)
+   const sheet=images['c'+p.actor],source=side?sideFrame(sheet,p.actor,p.d,p.actor<2?p.gait||0:Math.floor(p.gait||0),p.running,easing?p.settle/.085:1):sheet
    const cx=side?0:col*192,cy=side?0:p.d*192
    const width=Math.round(s*1.045),boot=Math.round(s*.32),top=Math.round(s*.515)
    const cut=p.actor<2?103:111
