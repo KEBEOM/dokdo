@@ -1,0 +1,30 @@
+{
+  "frame": [
+    192,
+    192
+  ],
+  "pivot": [
+    96,
+    184
+  ],
+  "directions": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "walk": [
+    0,
+    1,
+    0,
+    2
+  ],
+  "columns": 4,
+  "rows": 4,
+  "gameColumns": [
+    "idle",
+    "step-a",
+    "step-b"
+  ],
+  "artistsNote": "The reference strip duplicates idle. The game sheet stores it once."
+}

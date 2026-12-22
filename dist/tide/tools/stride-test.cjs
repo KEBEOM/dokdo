@@ -1,48 +1,64 @@
-// v3.21 1.9.1 옆걸음 시험(우리 판): 대원 시트만 불러 쓴다
+// v3.22 1.9.2 두 학생 걸음 시험(우리 판): 대원 시트만 불러 쓴다
 const fs=require('fs'),assert=require('node:assert/strict'),{createCanvas,loadImage}=require('@napi-rs/canvas'),F=require('../data/fields.json')
 const images={}
 async function init(){for(const i of [0,1])images['c'+i]=await loadImage('media/actors/'+i+'.webp')}
-const {world,sideFrame,actorHeight,figureScale}=new Function('document',fs.readFileSync('game.js','utf8')+';return {world,sideFrame,actorHeight,figureScale}')({createElement:()=>createCanvas(192,192)})
-const report={rooms:0,sidePoses:0,routes:0,standing:[],mirrors:0}
-function height(n,s){
- const c=createCanvas(256,256),g=c.getContext('2d'),w=Math.round(s*1.045),boot=Math.round(s*.32),top=Math.round(s*.515),cut=n<2?103:111
- const im=images['c'+n];g.drawImage(im,0,0,192,cut,0,240-boot-top,w,top);g.drawImage(im,0,cut,192,184-cut,0,240-boot,w,boot)
- let v=g.getImageData(0,0,256,256).data,first=256,last=0
- for(let j=3;j<v.length;j+=4)if(v[j]>120){first=Math.min(first,j>>10);last=Math.max(last,j>>10)}
- return last-first+1
+const {world,studentFrame,studentWidth}=new Function(fs.readFileSync('game.js','utf8')+';return {world,studentFrame,studentWidth}')()
+const report={sheets:0,frames:0,routes:0,shortTaps:0,sizes:[],steps:0}
+function measure(i,d,col,s){
+ const w=studentWidth(i,s),h=Math.round(w*184/192),c=createCanvas(w,h),g=c.getContext('2d')
+ g.imageSmoothingEnabled=false
+ g.drawImage(images['c'+i],col*192,d*192,192,184,0,0,w,h)
+ const a=g.getImageData(0,0,w,h).data
+ let top=h,last=0,left=w,right=0
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const p=4*(y*w+x)
+  if(!a[p+3])continue
+  assert(a[p+3]===255)
+  assert(!(a[p]>170&&a[p+1]<56&&a[p+2]>170))
+  top=Math.min(top,y);last=Math.max(last,y)
+  if(y>h*.87){left=Math.min(left,x);right=Math.max(right,x)}
+ }
+ assert(last>=h-2)
+ return {height:last-top+1,feet:right-left+1}
 }
 ;(async()=>{
  await init([])
- for(let f of Object.values(F))if(f.walk){
-  assert.equal(actorHeight(f),f.type==='room'?192:128)
-  if(f.type==='room')report.rooms++
- }
  for(let i=0;i<2;i++){
-  let im=images['c'+i]
-  report.standing.push({actor:i,field:height(i,128),room:height(i,192)})
-  for(let fast of [false,true])for(let k=0;k<24;k++){
-   let pair=[]
-   for(let d of [1,2]){
-    let p=sideFrame(im,i,d,k/3,fast).getContext('2d').getImageData(0,0,192,192).data
-    const sole=[];for(let x=0;x<192;x++)if(p[4*(183*192+x)+3]>127)sole.push(x)
-    assert(sole.length>=14);assert(sole[0]>25&&sole.at(-1)<166)
-    pair.push(sole);report.sidePoses++
+  for(let size of [128,192]){
+   const set=[]
+   for(let d=0;d<4;d++){
+    const frames=[0,1,2].map(k=>measure(i,d,k,size))
+    assert(Math.max(...frames.map(x=>x.height))-Math.min(...frames.map(x=>x.height))<=3)
+    if(d===1||d===2)assert(frames.every(p=>p.feet<=size*.32))
+    set.push(frames)
    }
-   assert(Math.abs(pair[0][0]+pair[1].at(-1)-191)<=1);report.mirrors++
+   report.sizes.push({actor:i,size,standing:set[0][0].height,side:set[1]})
   }
-  for(const [id,y,a,b] of [['home',7,5,18],['dodong',7,4,19],['classroom',12,5,18]])for(let d of [-1,1])for(let fast of [false,true]){
-   const w=world(id,F[id],i)
-   Object.assign(w.me,{x:(d===1?a:b)*64+32,y:y*64+32})
-   const end=(d===1?b:a)*64+32
-   w.go(end,w.me.y)
-   for(let j=0;j<600;j++){
-    const x=w.me.x;w.tick(1/90,0,0,fast)
-    assert((w.me.x-x)*d>=0);assert.equal(w.me.y,y*64+32)
-    assert(w.grid.ok(w.me.x,w.me.y))
+  report.sheets++;report.frames+=12
+  for(const id of ['home','dodong','classroom','dokdo'])for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]])for(let fast of [false,true]){
+   const f=F[id],w=world(id,f,i),s=f.tile,me=w.me
+   const [x,y]=w.grid.cells.map(k=>w.grid.center(k)).find(([x,y])=>[1,2,3,4].every(j=>w.grid.ok(x+dx*j*s,y+dy*j*s)))
+   Object.assign(me,{x,y})
+   const frames=[0]
+   function tick(){
+    w.tick(1/90,0,0,fast)
+    const k=studentFrame(me)
+    if(k!==frames.at(-1))frames.push(k)
+    assert(w.grid.ok(me.x,me.y))
    }
-   assert.equal(w.me.x,end);assert(!w.me.moving&&!w.me.settle)
-   report.routes++
+   for(let j=1;j<=2;j++){
+    w.steer(dx,dy)
+    for(let k=0;k<35;k++)tick()
+    assert.equal(me.x,x+dx*j*s);assert.equal(me.y,y+dy*j*s)
+    assert(!me.moving);assert.equal(studentFrame(me),0);report.shortTaps++
+   }
+   w.go(x+dx*4*s,y+dy*4*s)
+   for(let k=0;k<75;k++)tick()
+   assert.equal(me.x,x+dx*4*s);assert.equal(me.y,y+dy*4*s)
+   assert.deepEqual(frames,[0,1,0,2,0,1,0,2,0])
+   report.steps+=4;report.routes++
   }
  }
- console.log(report);fs.writeFileSync('checks/stride.json',JSON.stringify(report,null,2))
+ fs.writeFileSync('checks/stride.json',JSON.stringify(report,null,2))
+ console.log('Student walk',report.routes,'routes',report.steps,'steps')
 })()

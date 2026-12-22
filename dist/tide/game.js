@@ -2,84 +2,24 @@
 const hipLine=[141,144,165,159,157,156,156,170,157,157,157,161,165,155,170,156,168,158,157,156,170,165,154,161,155,152,153,154,151,157,153,165]
 const legs=['364267 367572','354364 e9a337','574138 543334','3275bb dc5040','ffdeb7 604335','37476c ffb431','30456c 593931','563731 643f31','39334c 352a3a','966745 583833','425572 263f57','744a31 603a29','317473 2c696a','71422c 60362a','593327 583327','344165 342a40','483041 5e3d33','fff1cd 36557b','fff1d9 505744','323653 e9586e','ffd6ac 402c38','4d4250 423040','795337 553438','33456a 262941','bda177 624131','ffc991 ef7e32','655e6c 352d3a','635d6b 39303c','353144 26212c','782033 62202a','393049 34303a','f2e2d7 b47435']
 const gaitCache=new Map()
-// Student walk: 24 poses, anchored original boots and a separate swinging sleeve.
-// All limb coordinates are in the 192px source sheet, oriented to the left.
-const studentParts=new WeakMap()
-function walkingParts(sheet,i){
- if(studentParts.has(sheet))return studentParts.get(sheet)
- const girl=i===0
- function layer(){let c=document.createElement('canvas');c.width=c.height=192;return c}
- function cut(path){
-  const cv=layer(),g=cv.getContext('2d')
-  g.beginPath();for(const [x,y]of path)g.lineTo(x,y);g.closePath();g.clip()
-  g.drawImage(sheet,0,192,192,192,0,0,192,192);return cv
- }
- const sleeve=girl?[[92,99],[97,92],[106,92],[111,95],[112,103],[118,106],[118,129],[114,132],[113,140],[95,142],[93,130],[90,125],[90,113],[88,111]]:
- [[93,114],[97,106],[106,105],[111,109],[112,119],[114,122],[113,137],[110,139],[109,148],[88,148],[88,140],[91,136],[89,133],[89,120]]
- const arm=cut(sleeve)
- const torso=cut(girl?[[0,0],[192,0],[192,97],[109,97],[103,98],[99,103],[96,111],[95,134],[0,141]]:[[0,0],[192,0],[192,144],[109,144],[109,109],[95,110],[90,118],[88,137],[0,144]])
- const g=torso.getContext('2d'),block=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}
- if(girl){
-  block(91,101,20,36,'#23182b');block(90,104,18,29,'#edc6a0')
-  block(92,105,12,22,'#fff0cf');block(89,133,18,5,'#29192d')
- }else{
-  block(90,114,21,29,'#25172e');block(90,113,17,25,'#b74622');block(90,115,13,21,'#f18123')
-  block(87,117,5,16,'#291931');block(88,121,14,7,'#382a42')
- }
- const shoe=cut(girl?[[75,154],[119,154],[119,184],[75,184]]:[[75,161],[119,161],[119,184],[75,184]])
- const dim=(sprite)=>{const c=layer(),g=c.getContext('2d');g.drawImage(sprite,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#20193355';g.fillRect(0,0,192,192);return c}
- const parts={arm,torso,shoe,rearBoot:dim(shoe),rearSleeve:dim(arm),frames:new Map()}
- studentParts.set(sheet,parts);return parts
+// 두 학생은 한 칸마다 한 발을 내디딘다. 걷기와 달리기는 같은 세 자세를 쓴다.
+function studentFrame(p){
+ if(!p.moving||!p.leg)return 0
+ const progress=p.progress||0
+ return progress>=.25&&progress<.75?1+(p.foot&1):0
 }
-function studentWalk(sheet,i,d,phase,running=false,weight=1){
- const q=walkingParts(sheet,i),girl=i===0
- const k=((Math.round(phase*3)%24)+24)%24,key=k+(d===2?24:0)+(running?48:0)
- if(weight===1&&q.frames.has(key))return q.frames.get(key)
- const cv=document.createElement('canvas');cv.width=cv.height=192
- const g=cv.getContext('2d');g.imageSmoothingEnabled=false
- if(d===2){g.translate(192,0);g.scale(-1,1)}
- const stride=running?38:32,t=k/24,angle=2*Math.PI*t,round=Math.round
- const lift=round(weight*((running?7:5)*Math.sin(angle)**2-2)),dy=-lift
- const hip=girl?134:140,armX=girl?100:101,armY=girl?102:114
- function limb(src,px,py,x,y,rot){
-  g.save();g.translate(round(x),round(y));g.rotate(rot);g.drawImage(src,-px,-py);g.restore()
- }
- function sleeve(near){
-  const sway=(near?-1:1)*weight*(running?.68:.49)*Math.cos(angle-.1)
-  limb(near?q.arm:q.rearSleeve,armX,armY,near?armX:92,armY+dy+(near?0:-2),sway)
- }
- function leg(near){
-  const u=((k+(near?0:12))%24)/12,plant=u<=1,v=u-1
-  const run=running?1.32:1,bend=plant?0:Math.sin(v*Math.PI)
-  // Roll from heel to toe at the edges of the stance. The middle 10 ticks track world travel.
-  const reach=weight*stride*(plant?Math.max(-5/6,Math.min(5/6,2*u-1)):5/6*Math.cos(v*Math.PI)+.063*Math.sin(v*2*Math.PI))
-  const x=round(96+reach),floor=184-round(weight*run*bend*(12+4*Math.cos(v*Math.PI)))
-  const roll=plant?0:weight*run*bend*(-.50*Math.cos(v*Math.PI)-.04)
-  const bootTop=girl?154:161,ax=x+round(Math.sin(roll)*(184-bootTop-6)),ay=floor-(184-bootTop)+7
-  const hx=96+(near?2:-2),hy=hip+dy-6
-  const kx=round((hx+ax)/2-2-bend*weight*9),ky=round((hy+ay)/2-2*bend)
-  const ink='#241a31'
-  function seg(x1,y1,x2,y2,r,col){
-   g.fillStyle=col
-   const n=Math.max(Math.abs(x2-x1),Math.abs(y2-y1),1)
-   for(let j=0;j<=n;j+=1){
-    const x=round((x1+(x2-x1)*j/n)/2)*2,y=round((y1+(y2-y1)*j/n)/2)*2
-    g.fillRect(x-r,y-r+3,r*2,r*2-6)
-   }
-  }
-  for(let [r,color]of [[12,ink],[8,near?'#303558':'#292740'],[6,near?'#3d476d':'#2d324e']]){
-    seg(hx,hy,kx,ky,r,color);seg(kx,ky,ax,ay,r,color)
-  }
-  limb(near?q.shoe:q.rearBoot,girl?98:96,184,x,floor,roll)
- }
- sleeve(false);leg(false);leg(true)
- limb(q.torso,96,hip,96,hip+dy,running?-.055*weight:0)
- sleeve(true)
- if(weight===1)q.frames.set(key,cv);return cv
+function studentWidth(n,size){return Math.round(size*(n===0?.86:.835))}
+// v3.22 1.9.2: 학생 둘은 전신 한 장(아래·왼·오른·위 × 정지·걸음 A·걸음 B). 도착 카드·첫인사처럼
+// 걷는 그림을 따로 쓰는 곳에는 같은 시트의 걸음 칸을 그대로 잘라 준다(다리를 새로 그리지 않음).
+const studentCells=new WeakMap()
+function studentCell(sheet,d,col){
+ let m=studentCells.get(sheet);if(!m)studentCells.set(sheet,m=new Map())
+ const key=d*3+col;if(m.has(key))return m.get(key)
+ const c=document.createElement('canvas');c.width=c.height=192
+ c.getContext('2d').drawImage(sheet,col*192,d*192,192,192,0,0,192,192);m.set(key,c);return c
 }
-
-function sideFrame(sprite,i,d,phase,running=false,weight=1){
- if(i<2)return studentWalk(sprite,i,d,phase,running,weight)
+function sideFrame(sprite,i,d,phase){
+ if(i<2)return studentCell(sprite,d,[1,0,2,0][((Math.floor(phase/2)%4)+4)%4])
  const key=i*16+(d-1)*8+phase
  if(gaitCache.has(key))return gaitCache.get(key)
  const cv=document.createElement('canvas');cv.width=cv.height=192
@@ -434,7 +374,7 @@ function tileWorld(id,f,actor){
   }
   return path
  }
- const player=(n,x,y)=>({actor:n,x,y,d:0,gait:2,step:0,moving:false,leg:null,queue:[]})
+ const player=(n,x,y)=>({actor:n,x,y,d:0,gait:0,step:0,foot:0,progress:0,moving:false,leg:null,queue:[]})
  let me=player(actor,...f.at)
  let people=f.npcs.map(([n,x,y,u,v],i)=>({...player(n,x,y),ends:u?[[u,v],[x,y]]:null,target:0,wait:i*.62+1}))
  let callback=null,buffer=null,auto=false
@@ -453,17 +393,17 @@ function tileWorld(id,f,actor){
   let [u,v]=p.leg,dx=u-p.x,dy=v-p.y,d=Math.abs(dx)+Math.abs(dy)
   if(dx&&dy)throw Error('Diagonal step in '+id)
   let step=Math.min(d,speed*dt)
-  if(p.actor<2&&dx){if(!p.moving||p.d!==face(dx,dy))p.gait=2;p.settle=.085}else p.settle=0
-  p.d=face(dx,dy);p.moving=true;p.step+=step*2/s;p.running=speed>(s===64?300:215)
-  if(p.actor<2&&dx){
-   const stride=(p.running?152:128)*Math.round(actorHeight(f)*1.045)/192
-   p.gait=(p.gait+step*8/stride)%8
-  }else p.gait=(p.gait+step*4/s)%8
-  if(step>=d){p.x=u;p.y=v;p.leg=null}
+  p.d=face(dx,dy);p.moving=true;p.running=speed>(s===64?300:215)
+  if(p.actor<2){
+   p.progress=Math.max(0,Math.min(1,1-(d-step)/s))
+  }else{p.step+=step*2/s;p.gait=(p.gait+step*4/s)%8}
+  if(step>=d){
+   p.x=u;p.y=v;p.leg=null
+   if(p.actor<2){p.foot^=1;p.progress=0}
+  }
   else{p.x+=Math.sign(dx)*step;p.y+=Math.sign(dy)*step}
  }
  function tick(dt,dx=0,dy=0,fast=false){
-  if(me.settle>0&&!me.leg)me.settle=Math.max(0,me.settle-dt)
   if((dx||dy)&&auto)cancel()
   if(!me.leg){
    if(me.queue.length)me.leg=me.queue.shift()
@@ -674,21 +614,27 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
  for(let p of group){
   let isMe=p===me
   let a=Math.round(p.x),b=Math.round(p.y),s=f.walk?Math.round(actorHeight(f,b)*figureScale(f,p.actor)):actorHeight(f,b)
-  let col=p.moving?[1,0,2,0][Math.floor(p.step)%4]:0
+  let col=f.walk&&p.actor<2?studentFrame(p):p.moving?[1,0,2,0][Math.floor(p.step)%4]:0
   ctx.save()
   ctx.translate(a,b);ctx.scale(r,1);ctx.translate(-a,-b);if(!isMe&&Math.abs(p.x-me.x)<(f.walk?Math.min(s*.45,56):s*.45)*r&&Math.abs(p.y-me.y)<(f.walk?s*.61:s*.68))ctx.globalAlpha=.13
   ctx.fillStyle='rgba(34,28,53,.28)';ctx.beginPath();ctx.ellipse(a+3,b-3,s*.213,s*.057,0,0,7);ctx.fill()
   if(f.walk){
    // v3.20 독도 탐험대 1.8: 머리·몸 비율과 발 기준점(칸 가운데에 발)
    ctx.imageSmoothingEnabled=s*z<184;ctx.imageSmoothingQuality='high'
-   const easing=isMe&&!p.moving&&p.settle>0
-   const side=(p.moving||easing)&&(p.d===1||p.d===2)
-   const sheet=images['c'+p.actor],source=side?sideFrame(sheet,p.actor,p.d,p.actor<2?p.gait||0:Math.floor(p.gait||0),p.running,easing?p.settle/.085:1):sheet
-   const cx=side?0:col*192,cy=side?0:p.d*192
-   const width=Math.round(s*1.045),boot=Math.round(s*.32),top=Math.round(s*.515)
-   const cut=p.actor<2?103:111
-   ctx.drawImage(source,cx,cy,192,cut,a-Math.round(width/2),b-boot-top,width,top)
-   ctx.drawImage(source,cx,cy+cut,192,184-cut,a-Math.round(width/2),b-boot,width,boot)
+   const sheet=images['c'+p.actor]
+   if(p.actor<2){
+    // v3.22 1.9.2: 학생은 전신 한 장을 그대로(칸 중간 절반에서만 발을 내밀고, 다음 칸은 반대 발)
+    const width=studentWidth(p.actor,s),height=Math.round(width*184/192)
+    ctx.imageSmoothingEnabled=width*z<96
+    ctx.drawImage(sheet,col*192,p.d*192,192,184,a-Math.round(width/2),b-height,width,height)
+   }else{
+    const side=p.moving&&(p.d===1||p.d===2)
+    const source=side?sideFrame(sheet,p.actor,p.d,Math.floor(p.gait||0)):sheet
+    const cx=side?0:col*192,cy=side?0:p.d*192
+    const width=Math.round(s*1.045),boot=Math.round(s*.32),top=Math.round(s*.515)
+    ctx.drawImage(source,cx,cy,192,111,a-Math.round(width/2),b-boot-top,width,top)
+    ctx.drawImage(source,cx,cy+111,192,73,a-Math.round(width/2),b-boot,width,boot)
+   }
   }else if(p.moving&&(p.d===1||p.d===2)){
    const pose=sideFrame(images['c'+p.actor],p.actor,p.d,Math.floor(p.gait||0))
    ctx.drawImage(pose,a-s/2,b-Math.round(184*s/192),s,s)

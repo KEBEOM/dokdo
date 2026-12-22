@@ -267,5 +267,31 @@
     "renderer": "game.js / sideFrame",
     "phases": 8,
     "unit": "distance"
+  },
+  "students": {
+    "actors": [
+      0,
+      1
+    ],
+    "sequence": [
+      0,
+      1,
+      0,
+      2
+    ],
+    "pivot": [
+      96,
+      184
+    ],
+    "cadence": "one step per tile",
+    "distanceFractions": [
+      0.25,
+      0.75
+    ],
+    "sheetColumns": [
+      "idle",
+      "step-a",
+      "step-b"
+    ]
   }
 }

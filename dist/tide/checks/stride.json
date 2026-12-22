@@ -1,18 +1,85 @@
 {
-  "rooms": 26,
-  "sidePoses": 192,
-  "routes": 24,
-  "standing": [
+  "sheets": 2,
+  "frames": 24,
+  "routes": 64,
+  "shortTaps": 128,
+  "sizes": [
     {
       "actor": 0,
-      "field": 97,
-      "room": 145
+      "size": 128,
+      "standing": 96,
+      "side": [
+        {
+          "height": 96,
+          "feet": 21
+        },
+        {
+          "height": 97,
+          "feet": 31
+        },
+        {
+          "height": 97,
+          "feet": 35
+        }
+      ]
+    },
+    {
+      "actor": 0,
+      "size": 192,
+      "standing": 144,
+      "side": [
+        {
+          "height": 144,
+          "feet": 31
+        },
+        {
+          "height": 146,
+          "feet": 46
+        },
+        {
+          "height": 146,
+          "feet": 51
+        }
+      ]
     },
     {
       "actor": 1,
-      "field": 97,
-      "room": 145
+      "size": 128,
+      "standing": 97,
+      "side": [
+        {
+          "height": 97,
+          "feet": 22
+        },
+        {
+          "height": 99,
+          "feet": 30
+        },
+        {
+          "height": 99,
+          "feet": 31
+        }
+      ]
+    },
+    {
+      "actor": 1,
+      "size": 192,
+      "standing": 145,
+      "side": [
+        {
+          "height": 145,
+          "feet": 32
+        },
+        {
+          "height": 146,
+          "feet": 45
+        },
+        {
+          "height": 146,
+          "feet": 46
+        }
+      ]
     }
   ],
-  "mirrors": 96
+  "steps": 256
 }

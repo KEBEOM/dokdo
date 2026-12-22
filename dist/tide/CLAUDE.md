@@ -1,5 +1,12 @@
 # 독도 탐험대 v1.6 인계 지침
 
+## v3.22 · 1.9.2 두 학생 보행과 디자인
+
+- media/actors/0·1.webp를 1.9.2 새 시트로(아래·왼·오른·위 × 정지·걸음 A·걸음 B, 192 칸, 발 (96,184)). data/actors.json students 항목.
+- game.js: 1.9.1 studentWalk·walkingParts·동적 다리 그리기 제거. studentFrame(한 칸의 가운데 절반에서만 발, 다음 칸은 반대 발), studentWidth(여 .86·남 .835). Shift 달리기는 속도만 빨라진다. NPC는 예전 sideFrame.
+- sideFrame(학생)은 도착 카드·첫인사용으로 같은 시트의 걸음 칸을 그대로 잘라 준다.
+- 시험: tools/stride-test.cjs(1.9.2판), tools/poses.cjs. 참고 시트 art/field-steps(옛 art/side-motion 삭제).
+
 ## v3.21 · 1.9.1 실내 비율과 옆걸음
 
 - 실내·여객선 26곳: data/fields-tile.json과 media/map·thumb를 1.9.1 실행판에서 꺼낸 새 실내 그림·칸(64칸)·문·NPC·hits·glass로 바꿨다. 지점 순서와 목적지는 그대로.
