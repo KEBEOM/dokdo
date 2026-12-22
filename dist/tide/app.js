@@ -582,7 +582,7 @@ async function setup(){
  await setScene(id,'',Number.isFinite(x)?[x*FIELDS[id].span,y*FIELDS[id].span]:false);select(record.actor);restoreMoments(record)
  $('letterBtn').onclick=storyBook;updateLetter();$('studyBtn').onclick=()=>studyBook()
  $('ozIn').onclick=()=>obsZoomTo((state.obsZoom||1)*1.5);$('ozOut').onclick=()=>obsZoomTo((state.obsZoom||1)/1.5);$('ozAll').onclick=()=>obsZoomTo(1);canvas.addEventListener?.('wheel',e=>{if(!obsScene()||panel.open)return;e.preventDefault();obsZoomTo((state.obsZoom||1)*(e.deltaY<0?1.2:1/1.2))},{passive:false});
- $('acSkip').onclick=arrivalSkip;$('acPause').onclick=arrivalPause;$('goalChip').onclick=()=>guide(GOALS.find(g=>!goalDone(g)));$('goalList').onclick=goalBook;$('viewPhoto').onclick=()=>{const keep=viewing;scenery();viewing=keep};$('viewDone').onclick=endView;updateGoal(true)
+ $('acSkip').onclick=arrivalSkip;$('acPause').onclick=arrivalPause;$('goalChip').onclick=()=>$('goalBar').classList.contains('docked')?goalUndock():guide(GOALS.find(g=>!goalDone(g)));$('goalLater').onclick=goalLater;$('goalList').onclick=goalBook;$('viewPhoto').onclick=()=>{const keep=viewing;scenery();viewing=keep};$('viewDone').onclick=endView;updateGoal(true)
  $('snap').onclick=scenery;$('dex').onclick=()=>book(true);$('around').onclick=creatureList;$('quest').onclick=passport
  addEventListener('pagehide',remember);addEventListener('blur',remember)
  $('back').onclick=goBack;$('exitView').onclick=exitView

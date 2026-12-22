@@ -47,8 +47,8 @@ function guide(g){
 function guideButton(){
  const g=guiding?.g,c=$('content');if(!c)return null
  const all=[...c.querySelectorAll('button')].filter(b=>!b.disabled&&b.offsetParent&&b.id!=='closePanel')
- const want=g?.click&&all.find(b=>b.textContent.includes(g.click))
- if(want)return [want,'눌러서 '+g.click]
+ const want=hintButton(g,all)
+ if(want)return [want,'눌러서 '+want.textContent.trim().replace(/\s+/g,' ')]
  const go=activeCard?.go;if(go&&go.isConnected&&go.offsetParent)return [go,'여기를 눌러요']
  const main=all.find(b=>!b.classList.contains('plain'))||all[0]
  return main?[main,'여기를 눌러요']:null
@@ -70,3 +70,21 @@ function guideTick(){
 }
 // 필드의 대상(사람·우산몬·지점)을 노란 고리로
 function spotTarget(fn){if(state)state.spotTarget=fn}
+// v3.23 자동 형광펜: ‘데려다줘’를 누르지 않았어도, 지금 할 일에 필요한 단추가 창에 보이면 노란 표시로 알려 준다
+// (예: 사진을 찍은 관찰 카드에서 ‘인사하기’, 첫인사 창에서 다음 단추). 같은 화면에서는 한 번만 가리킨다.
+let hintSeen=''
+function hintButton(g,all){
+ const words=[].concat(g?.click||[])
+ if(!words.length)return null
+ return all.find(b=>words.includes('@'+b.dataset.guide))||all.find(b=>words.some(w=>w[0]!=='@'&&b.textContent.includes(w)))
+}
+function goalHint(g){
+ if(guiding||!panel.open||movie||arrival)return
+ const c=$('content');if(!c||typeof c.querySelectorAll!=='function')return
+ const all=[...c.querySelectorAll('button')].filter(b=>!b.disabled&&b.offsetParent&&b.id!=='closePanel')
+ const el=hintButton(g,all)
+ if(!el)return
+ const key=$('heading')?.textContent+'|'+el.textContent+'|'+c.childElementCount
+ if(key===hintSeen||el===spotEl)return
+ hintSeen=key;spotOn(el,'눌러서 '+el.textContent.trim().replace(/\s+/g,' '))
+}

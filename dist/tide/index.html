@@ -407,6 +407,19 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 
 .deckGrid.more{margin-top:9px;padding-top:9px;border-top:2px dashed #9ccfd9}
 .deckGrid.more button:before{color:#d6a136}
+
+/* v3.23 지금 할 일 ‘나중에 할래’와 미니맵 아래 접힌 표 */
+#goalLater{flex:none;align-self:stretch;padding:0 12px;border-radius:9px;border:2px solid #65c9c1;background:#f3fbf9;color:#0b3550;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}
+#goalLater:hover{background:#fff}
+#goalBar.docked{position:static;transform:none;width:220px;max-width:none;pointer-events:auto}
+#goalBar.docked #goalList,#goalBar.docked #goalLater{display:none}
+#goalBar.docked #goalChip{width:220px;min-height:0!important;padding:7px 10px!important;gap:8px;flex-direction:row!important}
+#goalBar.docked #goalChip .gTag,#goalBar.docked #goalChip .gTip,#goalBar.docked #goalChip .gGo{display:none}
+#goalBar.docked #goalChip .gText{min-width:0;flex:1 1 auto}
+#goalBar.docked #goalChip .gTitle{font-size:13px;line-height:1.3}
+#goalBar.docked #goalChip .gTitle:before{content:'🎯 '}
+#goalBar.docked #goalChip:after{content:'펼치기 ▸';flex:none;font-size:11px;font-weight:800;color:#0b6a7a;white-space:nowrap}
+@media (max-width:900px){#goalBar.docked,#goalBar.docked #goalChip{width:180px}#main #goalBar #goalLater{font-size:12px;padding:0 6px;white-space:normal;width:52px;line-height:1.25}}
 </style></head>
 <!-- Copyright &copy; 2019–2025 Lee Minseo (quiple@quiple.dev)
 
@@ -514,7 +527,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button id="localMap" aria-label="현재 위치 지도 확대"></button><button id="snap" title="여행 사진 찍기 (P)" aria-label="여행 사진 찍기"><svg width="24" height="21" viewBox="0 0 24 21" aria-hidden="true"><path fill="#fff4d5" d="M1 5h6V2h10v3h6v14H1z"/><circle fill="#062a4c" cx="12" cy="12" r="6"/><circle fill="#75dfda" cx="12" cy="12" r="3"/><path fill="#d36a31" d="M19 7h2v2h-2z"/></svg></button><button id="zoom" aria-expanded="false" aria-controls="distance">시야 조절</button>
 <div id="distance" hidden><div><label for="viewRange">시야 조절</label><button id="night">밤으로</button><button id="resetView">기본</button><button id="hideView" aria-label="시야 조절 닫기">×</button></div>
 <input type="range" id="viewRange" min="0" max="100" step="1" value="50" aria-label="왼쪽으로 밀면 넓게, 오른쪽으로 밀면 가깝게">
-<div><span>넓게</span><button id="lanes" title="G">이동 칸 보기</button><span>가깝게</span></div></div><div class="goalRow" id="goalBar"><button id="goalChip" title="누르면 그곳까지 데려다주고 노란 표시로 알려 줘요">🎯 지금 할 일</button><button id="goalList" title="목표 목록 (O)" aria-label="목표 목록">☰</button></div><div id="sideStack"><div id="obsZoom" hidden><button id="ozAll" title="그림 전체 보기">⤢ 전체 보기</button><button id="ozIn" aria-label="확대">＋</button><button id="ozOut" aria-label="축소">－</button></div><button id="exitView" hidden>← 나가기</button></div><div id="arrivalCard" hidden role="dialog" aria-label="이동 중"><div class="acArt"><img id="acImg" alt=""></div><div class="acText"><small id="acRegion"></small><b id="acTitle"></b><p id="acFact"></p><canvas id="acWalk" aria-hidden="true"></canvas><div class="acFoot"><span id="acState">불러오는 중…</span><div class="acBtns"><button id="acPause">잠시 멈춤 (P)</button><button id="acSkip">바로 가기 (Space)</button></div></div></div></div><div id="spot" hidden></div><div id="spotTip" hidden></div><div id="placeCard" hidden aria-live="polite"><small id="placeRegion"></small><b id="placeTitle"></b></div><div id="viewCap" hidden><b id="viewTitle"></b><p id="viewText"></p><div><button id="viewPhoto">📷 여행 사진</button><button id="viewDone">돌아가기</button></div></div><button id="hud" aria-label="탐험 메뉴" title="탐험 메뉴 (X)">메뉴</button><div id="toast" role="status"></div><div id="loading">바닷길을 여는 중…</div></div>
+<div><span>넓게</span><button id="lanes" title="G">이동 칸 보기</button><span>가깝게</span></div></div><div class="goalRow" id="goalBar"><button id="goalChip" title="누르면 그곳까지 데려다주고 노란 표시로 알려 줘요">🎯 지금 할 일</button><button id="goalLater" title="지금 할 일을 왼쪽 지도 아래로 접어 둬요">나중에 할래</button><button id="goalList" title="목표 목록 (O)" aria-label="목표 목록">☰</button></div><div id="sideStack"><div id="obsZoom" hidden><button id="ozAll" title="그림 전체 보기">⤢ 전체 보기</button><button id="ozIn" aria-label="확대">＋</button><button id="ozOut" aria-label="축소">－</button></div><button id="exitView" hidden>← 나가기</button></div><div id="arrivalCard" hidden role="dialog" aria-label="이동 중"><div class="acArt"><img id="acImg" alt=""></div><div class="acText"><small id="acRegion"></small><b id="acTitle"></b><p id="acFact"></p><canvas id="acWalk" aria-hidden="true"></canvas><div class="acFoot"><span id="acState">불러오는 중…</span><div class="acBtns"><button id="acPause">잠시 멈춤 (P)</button><button id="acSkip">바로 가기 (Space)</button></div></div></div></div><div id="spot" hidden></div><div id="spotTip" hidden></div><div id="placeCard" hidden aria-live="polite"><small id="placeRegion"></small><b id="placeTitle"></b></div><div id="viewCap" hidden><b id="viewTitle"></b><p id="viewText"></p><div><button id="viewPhoto">📷 여행 사진</button><button id="viewDone">돌아가기</button></div></div><button id="hud" aria-label="탐험 메뉴" title="탐험 메뉴 (X)">메뉴</button><div id="toast" role="status"></div><div id="loading">바닷길을 여는 중…</div></div>
 <footer><button id="pick"><canvas id="icon" width="96" height="96"></canvas><span id="who">여학생 대원</span> ▾</button><button id="guide">수첩</button><button id="letterBtn" title="하늘이의 편지 (L)">편지</button><button id="studyBtn" title="공부 수첩 (K)">공부</button><div class="keys"><span><b>방향키</b> 이동</span><span><b>Space</b> 대화·조사</span><span><i>➜</i> 이동</span><span><i>○</i> 조사</span></div>
 <button id="around"><svg width="22" height="19" viewBox="0 0 22 19" aria-hidden="true"><path fill="#ffd36b" d="M1 5h5V2h9v3h6v12H1z"/><circle cx="11" cy="11" r="5" fill="#0c3756"/><circle cx="11" cy="11" r="3" fill="#73e1d2"/></svg>우산몬 <b id="nearCount"></b></button><button id="use" class="accent">주변 살피기</button></footer></main>
 <dialog id="panel" aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><button class="close" id="close" aria-label="닫기">✕</button></div><div id="content"></div></dialog>
@@ -3408,7 +3421,7 @@ function meet(n){
   bar.replaceChildren()
   const yes=addAct(bar,[gesture,'같이 갈래?',old?'동행 바꾸기':'함께 출발'][step],()=>step<2?page(step+1):toggleBuddy(n),true)
   addAct(bar,step===2?'다음에 만나':'여기서 작별',leave)
-  yes.focus({preventScroll:true});paintGreeting(ep,images)
+  yes.dataset.guide='greet';yes.focus({preventScroll:true});paintGreeting(ep,images)
   if(sound&&step===1&&n===67)play('gull-call-a')
   else if(sound)score.sfx(step?'select':'talk')
  }
@@ -3798,8 +3811,8 @@ function meetBuddy(){const n=record.buddy;if(!n)return;if(humanForm(n))humanTalk
 const GOALS=[
  // v3.13 본편 「사라진 바위 위의 손님」 순서, 그다음은 자유 탐험
  {short:'편지를 열어 읽어요',t:'하늘이의 편지 읽기',hint:'도동항에서 하늘이의 편지를 읽어요. 지워진 그림 속 큰 동물의 비밀을 풀어요.',where:'dodong',done:()=>!!story.read,go:()=>goTo('dodong',()=>storyBook())},
- {animal:67,short:'괭이갈매기를 누르고 ‘사진 찍기’',t:'첫 우산몬 사진 찍기',hint:'도동항 부두의 괭이갈매기를 누르고 ‘사진 찍기’를 눌러요.',where:'dodong',done:()=>count(record.album)>=1,go:()=>goTo('dodong',()=>walkAnimal(67))},
- {animal:67,short:'갈매기를 눌러 ‘인사하기’',t:'우산몬과 인사하고 함께 걷기',hint:'사진을 찍은 뒤 ‘인사하기’ → ‘같이 갈래?’ → ‘함께 출발’.',where:'dodong',done:()=>!!record.buddy||Object.keys(record.friends||{}).length>0,go:()=>goTo('dodong',()=>walkAnimal(67))},
+ {animal:67,click:['사진 찍기'],short:'괭이갈매기를 누르고 ‘사진 찍기’',t:'첫 우산몬 사진 찍기',hint:'도동항 부두의 괭이갈매기를 누르고 ‘사진 찍기’를 눌러요.',where:'dodong',done:()=>count(record.album)>=1,go:()=>goTo('dodong',()=>walkAnimal(67))},
+ {animal:67,click:['인사하기','@greet'],short:'갈매기를 눌러 ‘인사하기’',t:'우산몬과 인사하고 함께 걷기',hint:'사진을 찍은 뒤 ‘인사하기’ → ‘같이 갈래?’ → ‘함께 출발’.',where:'dodong',done:()=>!!record.buddy||Object.keys(record.friends||{}).length>0,go:()=>goTo('dodong',()=>walkAnimal(67))},
  {who:2,short:'연구소의 김 박사님을 눌러요',t:'김 박사님과 이야기하기',hint:'도동항의 ‘김 박사의 연구소’에 들어가 김 박사님을 눌러 이야기를 들어요.',where:'lab',done:()=>!!record.talked?.[2],go:()=>goTo('lab',()=>walkPerson(2))},
  {short:'독도박물관 전시실로 가요',t:'단서: 박물관의 옛 사진',hint:'도동 약수공원 → 독도박물관 앞뜰 → 전시실에서 옛 사진을 찾아요.',where:'gallery',done:()=>!!story.clues?.museum,go:()=>goTo('gallery')},
  {short:'저동항으로 가요',t:'단서: 저동항 어부의 이야기',hint:'저동항에 가면 어부가 옛날 이야기를 들려줘요.',where:'jeodong',done:()=>!!story.clues?.fisher,go:()=>goTo('jeodong')},
@@ -3875,6 +3888,8 @@ function updateGoal(first=false){
  if(i!==lastGoalI){lastGoalI=i;goalIdle=0;goalNudged=false}
  goalNow=i
  goalAim(g)
+ goalHint(g)
+ goalDock(g)
  // 20초 동안 진행이 없으면 막대를 반짝이며 한 번 알려 준다
  if(!panel.open&&!movie&&!busy){goalIdle+=.5;if(goalIdle>=20&&!goalNudged){goalNudged=true;chip.classList.add('nudge');note('어디로 갈지 모르겠으면 위의 ‘▶ 데려다줘’를 눌러요.')}}
 }
@@ -3945,6 +3960,25 @@ function restartAsk(){
  },true)
  addAct(row,'취소',closePanel)
 }
+
+// v3.23 지금 할 일 접기: 새 목표는 먼저 크게 뜨고, ‘나중에 할래’를 누르면 왼쪽 미니맵 아래 작은 표로 접힌다.
+// 접힌 표를 누르면 다시 펼쳐진다. 접어 둔 목표가 끝나고 다음 목표가 생기면 다시 크게 뜬다.
+let goalHome=null
+function goalDock(g){
+ const bar=$('goalBar'),stack=$('sideStack');if(!bar||!stack||typeof stack.prepend!=='function')return
+ if(!goalHome)goalHome=bar.parentNode
+ const docked=!!g&&record.goalDock===g.t
+ bar.classList.toggle('docked',docked)
+ const host=docked?stack:goalHome
+ if(bar.parentNode!==host)docked?stack.prepend(bar):goalHome.insertBefore(bar,$('sideStack'))
+ $('goalLater').hidden=docked||!g
+}
+function goalLater(){
+ const g=GOALS[goalNow];if(!g)return
+ record.goalDock=g.t;remember();goalDock(g)
+ note('지금 할 일은 왼쪽 지도 아래에 접어 뒀어요. 누르면 다시 펼쳐져요.')
+}
+function goalUndock(){record.goalDock='';remember();goalDock(GOALS[goalNow])}
 
 // 독도 탐험대 v3.11 · 명소 22곳 도착 카드
 // 22개 명소로 이동할 때만 도착지 풀샷과 틈새 지식을 보여 준다. 그림은 지도와 같은 원본(media/map/<id>.webp)을 재사용한다.
@@ -4190,8 +4224,8 @@ function guide(g){
 function guideButton(){
  const g=guiding?.g,c=$('content');if(!c)return null
  const all=[...c.querySelectorAll('button')].filter(b=>!b.disabled&&b.offsetParent&&b.id!=='closePanel')
- const want=g?.click&&all.find(b=>b.textContent.includes(g.click))
- if(want)return [want,'눌러서 '+g.click]
+ const want=hintButton(g,all)
+ if(want)return [want,'눌러서 '+want.textContent.trim().replace(/\s+/g,' ')]
  const go=activeCard?.go;if(go&&go.isConnected&&go.offsetParent)return [go,'여기를 눌러요']
  const main=all.find(b=>!b.classList.contains('plain'))||all[0]
  return main?[main,'여기를 눌러요']:null
@@ -4213,6 +4247,24 @@ function guideTick(){
 }
 // 필드의 대상(사람·우산몬·지점)을 노란 고리로
 function spotTarget(fn){if(state)state.spotTarget=fn}
+// v3.23 자동 형광펜: ‘데려다줘’를 누르지 않았어도, 지금 할 일에 필요한 단추가 창에 보이면 노란 표시로 알려 준다
+// (예: 사진을 찍은 관찰 카드에서 ‘인사하기’, 첫인사 창에서 다음 단추). 같은 화면에서는 한 번만 가리킨다.
+let hintSeen=''
+function hintButton(g,all){
+ const words=[].concat(g?.click||[])
+ if(!words.length)return null
+ return all.find(b=>words.includes('@'+b.dataset.guide))||all.find(b=>words.some(w=>w[0]!=='@'&&b.textContent.includes(w)))
+}
+function goalHint(g){
+ if(guiding||!panel.open||movie||arrival)return
+ const c=$('content');if(!c||typeof c.querySelectorAll!=='function')return
+ const all=[...c.querySelectorAll('button')].filter(b=>!b.disabled&&b.offsetParent&&b.id!=='closePanel')
+ const el=hintButton(g,all)
+ if(!el)return
+ const key=$('heading')?.textContent+'|'+el.textContent+'|'+c.childElementCount
+ if(key===hintSeen||el===spotEl)return
+ hintSeen=key;spotOn(el,'눌러서 '+el.textContent.trim().replace(/\s+/g,' '))
+}
 
 // 지도 가로 150, 세로 100. 선은 물가와 나무 경계, 점은 정박지나 새가 앉은 가지다.
 // 월드의 발밑 좌표를 사용해 확대와 카메라 이동의 영향을 받지 않는다.
@@ -4868,7 +4920,7 @@ async function setup(){
  await setScene(id,'',Number.isFinite(x)?[x*FIELDS[id].span,y*FIELDS[id].span]:false);select(record.actor);restoreMoments(record)
  $('letterBtn').onclick=storyBook;updateLetter();$('studyBtn').onclick=()=>studyBook()
  $('ozIn').onclick=()=>obsZoomTo((state.obsZoom||1)*1.5);$('ozOut').onclick=()=>obsZoomTo((state.obsZoom||1)/1.5);$('ozAll').onclick=()=>obsZoomTo(1);canvas.addEventListener?.('wheel',e=>{if(!obsScene()||panel.open)return;e.preventDefault();obsZoomTo((state.obsZoom||1)*(e.deltaY<0?1.2:1/1.2))},{passive:false});
- $('acSkip').onclick=arrivalSkip;$('acPause').onclick=arrivalPause;$('goalChip').onclick=()=>guide(GOALS.find(g=>!goalDone(g)));$('goalList').onclick=goalBook;$('viewPhoto').onclick=()=>{const keep=viewing;scenery();viewing=keep};$('viewDone').onclick=endView;updateGoal(true)
+ $('acSkip').onclick=arrivalSkip;$('acPause').onclick=arrivalPause;$('goalChip').onclick=()=>$('goalBar').classList.contains('docked')?goalUndock():guide(GOALS.find(g=>!goalDone(g)));$('goalLater').onclick=goalLater;$('goalList').onclick=goalBook;$('viewPhoto').onclick=()=>{const keep=viewing;scenery();viewing=keep};$('viewDone').onclick=endView;updateGoal(true)
  $('snap').onclick=scenery;$('dex').onclick=()=>book(true);$('around').onclick=creatureList;$('quest').onclick=passport
  addEventListener('pagehide',remember);addEventListener('blur',remember)
  $('back').onclick=goBack;$('exitView').onclick=exitView

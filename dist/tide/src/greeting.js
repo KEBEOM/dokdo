@@ -41,7 +41,7 @@ function meet(n){
   bar.replaceChildren()
   const yes=addAct(bar,[gesture,'같이 갈래?',old?'동행 바꾸기':'함께 출발'][step],()=>step<2?page(step+1):toggleBuddy(n),true)
   addAct(bar,step===2?'다음에 만나':'여기서 작별',leave)
-  yes.focus({preventScroll:true});paintGreeting(ep,images)
+  yes.dataset.guide='greet';yes.focus({preventScroll:true});paintGreeting(ep,images)
   if(sound&&step===1&&n===67)play('gull-call-a')
   else if(sound)score.sfx(step?'select':'talk')
  }

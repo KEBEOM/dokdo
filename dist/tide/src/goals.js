@@ -3,8 +3,8 @@
 const GOALS=[
  // v3.13 본편 「사라진 바위 위의 손님」 순서, 그다음은 자유 탐험
  {short:'편지를 열어 읽어요',t:'하늘이의 편지 읽기',hint:'도동항에서 하늘이의 편지를 읽어요. 지워진 그림 속 큰 동물의 비밀을 풀어요.',where:'dodong',done:()=>!!story.read,go:()=>goTo('dodong',()=>storyBook())},
- {animal:67,short:'괭이갈매기를 누르고 ‘사진 찍기’',t:'첫 우산몬 사진 찍기',hint:'도동항 부두의 괭이갈매기를 누르고 ‘사진 찍기’를 눌러요.',where:'dodong',done:()=>count(record.album)>=1,go:()=>goTo('dodong',()=>walkAnimal(67))},
- {animal:67,short:'갈매기를 눌러 ‘인사하기’',t:'우산몬과 인사하고 함께 걷기',hint:'사진을 찍은 뒤 ‘인사하기’ → ‘같이 갈래?’ → ‘함께 출발’.',where:'dodong',done:()=>!!record.buddy||Object.keys(record.friends||{}).length>0,go:()=>goTo('dodong',()=>walkAnimal(67))},
+ {animal:67,click:['사진 찍기'],short:'괭이갈매기를 누르고 ‘사진 찍기’',t:'첫 우산몬 사진 찍기',hint:'도동항 부두의 괭이갈매기를 누르고 ‘사진 찍기’를 눌러요.',where:'dodong',done:()=>count(record.album)>=1,go:()=>goTo('dodong',()=>walkAnimal(67))},
+ {animal:67,click:['인사하기','@greet'],short:'갈매기를 눌러 ‘인사하기’',t:'우산몬과 인사하고 함께 걷기',hint:'사진을 찍은 뒤 ‘인사하기’ → ‘같이 갈래?’ → ‘함께 출발’.',where:'dodong',done:()=>!!record.buddy||Object.keys(record.friends||{}).length>0,go:()=>goTo('dodong',()=>walkAnimal(67))},
  {who:2,short:'연구소의 김 박사님을 눌러요',t:'김 박사님과 이야기하기',hint:'도동항의 ‘김 박사의 연구소’에 들어가 김 박사님을 눌러 이야기를 들어요.',where:'lab',done:()=>!!record.talked?.[2],go:()=>goTo('lab',()=>walkPerson(2))},
  {short:'독도박물관 전시실로 가요',t:'단서: 박물관의 옛 사진',hint:'도동 약수공원 → 독도박물관 앞뜰 → 전시실에서 옛 사진을 찾아요.',where:'gallery',done:()=>!!story.clues?.museum,go:()=>goTo('gallery')},
  {short:'저동항으로 가요',t:'단서: 저동항 어부의 이야기',hint:'저동항에 가면 어부가 옛날 이야기를 들려줘요.',where:'jeodong',done:()=>!!story.clues?.fisher,go:()=>goTo('jeodong')},
@@ -80,6 +80,8 @@ function updateGoal(first=false){
  if(i!==lastGoalI){lastGoalI=i;goalIdle=0;goalNudged=false}
  goalNow=i
  goalAim(g)
+ goalHint(g)
+ goalDock(g)
  // 20초 동안 진행이 없으면 막대를 반짝이며 한 번 알려 준다
  if(!panel.open&&!movie&&!busy){goalIdle+=.5;if(goalIdle>=20&&!goalNudged){goalNudged=true;chip.classList.add('nudge');note('어디로 갈지 모르겠으면 위의 ‘▶ 데려다줘’를 눌러요.')}}
 }
@@ -150,3 +152,22 @@ function restartAsk(){
  },true)
  addAct(row,'취소',closePanel)
 }
+
+// v3.23 지금 할 일 접기: 새 목표는 먼저 크게 뜨고, ‘나중에 할래’를 누르면 왼쪽 미니맵 아래 작은 표로 접힌다.
+// 접힌 표를 누르면 다시 펼쳐진다. 접어 둔 목표가 끝나고 다음 목표가 생기면 다시 크게 뜬다.
+let goalHome=null
+function goalDock(g){
+ const bar=$('goalBar'),stack=$('sideStack');if(!bar||!stack||typeof stack.prepend!=='function')return
+ if(!goalHome)goalHome=bar.parentNode
+ const docked=!!g&&record.goalDock===g.t
+ bar.classList.toggle('docked',docked)
+ const host=docked?stack:goalHome
+ if(bar.parentNode!==host)docked?stack.prepend(bar):goalHome.insertBefore(bar,$('sideStack'))
+ $('goalLater').hidden=docked||!g
+}
+function goalLater(){
+ const g=GOALS[goalNow];if(!g)return
+ record.goalDock=g.t;remember();goalDock(g)
+ note('지금 할 일은 왼쪽 지도 아래에 접어 뒀어요. 누르면 다시 펼쳐져요.')
+}
+function goalUndock(){record.goalDock='';remember();goalDock(GOALS[goalNow])}
