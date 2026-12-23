@@ -1,8 +1,8 @@
 {
-  "sheets": 2,
-  "frames": 24,
-  "routes": 64,
-  "shortTaps": 128,
+  "sheets": 32,
+  "frames": 384,
+  "routes": 1024,
+  "shortTaps": 2048,
   "sizes": [
     {
       "actor": 0,
@@ -79,7 +79,1147 @@
           "feet": 46
         }
       ]
+    },
+    {
+      "actor": 2,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 25
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 2,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 41
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 3,
+      "size": 128,
+      "standing": 96,
+      "side": [
+        {
+          "height": 96,
+          "feet": 20
+        },
+        {
+          "height": 97,
+          "feet": 36
+        },
+        {
+          "height": 97,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 3,
+      "size": 192,
+      "standing": 144,
+      "side": [
+        {
+          "height": 144,
+          "feet": 31
+        },
+        {
+          "height": 146,
+          "feet": 55
+        },
+        {
+          "height": 146,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 4,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 21
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 4,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 34
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 5,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 25
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 5,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 39
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 6,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 27
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 6,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 43
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 7,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 32
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 7,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 50
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 8,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 27
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 8,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 42
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 9,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 23
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 9,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 36
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 10,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 22
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 10,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 35
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 11,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 28
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 11,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 47
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 12,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 31
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 12,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 50
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 13,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 26
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 13,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 48
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 14,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 34
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 14,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 59
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 15,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 30
+        },
+        {
+          "height": 100,
+          "feet": 35
+        },
+        {
+          "height": 100,
+          "feet": 35
+        }
+      ]
+    },
+    {
+      "actor": 15,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 49
+        },
+        {
+          "height": 151,
+          "feet": 53
+        },
+        {
+          "height": 151,
+          "feet": 53
+        }
+      ]
+    },
+    {
+      "actor": 16,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 28
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 16,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 47
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 17,
+      "size": 128,
+      "standing": 96,
+      "side": [
+        {
+          "height": 96,
+          "feet": 23
+        },
+        {
+          "height": 97,
+          "feet": 36
+        },
+        {
+          "height": 97,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 17,
+      "size": 192,
+      "standing": 144,
+      "side": [
+        {
+          "height": 144,
+          "feet": 36
+        },
+        {
+          "height": 146,
+          "feet": 55
+        },
+        {
+          "height": 146,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 18,
+      "size": 128,
+      "standing": 96,
+      "side": [
+        {
+          "height": 96,
+          "feet": 24
+        },
+        {
+          "height": 97,
+          "feet": 36
+        },
+        {
+          "height": 97,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 18,
+      "size": 192,
+      "standing": 144,
+      "side": [
+        {
+          "height": 144,
+          "feet": 47
+        },
+        {
+          "height": 146,
+          "feet": 55
+        },
+        {
+          "height": 146,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 19,
+      "size": 128,
+      "standing": 96,
+      "side": [
+        {
+          "height": 96,
+          "feet": 19
+        },
+        {
+          "height": 97,
+          "feet": 37
+        },
+        {
+          "height": 97,
+          "feet": 37
+        }
+      ]
+    },
+    {
+      "actor": 19,
+      "size": 192,
+      "standing": 144,
+      "side": [
+        {
+          "height": 144,
+          "feet": 36
+        },
+        {
+          "height": 146,
+          "feet": 55
+        },
+        {
+          "height": 146,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 20,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 32
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 20,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 49
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 21,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 29
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 21,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 48
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 22,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 27
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 22,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 39
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 23,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 30
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 23,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 47
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 24,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 26
+        },
+        {
+          "height": 100,
+          "feet": 37
+        },
+        {
+          "height": 100,
+          "feet": 37
+        }
+      ]
+    },
+    {
+      "actor": 24,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 49
+        },
+        {
+          "height": 151,
+          "feet": 57
+        },
+        {
+          "height": 151,
+          "feet": 57
+        }
+      ]
+    },
+    {
+      "actor": 25,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 24
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 25,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 36
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 26,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 22
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 26,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 35
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 27,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 22
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 27,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 33
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 28,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 24
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 28,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 36
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 29,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 35
+        },
+        {
+          "height": 100,
+          "feet": 34
+        },
+        {
+          "height": 100,
+          "feet": 34
+        }
+      ]
+    },
+    {
+      "actor": 29,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 56
+        },
+        {
+          "height": 151,
+          "feet": 54
+        },
+        {
+          "height": 151,
+          "feet": 54
+        }
+      ]
+    },
+    {
+      "actor": 30,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 24
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 30,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 36
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
+    },
+    {
+      "actor": 31,
+      "size": 128,
+      "standing": 99,
+      "side": [
+        {
+          "height": 99,
+          "feet": 24
+        },
+        {
+          "height": 100,
+          "feet": 36
+        },
+        {
+          "height": 100,
+          "feet": 36
+        }
+      ]
+    },
+    {
+      "actor": 31,
+      "size": 192,
+      "standing": 149,
+      "side": [
+        {
+          "height": 149,
+          "feet": 36
+        },
+        {
+          "height": 151,
+          "feet": 55
+        },
+        {
+          "height": 151,
+          "feet": 55
+        }
+      ]
     }
   ],
-  "steps": 256
+  "steps": 4096
 }

@@ -79,7 +79,7 @@ function hintButton(g,all){
  return all.find(b=>words.includes('@'+b.dataset.guide))||all.find(b=>words.some(w=>w[0]!=='@'&&b.textContent.includes(w)))
 }
 function goalHint(g){
- if(guiding||!panel.open||movie||arrival)return
+ if(guiding||!panel.open||movie||arrival||panel.classList?.contains('deckMenu'))return
  const c=$('content');if(!c||typeof c.querySelectorAll!=='function')return
  const all=[...c.querySelectorAll('button')].filter(b=>!b.disabled&&b.offsetParent&&b.id!=='closePanel')
  const el=hintButton(g,all)

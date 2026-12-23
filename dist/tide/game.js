@@ -1,14 +1,13 @@
 // 측면 보행. 두 발은 반 주기 차이로 움직이고 지지하는 발은 바닥에 닿는다.
-const hipLine=[141,144,165,159,157,156,156,170,157,157,157,161,165,155,170,156,168,158,157,156,170,165,154,161,155,152,153,154,151,157,153,165]
-const legs=['364267 367572','354364 e9a337','574138 543334','3275bb dc5040','ffdeb7 604335','37476c ffb431','30456c 593931','563731 643f31','39334c 352a3a','966745 583833','425572 263f57','744a31 603a29','317473 2c696a','71422c 60362a','593327 583327','344165 342a40','483041 5e3d33','fff1cd 36557b','fff1d9 505744','323653 e9586e','ffd6ac 402c38','4d4250 423040','795337 553438','33456a 262941','bda177 624131','ffc991 ef7e32','655e6c 352d3a','635d6b 39303c','353144 26212c','782033 62202a','393049 34303a','f2e2d7 b47435']
-const gaitCache=new Map()
-// 두 학생은 한 칸마다 한 발을 내디딘다. 걷기와 달리기는 같은 세 자세를 쓴다.
+// v3.26 1.9.3: 주인공과 NPC 30명 모두 발밑을 기준으로 한 칸에 한 걸음씩 전신 포즈를 바꾼다.
 function studentFrame(p){
- if(!p.moving||!p.leg)return 0
+ if(!p.moving)return 0
+ if(p.leg===undefined)return [0,1,0,2][Math.floor(p.step||0)%4]
+ if(!p.leg)return 0
  const progress=p.progress||0
  return progress>=.25&&progress<.75?1+(p.foot&1):0
 }
-function studentWidth(n,size){return Math.round(size*(n===0?.86:.835))}
+function studentWidth(n,size){return Math.round(size*(n===1?.835:.86))}
 // v3.22 1.9.2: 학생 둘은 전신 한 장(아래·왼·오른·위 × 정지·걸음 A·걸음 B). 도착 카드·첫인사처럼
 // 걷는 그림을 따로 쓰는 곳에는 같은 시트의 걸음 칸을 그대로 잘라 준다(다리를 새로 그리지 않음).
 const studentCells=new WeakMap()
@@ -18,36 +17,7 @@ function studentCell(sheet,d,col){
  const c=document.createElement('canvas');c.width=c.height=192
  c.getContext('2d').drawImage(sheet,col*192,d*192,192,192,0,0,192,192);m.set(key,c);return c
 }
-function sideFrame(sprite,i,d,phase){
- if(i<2)return studentCell(sprite,d,[1,0,2,0][((Math.floor(phase/2)%4)+4)%4])
- const key=i*16+(d-1)*8+phase
- if(gaitCache.has(key))return gaitCache.get(key)
- const cv=document.createElement('canvas');cv.width=cv.height=192
- const g=cv.getContext('2d'),hip=hipLine[i],col=[1,1,0,2,2,2,0,1][phase],lift=[0,-1,-3,-1][phase%4]
- const H=hip+lift,[pant,boot]=legs[i].split(' '),dark='#271a2e'
- const tint=(s,t)=>'#'+s.match(/../g).map(a=>Math.min(255,Math.round(parseInt(a,16)*t)).toString(16).padStart(2,'0')).join('')
- function block(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
- g.save()
- if(d===2){g.translate(192,0);g.scale(-1,1)}
- for(let front of [0,1]){
-  const k=(phase+(front?0:4))%8,j=[-16,-8,0,8,16,11,0,-11][k],up=[0,0,0,0,0,5,8,5][k],x=96+j,y=184-up
-  const light=front?1:.65,sole=y-Math.min(17,Math.max(10,Math.round((184-hip)*.46)))
-  const thigh=front?12:11
-  for(let yy=H-5;yy<sole+5;yy+=2){
-   let t=Math.max(0,Math.min(1,(yy-H+2)/(sole-H+3))),a=96+Math.round((j*t-(up?5:2)*Math.sin(t*Math.PI))/2)*2
-   block(a-thigh,yy,2*thigh,2,dark);block(a-thigh+4,yy,thigh*2-8,2,tint(pant,light*.8));block(a-thigh+4,yy,thigh,2,tint(pant,light))
-  }
-  block(x-11,sole-2,22,y-sole,dark);block(x-16,sole+4,26,y-sole-4,dark);block(x-18,sole+7,28,y-sole-7,dark)
-  block(x-7,sole+1,14,y-sole-5,tint(boot,light*.79));block(x-8,sole+2,11,y-sole-6,tint(boot,light))
-  block(x-13,sole+6,16,Math.max(2,y-sole-10),tint(boot,light))
-  block(x-12,sole+6,5,3,tint(boot,light*1.3))
-  if(i===0){block(x-12,sole-7,25,10,dark);block(x-9,sole-5,19,6,tint('f7dec1',light))}
- }
- g.restore()
- const end=hip+(col?1:0)
- g.drawImage(sprite,col*192,d*192,192,end,0,lift,192,end)
- gaitCache.set(key,cv);return cv
-}
+function sideFrame(sprite,i,d,phase){return studentCell(sprite,d,[1,0,2,0][((Math.floor(phase/2)%4)+4)%4])}
 // 줌과 추적을 하나의 변환으로 관리한다. 좌표는 발밑 기준이다.
 function depthScale(f,y){
  if(f.walk)return 1
@@ -56,8 +26,43 @@ function depthScale(f,y){
  return far+(near-far)*Math.min(1,Math.max(0,(y-top)/(bottom-top)))
 }
 // v3.21 1.9.1: 실내·여객선 26곳은 인물 기준 192(정면 키 145), 야외는 128(정면 키 97)
+// v3.25 문이 열리는 모습: 문 그림 자리에 가운데부터 어두운 틈이 벌어지고, 밤에는 안쪽 불빛이 새어 나온다
+function drawDoor(c,fx,dark){
+ const [x,y,w,h]=fx.rect,o=Math.max(0,Math.min(1,fx.open))
+ if(o<=0)return
+ const gw=Math.round(w*.78*o),gx=Math.round(x+w/2-gw/2),gy=Math.round(y+h*.12),gh=Math.round(h*.86)
+ c.save()
+ const g=c.createLinearGradient(0,gy,0,gy+gh)
+ g.addColorStop(0,'#140d18');g.addColorStop(.7,dark?'#5a3a22':'#2a1c26');g.addColorStop(1,dark?'#f2b55c':'#5b3d34')
+ c.fillStyle=g;c.fillRect(gx,gy,gw,gh)
+ c.fillStyle='#261d2e';c.fillRect(gx-3,gy,3,gh);c.fillRect(gx+gw,gy,3,gh)
+ if(dark){c.globalAlpha=.35*o;c.fillStyle='#ffd98a';c.beginPath();c.ellipse(x+w/2,y+h+6,w*.6*o,10,0,0,7);c.fill()}
+ c.restore()
+}
+// v3.25 밤 창문 불빛 정리: 색으로 고른 유리 픽셀은 점점이 흩어져 노이즈처럼 보이므로
+// 틈을 메우고(닫힘 연산) 작은 점을 지워 한 덩어리 창으로 만든 뒤 한 가지 색으로 칠한다.
+function tidyGlow(im,color){
+ const W=im.width,H=im.height,p=im.data,N=W*H
+ let m=new Uint8Array(N);for(let i=0;i<N;i++)m[i]=p[i*4+3]>0?1:0
+ const pass=(src,horiz,grow,r)=>{const o=new Uint8Array(N)
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=grow?0:1
+   for(let k=-r;k<=r;k++){const xx=horiz?x+k:x,yy=horiz?y:y+k,q=xx<0||yy<0||xx>=W||yy>=H?0:src[yy*W+xx];if(grow?q:!q){v=grow?1:0;break}}
+   o[y*W+x]=v}
+  return o}
+ m=pass(pass(m,1,1,2),0,1,2);m=pass(pass(m,1,0,2),0,0,2)
+ const seen=new Uint8Array(N),stack=[]
+ for(let i=0;i<N;i++)if(m[i]&&!seen[i]){
+  const comp=[];stack.push(i);seen[i]=1
+  while(stack.length){const j=stack.pop();comp.push(j);const x=j%W,y=(j-x)/W
+   for(const k of [x>0?j-1:-1,x<W-1?j+1:-1,y>0?j-W:-1,y<H-1?j+W:-1])if(k>=0&&m[k]&&!seen[k]){seen[k]=1;stack.push(k)}}
+  if(comp.length<14)for(const j of comp)m[j]=0
+ }
+ for(let i=0;i<N;i++){const k=i*4;if(m[i]){p[k]=color[0];p[k+1]=color[1];p[k+2]=color[2];p[k+3]=color[3]}else p[k+3]=0}
+ return im
+}
+function nightFilter(f){return f.type==='room'?'brightness(.82) saturate(.9)':f.type==='dive'?'brightness(.7) saturate(.85)':'brightness(.6) saturate(.8)'}
 function actorHeight(f,y){return f.type==='room'?192:Math.round(f.size*depthScale(f,y))}
-function figureScale(f,n){return f.type==='room'?(n===3?.91:1):n>1?.92:1}
+function figureScale(f,n){return n===3?.88:n===0||n===1||n>=17&&n<=19?1:1.045}
 function followCamera(w,ww,hh,scale,t){
  const {f,me}=w,r=1.5*f.height/f.width
  const fit=Math.max(ww*r/f.worldW,hh/f.worldH)
@@ -80,10 +85,13 @@ function followCamera(w,ww,hh,scale,t){
  }
  const street=w.id==="market"||w.id==="stalls"
  const close=field?Math.max(fit*1.08,Math.min(hh*(street?.20:.222),ww*.243)/f.size,ww/(street?984:862))*Math.pow(f.span,-.51):fit*(f.type==='chart'?1.18:1.42)
- const normal=f.walk&&f.type==='room'?Math.max(fit,Math.min(hh/882,ww/780)):f.walk&&field?Math.max(fit*1.10,Math.min(hh/705,ww/670)):field?Math.max(fit*1.035,close*.85):close
+ // v3.25 시점 일관성: 실내는 인물 기준이 192(야외 128)라서 배율을 128/192로 맞춰, 화면 속 인물·칸 크기가 바깥과 같다.
+ // 방이 화면보다 작으면 가운데 두고 둘레는 검게(포켓몬 실내처럼).
+ const outdoor=Math.max(fit*1.10,Math.min(hh/705,ww/670))
+ const normal=f.walk&&f.type==='room'?outdoor*128/192:f.walk&&field?outdoor:field?Math.max(fit*1.035,close*.85):close
  const z=scale<1?fit+(normal-fit)*Math.max(0,scale):normal*scale,Z=z/r
- const targetX=Math.min(f.worldW*Z-ww,Math.max(0,me.x*Z-ww*.5))
- const targetY=Math.min(f.worldH*z-hh,Math.max(0,me.y*z-hh*(street&&ww>hh?.595:.51)-(field?actorHeight(f,me.y)*z*.43:0)))
+ const targetX=f.worldW*Z<=ww?(f.worldW*Z-ww)/2:Math.min(f.worldW*Z-ww,Math.max(0,me.x*Z-ww*.5))
+ const targetY=f.worldH*z<=hh?(f.worldH*z-hh)/2:Math.min(f.worldH*z-hh,Math.max(0,me.y*z-hh*(street&&ww>hh?.595:.51)-(field?actorHeight(f,me.y)*z*.43:0)))
  const prev=w.camera
  let cx=targetX,cy=targetY
  if(prev&&prev.z===z&&prev.ww===ww&&prev.hh===hh&&!w.snapCamera){
@@ -93,7 +101,7 @@ function followCamera(w,ww,hh,scale,t){
  }
  w.camera={cx,cy,z,Z,ww,hh,t}
  w.snapCamera=false
- const x=Math.min(f.worldW*Z-ww,Math.max(0,Math.round(cx))),y=Math.min(f.worldH*z-hh,Math.max(0,Math.round(cy)))
+ const x=f.worldW*Z<=ww?Math.round(cx):Math.min(f.worldW*Z-ww,Math.max(0,Math.round(cx))),y=f.worldH*z<=hh?Math.round(cy):Math.min(f.worldH*z-hh,Math.max(0,Math.round(cy)))
  return {x,y,z,Z,r}
 }
 // 미니맵은 월드 좌표를 쓴다. 세로 화면에서도 실제로 보이는 구역만 밝힌다.
@@ -374,7 +382,7 @@ function tileWorld(id,f,actor){
   }
   return path
  }
- const player=(n,x,y)=>({actor:n,x,y,d:0,gait:0,step:0,foot:0,progress:0,moving:false,leg:null,queue:[]})
+ const player=(n,x,y)=>({actor:n,x,y,d:0,foot:0,progress:0,moving:false,leg:null,queue:[]})
  let me=player(actor,...f.at)
  let people=f.npcs.map(([n,x,y,u,v],i)=>({...player(n,x,y),ends:u?[[u,v],[x,y]]:null,target:0,wait:i*.62+1}))
  let callback=null,buffer=null,auto=false
@@ -394,12 +402,10 @@ function tileWorld(id,f,actor){
   if(dx&&dy)throw Error('Diagonal step in '+id)
   let step=Math.min(d,speed*dt)
   p.d=face(dx,dy);p.moving=true;p.running=speed>(s===64?300:215)
-  if(p.actor<2){
-   p.progress=Math.max(0,Math.min(1,1-(d-step)/s))
-  }else{p.step+=step*2/s;p.gait=(p.gait+step*4/s)%8}
+  p.progress=Math.max(0,Math.min(1,1-(d-step)/s))
   if(step>=d){
    p.x=u;p.y=v;p.leg=null
-   if(p.actor<2){p.foot^=1;p.progress=0}
+   p.foot^=1;p.progress=0
   }
   else{p.x+=Math.sign(dx)*step;p.y+=Math.sign(dy)*step}
  }
@@ -428,7 +434,7 @@ function tileWorld(id,f,actor){
     p.leg=p.queue.shift()
    }
    advance(p,dt,s===64?108:82)
-   if(!p.leg&&!p.queue.length){p.target^=1;p.wait=1.8;p.moving=false;p.d=0}
+   if(!p.leg&&!p.queue.length){p.target^=1;p.wait=1.8;p.moving=false}
   }
  }
  const gates=entrances(id,f)
@@ -452,7 +458,7 @@ function world(id,f,actor=0){
   if(grid.ok(x+u,y+v)){p.x+=u;p.y+=v}
   else if(grid.ok(x+u,y)&&u)p.x+=u
   else if(grid.ok(x,y+v))p.y+=v
-  p.moving=p.x!==x||p.y!==y;if(p.moving)p.gait=((p.gait||0)+Math.hypot((p.x-x)/ratio,p.y-y)*12/actorHeight(f,p.y))%8;else p.gait=0;p.step=p.moving?p.step+dt*(speed>200?10:7.14):0
+  p.moving=p.x!==x||p.y!==y;p.step=p.moving?p.step+dt*(speed>200?10:7.14):0
  }
  function go(x,y,callback){let b=grid.nearby(x,y);trail=grid.route(pos(me),b);arrival=trail.length?callback:null;return trail.length}
  function cancel(){trail=[];arrival=null}
@@ -492,7 +498,7 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
  const {me,f,id}=w,ww=ctx.canvas.width,hh=ctx.canvas.height
  const cam=followCamera(w,ww,hh,scale,t)
  const {x,y,r,z,Z}=cam
- if(x<0||y<0){ctx.fillStyle='#062238';ctx.fillRect(0,0,ww,hh)}
+ if(x<0||y<0){ctx.fillStyle=f.type==='room'?'#000':'#062238';ctx.fillRect(0,0,ww,hh)}
  ctx.save();ctx.imageSmoothingQuality='high';ctx.imageSmoothingEnabled=z<.98;ctx.translate(-x,-y);ctx.scale(Z,z);ctx.drawImage(images[id],0,0,f.worldW,f.worldH)
  if(w.dark){
    const tint=f.type==='room'&&id!=='deck'?'#33275454':f.type==='dive'?'#09225172':f.type==='chart'?'#17375133':'#12245b86'
@@ -513,7 +519,7 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
           p[i]=24;p[i+1]=43+Math.floor((bl-134)*.25);p[i+2]=84+Math.floor((g-90)*.32)
         }else p[i+3]=0
        }
-       a.putImageData(im,x,y)
+       a.putImageData(tidyGlow(im,[30,58,104,235]),x,y)
       }
       w.glow=c
      }catch{}
@@ -532,12 +538,13 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
          p[j]=255;p[j+1]=177+g*.26;p[j+2]=85+g*.31;p[j+3]=195
        }else p[j+3]=0
       }
-      a.putImageData(im,0,0);w.glow=s
+      a.putImageData(tidyGlow(im,[255,200,112,225]),0,0);w.glow=s
      }catch{w.glow=false}
     }
-    if(w.glow)ctx.drawImage(w.glow,0,0,1536,1024)
+    if(w.glow){ctx.save();ctx.globalAlpha=.5;ctx.globalCompositeOperation='lighter';ctx.filter='blur(6px)';ctx.drawImage(w.glow,0,0,1536,1024);ctx.restore();ctx.drawImage(w.glow,0,0,1536,1024)}
    }
  }
+ if(w.doorFx)drawDoor(ctx,w.doorFx,w.dark)
  if(!w.empty&&f.type==='dive'){
   for(let j=0;j<48;j++){
     let a=(j*449+Math.cos(t+j)*9)%1536,b=(j*167+12*t)%1024
@@ -605,7 +612,7 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
   ring(...w.target(),14,'#d2fff1')
  }
  if(f.walk&&w.target()&&!w.noCursor)ring(...w.target(),17,'#ffffd3')
- if(w.animals)wildlife(ctx,w,images,r,t);let scope=["lens","chart","dive"].includes(f.type);if(scope&&!w.noCursor){
+ if(w.animals){if(w.dark){ctx.save();ctx.filter=nightFilter(f)}wildlife(ctx,w,images,r,t);if(w.dark)ctx.restore()}let scope=["lens","chart","dive"].includes(f.type);if(scope&&!w.noCursor){
  const a=me.x,b=me.y;ctx.save();ctx.translate(a,b);ctx.scale(r,1);
  if(f.type==="dive"){ctx.fillStyle="#ddfaffaa";for(let j=0;j<7;j++){let q=(j*31+t*41)%164;ctx.beginPath();ctx.arc(17+Math.sin(q*.1+j)*9,-q,1+j%3,0,7);ctx.fill()}}
  for(let [radius,color,lw] of [[29,"#002647bb",6],[29,"#fffce2",3]]){ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.beginPath();ctx.arc(0,0,radius,0,7);ctx.stroke()}ctx.fillStyle="#ffce57";for(let j=0;j<4;j++){ctx.fillRect(-2,21,4,15);ctx.rotate(Math.PI/2)}ctx.fillRect(-3,-3,6,6);ctx.restore()
@@ -614,30 +621,21 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
  for(let p of group){
   let isMe=p===me
   let a=Math.round(p.x),b=Math.round(p.y),s=f.walk?Math.round(actorHeight(f,b)*figureScale(f,p.actor)):actorHeight(f,b)
-  let col=f.walk&&p.actor<2?studentFrame(p):p.moving?[1,0,2,0][Math.floor(p.step)%4]:0
+  let col=studentFrame(p)
   ctx.save()
   ctx.translate(a,b);ctx.scale(r,1);ctx.translate(-a,-b);if(!isMe&&Math.abs(p.x-me.x)<(f.walk?Math.min(s*.45,56):s*.45)*r&&Math.abs(p.y-me.y)<(f.walk?s*.61:s*.68))ctx.globalAlpha=.13
   ctx.fillStyle='rgba(34,28,53,.28)';ctx.beginPath();ctx.ellipse(a+3,b-3,s*.213,s*.057,0,0,7);ctx.fill()
+  // v3.25 밤에는 인물도 지도와 같은 어둠을 입는다(인물만 밝게 떠 보이지 않게)
+  if(w.dark)ctx.filter=nightFilter(f)
+  // v3.25 문 드나들기: 문 안으로 들어가며 사라지고, 나올 때는 문에서 나타난다
+  if(isMe&&w.doorFx?.fade!=null)ctx.globalAlpha*=w.doorFx.fade
   if(f.walk){
    // v3.20 독도 탐험대 1.8: 머리·몸 비율과 발 기준점(칸 가운데에 발)
-   ctx.imageSmoothingEnabled=s*z<184;ctx.imageSmoothingQuality='high'
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'
    const sheet=images['c'+p.actor]
-   if(p.actor<2){
-    // v3.22 1.9.2: 학생은 전신 한 장을 그대로(칸 중간 절반에서만 발을 내밀고, 다음 칸은 반대 발)
-    const width=studentWidth(p.actor,s),height=Math.round(width*184/192)
-    ctx.imageSmoothingEnabled=width*z<96
-    ctx.drawImage(sheet,col*192,p.d*192,192,184,a-Math.round(width/2),b-height,width,height)
-   }else{
-    const side=p.moving&&(p.d===1||p.d===2)
-    const source=side?sideFrame(sheet,p.actor,p.d,Math.floor(p.gait||0)):sheet
-    const cx=side?0:col*192,cy=side?0:p.d*192
-    const width=Math.round(s*1.045),boot=Math.round(s*.32),top=Math.round(s*.515)
-    ctx.drawImage(source,cx,cy,192,111,a-Math.round(width/2),b-boot-top,width,top)
-    ctx.drawImage(source,cx,cy+111,192,73,a-Math.round(width/2),b-boot,width,boot)
-   }
-  }else if(p.moving&&(p.d===1||p.d===2)){
-   const pose=sideFrame(images['c'+p.actor],p.actor,p.d,Math.floor(p.gait||0))
-   ctx.drawImage(pose,a-s/2,b-Math.round(184*s/192),s,s)
+   // v3.26 1.9.3: 학생과 NPC 모두 전신 한 장을 그대로(칸 중간 절반에서만 발을 내밀고, 다음 칸은 반대 발). 오른쪽은 시트에 따로 있다.
+   const width=studentWidth(p.actor,s),height=Math.round(width*184/192)
+   ctx.drawImage(sheet,col*192,p.d*192,192,184,a-Math.round(width/2),b-height,width,height)
   }else ctx.drawImage(images['c'+p.actor],col*192,p.d*192,192,192,a-s/2,b-Math.round(184*s/192),s,s)
   if(isMe&&markers&&!w.noCursor){let Y=b-s-6+Math.round(Math.sin(t*3)*2);for(let j=0;j<5;j++){ctx.fillStyle='#352936';ctx.fillRect(a-12+2*j,Y+2*j,24-4*j,5)}for(let j=0;j<4;j++){ctx.fillStyle='#77f5df';ctx.fillRect(a-8+2*j,Y+2+2*j,16-4*j,2)}}
   ctx.restore()

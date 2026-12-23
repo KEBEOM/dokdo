@@ -203,14 +203,57 @@ function placeCard(){
  box.hidden=false;box.classList.remove('show');void box.offsetWidth;box.classList.add('show')
  clearTimeout(placeTimer);placeTimer=setTimeout(()=>{box.classList.remove('show');box.hidden=true},3400)
 }
+// v3.25 장면 전환(포켓몬처럼): 화면이 검게 닫혔다 열린다. 건물에 들어갈 때는 문이 열리고 안으로 걸어 들어가며,
+// 건물에서 나오면 문이 열린 채로 한 칸 걸어 나온 뒤 문이 닫힌다. 움직임 줄이기 설정이면 바로 바뀐다.
+function fader(on,ms){
+ const d=$('fader');if(!d||!d.classList||quietText)return Promise.resolve()
+ d.style.transitionDuration=ms+'ms';d.classList.toggle('on',on)
+ return new Promise(r=>setTimeout(r,ms))
+}
+function animate(ms,fn){
+ if(quietText||typeof performance==='undefined'){fn(1);return Promise.resolve()}
+ return new Promise(res=>{const t0=performance.now()
+  const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms);fn(k);try{paint()}catch{};k<1?requestAnimationFrame(step):res()}
+  requestAnimationFrame(step)})
+}
+function doorRect(f,i){const h=f.hits?.find(b=>b[0]===i);if(h)return h.slice(1);const p=f.points[i];return [p[0]-40,p[1]-170,80,132]}
+const outdoorWalk=f=>f?.walk&&f.type!=='room'
+async function doorIn(i){
+ const f=state.f,me=state.me,p=f.points[i]
+ if(Math.abs(me.x-p[0])+Math.abs(me.y-p[1])>f.tile*1.6)return false
+ state.doorFx={rect:doorRect(f,i),open:0,fade:1};me.d=3;me.moving=false
+ if(sound)score.doorSound(true)
+ await animate(240,k=>state.doorFx.open=k)
+ const y0=me.y;me.moving=true
+ await animate(320,k=>{me.y=y0-k*f.tile*.75;state.doorFx.fade=1-k})
+ me.moving=false;return true
+}
+function doorOutPrepare(i){
+ const f=state.f,me=state.me
+ state.doorFx={rect:doorRect(f,i),open:1,fade:0,y1:me.y};me.y-=f.tile*.75;me.d=0
+}
+async function doorOut(){
+ const fx=state.doorFx,me=state.me,f=state.f;if(!fx)return
+ me.moving=true;const y0=me.y
+ await animate(320,k=>{me.y=y0+(fx.y1-y0)*k;fx.fade=k})
+ me.y=fx.y1;me.moving=false
+ if(sound)score.doorSound(false)
+ await animate(220,k=>fx.open=1-k)
+ state.doorFx=null
+}
 async function setScene(id,from='',back=false){
  const ticket=++seq
  closePanel();busy=true
+ const before=state?.id,enterAt=state&&!back&&outdoorWalk(state.f)&&FIELDS[id]?.type==='room'?state.f.points.findIndex(p=>p[4]===id):-1
+ if(enterAt>=0)await doorIn(enterAt)
+ const cover=!!state&&!titleOpen&&!wantsCard(id,state?.id,back)
+ if(cover)await fader(true,200)
+ if(ticket!==seq){busy=false;return}
  // v3.24 사진·동행 배경용 고화질 풍경을 미리 받아 둔다(관찰 카드가 바로 그 그림으로 뜨게)
  {const sk=sceneArt(id);if(sk!==id&&!images[sk])loadFree(DATA.imgs[sk]).then(a=>images[sk]=a).catch(()=>{})}
  // v3.11 명소 22곳은 도착 카드(풀샷·틈새 지식)를 보여 주며 지도를 준비한다. 카드가 끝나거나 ‘바로 가기’ 뒤, 지도가 준비되면 한 번만 들어간다.
  const card=wantsCard(id,state?.id,back),shown=card?openArrival(id):null
- try{await load(id);arrivalReady();if(shown)await shown}catch(e){closeArrival();if(ticket===seq){busy=false;note('장면을 불러오지 못했어요. 다시 시도해 주세요.')}return}
+ try{await load(id);arrivalReady();if(shown)await shown}catch(e){closeArrival();fader(false,0);if(state)state.doorFx=null;if(ticket===seq){busy=false;note('장면을 불러오지 못했어요. 다시 시도해 주세요.')}return}
  closeArrival()
  if(ticket!==seq)return
  if(state&&!back){previous.push([state.id,state.me.x,state.me.y]);if(previous.length>100)previous.shift()}
@@ -219,12 +262,18 @@ async function setScene(id,from='',back=false){
  const entry=state.gates.owner[state.f.points.findIndex(p=>p[4]===from)]
  let p=back||(!['lens','chart','dive'].includes(state.f.type)&&entry&&[entry.x,entry.y])
  if(p&&Number.isFinite(p[0])&&Number.isFinite(p[1])){let [x,y]=state.grid.nearby(p[0],p[1]);Object.assign(state.me,{x,y})}
+ const exitAt=!back&&FIELDS[before]?.type==='room'&&outdoorWalk(state.f)?state.f.points.findIndex(p=>p[4]===before):-1
+ if(exitAt>=0&&entry)doorOutPrepare(exitAt)
  visits.add(id);let reward=awardBadges()
  $('localMap').setAttribute('aria-label',state.f.region+' '+state.f.title+' · 길 찾기 (G)')
  $('back').disabled=!previous.length;updateExit();updateObsZoom()
  if(previous.length||Array.isArray(back)&&!titleOpen)note(state.f.title+'에 도착했다!'+(state.f.virtual?'  ·  가상 탐사: 실제로는 일반인이 들어갈 수 없는 곳이에요':'')+(reward?'  '+reward:''))
  else note(reward||(id==='dokdo'?'부두를 걸어 보고, 수첩에서 동도와 서도의 지형도를 열어 보세요.':id==='dodong'?'왼쪽 위 미니맵을 누르고 승선장을 고르면 독도행 배까지 걸어가요.':state.f.type==='chart'?'지명을 누르면 관찰할 수 있어요. 북쪽이 위예요.':['lens','dive'].includes(state.f.type)?'관찰용 화면이에요. 원을 움직여 표시를 살펴보세요.':state.f.desc.split('. ')[0].replace(/\.$/,'')+'.'))
- busy=false;resize();audio();paint();if(!card)placeCard()
+ resize();paint()
+ if(cover)await fader(false,260)
+ if(state.doorFx&&ticket===seq)await doorOut()
+ if(ticket!==seq)return
+ busy=false;audio();paint();if(!card)placeCard()
  if(pinned&&SITES[id]?.some(x=>x[0]===pinned))note(facts(pinned).name+' · 노란 원을 찾아보세요. 아래 우산몬 버튼으로도 만날 수 있어요.')
  else pinned=0
  if(!titleOpen&&story.read&&!story.arrived&&state.f.region==='독도')playPage(1)
@@ -408,6 +457,7 @@ function fieldMenu(){
  for(const [label,fn] of [['지금 할 일 목록',goalBook],['길 찾기 지도',localMap],['공부 수첩',()=>studyBook()],['추억 앨범  ·  Y',memoryHub],['이동 칸 '+(guideTiles?'숨기기':'보기')+'  ·  G',toggleLanes],['화면 숨기기  ·  T',foldScreen]]){
   const btn=el('button',label);btn.onclick=()=>{closePanel();fn()};more.append(btn)
  }
+ if(typeof box.querySelector==='function')box.querySelector('button:not(:disabled)')?.focus({preventScroll:true})
 }
 function foldScreen(){
  viewPanel(false);folded=!folded
@@ -620,6 +670,12 @@ async function setup(){
    return
   }
   if(panel.open){
+   // v3.27 탐험 메뉴는 포켓몬처럼 위아래 화살표로 고르고 Enter로 연다(X를 다시 누르면 닫힘)
+   if(panel.classList.contains('deckMenu')){
+    const list=[...$('content').querySelectorAll('button')].filter(b=>!b.disabled)
+    if(['ArrowUp','ArrowDown','KeyW','KeyS'].includes(e.code)&&list.length){e.preventDefault();const k=list.indexOf(document.activeElement),up=e.code==='ArrowUp'||e.code==='KeyW';list[(k<0?(up?list.length-1:0):(k+(up?-1:1)+list.length)%list.length)].focus();return}
+    if(e.code==='KeyX'&&!e.repeat){e.preventDefault();closePanel();return}
+   }
    if(greeting&&['Space','Enter'].includes(e.code)&&e.repeat){e.preventDefault();return}
    if(activeCard&&['Enter','Space'].includes(e.code)&&document.activeElement!==$('close')){e.preventDefault();if(!e.repeat)activeCard.fn()}
    return

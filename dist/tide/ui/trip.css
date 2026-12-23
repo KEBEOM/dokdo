@@ -378,3 +378,29 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 #goalBar.docked #goalChip .gTitle:before{content:'🎯 '}
 #goalBar.docked #goalChip:after{content:'펼치기 ▸';flex:none;font-size:11px;font-weight:800;color:#0b6a7a;white-space:nowrap}
 @media (max-width:900px){#goalBar.docked,#goalBar.docked #goalChip{width:180px}#main #goalBar #goalLater{font-size:12px;padding:0 6px;white-space:normal;width:52px;line-height:1.25}}
+
+/* v3.25 장면 전환 검은 막(포켓몬식 페이드) */
+#fader{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:30;transition:opacity .2s linear}
+#fader.on{opacity:1}
+
+/* v3.27 닌텐도 DS 포켓몬 하트골드·소울실버 느낌: 흰 창, 둥근 회청색 이중 테두리, 회색 글자와 옅은 그림자, ▶ 커서 */
+#panel:not(.conversation):not(.cinema),dialog:not(.conversation){background:#fbfcfd;border:4px solid #4a5866;border-radius:16px;box-shadow:inset 0 0 0 3px #b9c8d6,0 0 0 3px #e9eef2,0 0 0 6px #4a586699,0 12px 0 #10183038;color:#3c4048}
+#panel:not(.conversation):not(.cinema) .row,dialog:not(.conversation) .row{background:linear-gradient(#6d93b4,#4f7697);color:#fff;border-bottom:3px solid #b9c8d6;box-shadow:none;text-shadow:2px 2px 0 #2f4a62}
+#panel:not(.conversation):not(.cinema) .row h2:before{content:'◆';color:#ffe27a;text-shadow:none}
+dialog h2:before{content:'◆';color:#ffe27a;text-shadow:none}
+dialog .close{background:#fbfcfd;color:#4a5866;border:3px solid #4a5866;box-shadow:inset 0 0 0 2px #b9c8d6;border-radius:9px}
+dialog .close:hover{background:#e9eef2}
+#panel:not(.conversation):not(.cinema) button:not(.close),dialog:not(.conversation) button:not(.close){background:#fff;border:2px solid #8fa4b8;border-radius:8px;box-shadow:0 3px 0 #b9c8d6;color:#3c4048;text-shadow:1px 1px 0 #d6dbe0}
+#panel:not(.conversation):not(.cinema) button:not(.close):hover,dialog:not(.conversation) button:not(.close):hover{background:#f1f6fa;border-color:#4a5866}
+#panel.deckMenu{margin:calc(var(--top,12px) + 54px) var(--right,12px) auto auto;width:min(290px,88vw);padding:12px 10px 10px}
+#panel.deckMenu .row{margin:-12px -10px 8px;padding:8px 14px}
+#panel.deckMenu .deckGrid{grid-template-columns:1fr;gap:0}
+#panel.deckMenu .deckGrid button{display:flex;align-items:center;justify-content:flex-start;width:100%;position:relative;background:transparent!important;border:none!important;box-shadow:none!important;outline:none!important;text-align:left;font:17px/1.25 Galmuri,sans-serif;min-height:40px;padding:8px 10px 8px 34px;color:#3c4048;text-shadow:2px 2px 0 #d3d8dd;border-radius:6px}
+#panel.deckMenu .deckGrid button:before{content:'';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:15px;color:#3c4048}
+#panel.deckMenu .deckGrid button:is(:hover,:focus,:focus-visible):before{content:'▶'}
+#panel.deckMenu .deckGrid button:is(:hover,:focus,:focus-visible){background:#eef4f9!important}
+#panel.deckMenu .deckGrid button:disabled{color:#a9b1b8}
+#panel.deckMenu .deckGrid.more{border-top:2px solid #d3dde6;margin-top:6px;padding-top:6px}
+#panel.deckMenu small{color:#6a7a88}
+#main #toast{background:#fbfcfd;color:#3c4048;border:3px solid #4a5866;box-shadow:inset 0 0 0 2px #b9c8d6,0 4px 0 #10183038;border-radius:12px;text-shadow:1px 1px 0 #d6dbe0}
+@media(max-width:640px){#panel.deckMenu{margin:auto 8px 8px auto;width:min(260px,80vw)}#panel.deckMenu .deckGrid button{min-height:36px;font-size:15px;padding:6px 8px 6px 30px}}

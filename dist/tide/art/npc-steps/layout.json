@@ -1,0 +1,269 @@
+{
+  "frame": [
+    192,
+    192
+  ],
+  "pivot": [
+    96,
+    184
+  ],
+  "directions": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "gameColumns": [
+    "idle",
+    "step-a",
+    "step-b"
+  ],
+  "cycle": [
+    0,
+    1,
+    0,
+    2
+  ],
+  "actors": [
+    {
+      "index": 2,
+      "id": "professor",
+      "label": "김 박사",
+      "right_mirrored": true,
+      "file": "media/actors/2.webp",
+      "playable": false
+    },
+    {
+      "index": 3,
+      "id": "child",
+      "label": "마을 어린이",
+      "right_mirrored": true,
+      "file": "media/actors/3.webp",
+      "playable": false
+    },
+    {
+      "index": 4,
+      "id": "guide",
+      "label": "섬 해설사",
+      "right_mirrored": true,
+      "file": "media/actors/4.webp",
+      "playable": false
+    },
+    {
+      "index": 5,
+      "id": "guard",
+      "label": "안전요원",
+      "right_mirrored": true,
+      "file": "media/actors/5.webp",
+      "playable": false
+    },
+    {
+      "index": 6,
+      "id": "fisher",
+      "label": "어부",
+      "right_mirrored": true,
+      "file": "media/actors/6.webp",
+      "playable": false
+    },
+    {
+      "index": 7,
+      "id": "grandma",
+      "label": "마을 할머니",
+      "right_mirrored": true,
+      "file": "media/actors/7.webp",
+      "playable": false
+    },
+    {
+      "index": 8,
+      "id": "captain",
+      "label": "여객선 선장",
+      "right_mirrored": true,
+      "file": "media/actors/8.webp",
+      "playable": false
+    },
+    {
+      "index": 9,
+      "id": "deckhand",
+      "label": "갑판원",
+      "right_mirrored": true,
+      "file": "media/actors/9.webp",
+      "playable": false
+    },
+    {
+      "index": 10,
+      "id": "diver",
+      "label": "잠수 조사원",
+      "right_mirrored": true,
+      "file": "media/actors/10.webp",
+      "playable": false
+    },
+    {
+      "index": 11,
+      "id": "lighthouse",
+      "label": "등대지기",
+      "right_mirrored": true,
+      "file": "media/actors/11.webp",
+      "playable": false
+    },
+    {
+      "index": 12,
+      "id": "researcher",
+      "label": "해양 연구원",
+      "right_mirrored": true,
+      "file": "media/actors/12.webp",
+      "playable": false
+    },
+    {
+      "index": 13,
+      "id": "birder",
+      "label": "조류 관찰가",
+      "right_mirrored": true,
+      "file": "media/actors/13.webp",
+      "playable": false
+    },
+    {
+      "index": 14,
+      "id": "botanist",
+      "label": "식물 연구원",
+      "right_mirrored": true,
+      "file": "media/actors/14.webp",
+      "playable": false
+    },
+    {
+      "index": 15,
+      "id": "photographer",
+      "label": "사진가",
+      "right_mirrored": true,
+      "file": "media/actors/15.webp",
+      "playable": false
+    },
+    {
+      "index": 16,
+      "id": "teacher",
+      "label": "인솔 교사",
+      "right_mirrored": true,
+      "file": "media/actors/16.webp",
+      "playable": false
+    },
+    {
+      "index": 17,
+      "id": "student-a",
+      "label": "기록 담당",
+      "right_mirrored": true,
+      "file": "media/actors/17.webp",
+      "playable": false
+    },
+    {
+      "index": 18,
+      "id": "student-b",
+      "label": "관찰 담당",
+      "right_mirrored": true,
+      "file": "media/actors/18.webp",
+      "playable": false
+    },
+    {
+      "index": 19,
+      "id": "student-c",
+      "label": "채집 담당",
+      "right_mirrored": true,
+      "file": "media/actors/19.webp",
+      "playable": false
+    },
+    {
+      "index": 20,
+      "id": "shopkeeper",
+      "label": "가게 주인",
+      "right_mirrored": true,
+      "file": "media/actors/20.webp",
+      "playable": false
+    },
+    {
+      "index": 21,
+      "id": "chef",
+      "label": "식당 요리사",
+      "right_mirrored": true,
+      "file": "media/actors/21.webp",
+      "playable": false
+    },
+    {
+      "index": 22,
+      "id": "grandpa",
+      "label": "마을 할아버지",
+      "right_mirrored": true,
+      "file": "media/actors/22.webp",
+      "playable": false
+    },
+    {
+      "index": 23,
+      "id": "postman",
+      "label": "우편 배달원",
+      "right_mirrored": true,
+      "file": "media/actors/23.webp",
+      "playable": false
+    },
+    {
+      "index": 24,
+      "id": "hiker",
+      "label": "등산객",
+      "right_mirrored": true,
+      "file": "media/actors/24.webp",
+      "playable": false
+    },
+    {
+      "index": 25,
+      "id": "tourist",
+      "label": "여행객",
+      "right_mirrored": true,
+      "file": "media/actors/25.webp",
+      "playable": false
+    },
+    {
+      "index": 26,
+      "id": "villain-grunt-m",
+      "label": "몽땅랜드 직원 준",
+      "right_mirrored": true,
+      "file": "media/actors/26.webp",
+      "playable": false
+    },
+    {
+      "index": 27,
+      "id": "villain-grunt-f",
+      "label": "몽땅랜드 직원 린",
+      "right_mirrored": true,
+      "file": "media/actors/27.webp",
+      "playable": false
+    },
+    {
+      "index": 28,
+      "id": "villain-exec-ink",
+      "label": "잉크 팀장",
+      "right_mirrored": true,
+      "file": "media/actors/28.webp",
+      "playable": false
+    },
+    {
+      "index": 29,
+      "id": "villain-exec-crimson",
+      "label": "크림슨 팀장",
+      "right_mirrored": true,
+      "file": "media/actors/29.webp",
+      "playable": false
+    },
+    {
+      "index": 30,
+      "id": "villain-exec-indigo",
+      "label": "인디고 팀장",
+      "right_mirrored": true,
+      "file": "media/actors/30.webp",
+      "playable": false
+    },
+    {
+      "index": 31,
+      "id": "villain-leader",
+      "label": "백무 사장",
+      "right_mirrored": true,
+      "file": "media/actors/31.webp",
+      "playable": false
+    }
+  ]
+}

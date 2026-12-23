@@ -1,10 +1,11 @@
 {
   "name": "dokdo-usan-trip",
-  "version": "1.9.1-dokdo.3.21",
+  "version": "1.9.3-dokdo.3.26",
   "private": true,
   "scripts": {
     "build": "node tools/port-fields.cjs && node tools/build.cjs",
-    "test": "node tools/doors.cjs && node tools/steps.cjs && node tools/test.cjs && node tools/viewport.cjs && node --expose-gc tools/check.cjs index.html && node --expose-gc tools/check.cjs ../../dokdo-wind.html phone && node tools/poses.cjs && node tools/dialogue.cjs && node tools/check.cjs index.html phone resume && node tools/waves.cjs && node tools/field-check.cjs && node --expose-gc tools/friends.cjs index.html && node --expose-gc tools/gates.cjs index.html && node --expose-gc tools/gates.cjs ../../dokdo-wind.html phone && node --expose-gc tools/guide.cjs index.html && node tools/stride-test.cjs"
+    "test": "node tools/doors.cjs && node tools/steps.cjs && node tools/test.cjs && node tools/viewport.cjs && node --expose-gc tools/check.cjs index.html && node --expose-gc tools/check.cjs ../../dokdo-wind.html phone && node tools/poses.cjs && node tools/dialogue.cjs && node tools/check.cjs index.html phone resume && node tools/waves.cjs && node tools/field-check.cjs && node --expose-gc tools/friends.cjs index.html && node --expose-gc tools/gates.cjs index.html && node --expose-gc tools/gates.cjs ../../dokdo-wind.html phone && node --expose-gc tools/guide.cjs index.html && node tools/stride-test.cjs && node tools/patrol.cjs",
+    "actors": "python3 -I tools/outline-actors.py"
   },
   "devDependencies": {
     "@napi-rs/canvas": "0.1.100",

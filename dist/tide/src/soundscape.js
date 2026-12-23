@@ -162,3 +162,18 @@ function followField(s){
  }
  if(s.bugs>.1&&t>=nextInsect){pointSound('bugs',levels.bugs,s.bugPan);nextInsect=t+3+Math.random()*3.5}
 }
+
+// v3.25 문 여닫는 소리(짧은 딸깍 + 낮은 쿵): 녹음 파일 없이 만든다
+function doorSound(open=true){
+ if(!ctx||!woke||!prefs.on)return
+ const t=ctx.currentTime+.01,out=typeof sfxBus!=='undefined'?sfxBus:ctx.destination
+ const n=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.06),ctx.sampleRate),d=n.getChannelData(0)
+ for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)
+ const src=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain()
+ src.buffer=n;bp.type='bandpass';bp.frequency.value=open?2400:1700;bp.Q.value=3;g.gain.value=.22
+ src.connect(bp);bp.connect(g);g.connect(out);src.start(t)
+ const o=ctx.createOscillator(),og=ctx.createGain()
+ o.type='sine';o.frequency.setValueAtTime(open?140:110,t+.03);o.frequency.exponentialRampToValueAtTime(60,t+.2)
+ og.gain.setValueAtTime(.0001,t+.03);og.gain.exponentialRampToValueAtTime(.18,t+.05);og.gain.exponentialRampToValueAtTime(.0001,t+.24)
+ o.connect(og);og.connect(out);o.start(t+.03);o.stop(t+.26)
+}

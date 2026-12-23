@@ -1,7 +1,7 @@
-// v3.22 1.9.2 두 학생 걸음 시험(우리 판): 대원 시트만 불러 쓴다
+// v3.26 1.9.3 걸음 시험(우리 판): 인물 시트만 불러 쓴다
 const fs=require('fs'),assert=require('node:assert/strict'),{createCanvas,loadImage}=require('@napi-rs/canvas'),F=require('../data/fields.json')
 const images={}
-async function init(){for(const i of [0,1])images['c'+i]=await loadImage('media/actors/'+i+'.webp')}
+async function init(){for(let i=0;i<32;i++)images['c'+i]=await loadImage('media/actors/'+i+'.webp')}
 const {world,studentFrame,studentWidth}=new Function(fs.readFileSync('game.js','utf8')+';return {world,studentFrame,studentWidth}')()
 const report={sheets:0,frames:0,routes:0,shortTaps:0,sizes:[],steps:0}
 function measure(i,d,col,s){
@@ -23,13 +23,13 @@ function measure(i,d,col,s){
 }
 ;(async()=>{
  await init([])
- for(let i=0;i<2;i++){
+ for(let i=0;i<32;i++){
   for(let size of [128,192]){
    const set=[]
    for(let d=0;d<4;d++){
     const frames=[0,1,2].map(k=>measure(i,d,k,size))
     assert(Math.max(...frames.map(x=>x.height))-Math.min(...frames.map(x=>x.height))<=3)
-    if(d===1||d===2)assert(frames.every(p=>p.feet<=size*.32))
+    if(d===1||d===2)assert(frames.every(p=>p.feet<=size*.32),JSON.stringify({i,d,size,frames}))
     set.push(frames)
    }
    report.sizes.push({actor:i,size,standing:set[0][0].height,side:set[1]})
@@ -60,5 +60,5 @@ function measure(i,d,col,s){
   }
  }
  fs.writeFileSync('checks/stride.json',JSON.stringify(report,null,2))
- console.log('Student walk',report.routes,'routes',report.steps,'steps')
+ console.log('Cast walk',report.routes,'routes',report.steps,'steps')
 })()

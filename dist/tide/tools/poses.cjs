@@ -1,22 +1,30 @@
-const {createCanvas,loadImage}=require('@napi-rs/canvas'),fs=require('fs')
-const frame=new Function('document',fs.readFileSync('game.js','utf8')+';return sideFrame')({createElement:()=>createCanvas(192,192)})
+const {createCanvas,loadImage}=require('@napi-rs/canvas'),fs=require('fs'),assert=require('assert/strict')
+const A=require('../data/actors.json').actors
 ;(async()=>{
- let c=createCanvas(1280,600),g=c.getContext('2d')
- g.fillStyle='#e3e6cf';g.fillRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false
- let count=0
+ let count=0,unique=0
  for(let i=0;i<32;i++){
- const p=await loadImage('media/actors/'+i+'.webp')
- for(let d of [1,2])for(let k=0;k<8;k++){
- let s
- if(i<2){
-  s=createCanvas(192,192)
-  const col=[0,1,0,2][k%4]
-  s.getContext('2d').drawImage(p,col*192,d*192,192,192,0,0,192,192)
- }else s=frame(p,i,d,k)
- let row=[1,0,25,3].indexOf(i)
- if(row>=0&&d===(row%2?2:1))g.drawImage(s,160*k,150*row,150,150)
- if(!s.getContext('2d').getImageData(0,183,192,1).data.some(x=>x))throw Error('foot anchor')
- count++
+ const p=await loadImage(A[i].file)
+ assert.equal(p.width,576);assert.equal(p.height,768)
+ const cv=createCanvas(576,768),g=cv.getContext('2d')
+ g.drawImage(p,0,0)
+ for(let d=0;d<4;d++){
+  const seen=new Set()
+  for(let col=0;col<3;col++){
+   const a=g.getImageData(192*col,d*192,192,192).data
+   let min=192,max=0,feet=0
+   for(let j=0;j<a.length;j+=4)if(a[j+3]){
+    const x=(j/4)%192,y=Math.floor(j/768)
+    assert.equal(a[j+3],255)
+    assert(x>0&&x<191&&y>0&&y<=183)
+    assert(!(a[j]>140&&a[j+2]>140&&a[j+1]<54))
+    if(y===183)feet++
+    min=Math.min(min,y);max=Math.max(max,y)
+   }
+   assert(feet>=2&&max===183&&min>=1)
+   seen.add(Buffer.from(a).toString('base64'));count++
+  }
+  assert.equal(seen.size,3,'duplicate '+i+' '+d)
+  unique+=seen.size
  }}
- fs.writeFileSync('checks/poses.png',c.toBuffer('image/png'));console.log(count)
+ console.log('Full frames',count,unique)
 })()
