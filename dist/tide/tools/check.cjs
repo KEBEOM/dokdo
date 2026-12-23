@@ -191,7 +191,7 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
   for(let i=0;i<app.FIELDS[id].points.length;i++){app.inspect(i);assert(els.panel.open);app.closePanel();checks.points++}
   for(let p of app.state().animals){
    assert(app.MONSTER_DOTS.frames[String(p.n).padStart(3,'0')]);app.observe(p.n)
-   const [cv,actions]=els.content.children;assert(cv.ready);actions.children[0].onclick()
+   const [cv,actions]=els.content.children;for(let k=0;k<100&&!cv.ready;k++)await new Promise(r=>setTimeout(r,20));assert(cv.ready);actions.children[0].onclick()
    assert(app.record.album[p.n]);checks.animals++
    if(p.n===66&&id==='dsea'||p.n===28&&id==='nari'||p.n===100)snap(cv,'card-'+p.n)
    app.closePanel()

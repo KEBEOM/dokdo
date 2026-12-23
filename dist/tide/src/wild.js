@@ -124,7 +124,7 @@ function snapshot(c,bg,sheet,n,id){
  const m=facts(n),[_,a,b]=SITES[id].concat(EARLIER[id]||[]).find(p=>p[0]===n)
  const sw=bg.width*.46,sh=Math.min(bg.height,sw*.5),left=Math.max(0,Math.min(bg.width-sw,bg.width*a/288-sw/2)),up=Math.max(0,Math.min(bg.height-sh,bg.height*b/192-sh*.72))
  c.fillStyle=ink;c.fillRect(0,0,W,H)
- c.imageSmoothingEnabled=false;c.drawImage(bg,left,up,sw,sh,0,0,W,480)
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";c.drawImage(bg,left,up,sw,sh,0,0,W,480)
  c.fillStyle='#0520461f';c.fillRect(0,0,W,480)
  c.fillStyle='#0a284573';c.beginPath();c.ellipse(480,374,116,21,0,0,7);c.fill()
  c.fillStyle='#072e49aa';c.beginPath();c.arc(480,240,185,0,Math.PI*2);c.fill()

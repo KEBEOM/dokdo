@@ -125,7 +125,7 @@ function renderTale(c,A,ep,i,age=2,tall=false){
  else if(art==='night'||art==='storm')nightArt(c,A,art==='storm',age)
  else if(art==='paper'||art==='reply')letterArt(c,A,n,id,art==='reply'?photo:null)
  else{
-  const img=A[art]
+  const img=A[sceneArt(art)]
   // v3.14 본편 컷씬 그림(ui/cuts/story-*)은 장면 직전에 불러온다. 아직이면 남색 바탕으로 잠깐 기다린다.
   if(!img){storyArt(art);c.fillStyle='#0a2a44';c.fillRect(0,0,1280,616)}
   else{const h=img.width*616/1280
@@ -188,9 +188,9 @@ function updateLetter(){
  $('letterBtn').textContent=Object.keys(story.photos).length&&!story.sent?'답장':'편지'
 }
 const storyLoading={}
-function storyArt(k){if(images[k]||storyLoading[k]||!DATA.imgs[k])return;storyLoading[k]=loadFree(DATA.imgs[k]).then(img=>{images[k]=img;if(movie)filmPaint()}).catch(()=>{})}
+function storyArt(k){k=sceneArt(k);if(images[k]||storyLoading[k]||!DATA.imgs[k])return;storyLoading[k]=loadFree(DATA.imgs[k]).then(img=>{images[k]=img;if(movie)filmPaint()}).catch(()=>{})}
 function playPage(ch,n=67,id='dokdo',photo=null,replay=false,extra=null){
- for(const [k] of (extra?[]:storyLines(ch,n,id)))if(!images[k]&&DATA.imgs[k])storyArt(k)
+ for(const [k] of (extra?[]:storyLines(ch,n,id)))if(!images[sceneArt(k)]&&DATA.imgs[sceneArt(k)])storyArt(k)
  show(extra?momentBy[extra.key].title:taleTitles[ch],'cinema')
  const cv=add('canvas','','film'),next=button('다음',()=>nextBeat(1)),previousBtn=button('이전',()=>nextBeat(-1)),skip=button('건너뛰기',()=>endMovie())
  movie={ch,n,id,photo,replay,cv,next,previousBtn,skip,...extra,lines:extra?sideScript(extra.key,extra.mem):storyLines(ch,n,id),i:0,age:0,tick:0}

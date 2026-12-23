@@ -15,6 +15,8 @@ function build(single,file,prefix='',classic=''){
  const imgs={skyLetter:url('ui/letter.webp'),skySchool:url('ui/classroom.webp'),uiMain:url('ui/camera.webp'),uiAlt:url('ui/voyage.webp'),uiLogo:url('ui/title-logo.webp'),wild:url('media/monsters/dots.png')},thumbs={},audio={},photos={},sprites={}
  for(let name of fs.readdirSync('ui/cuts'))imgs['cs_'+name.split('.')[0]]=url('ui/cuts/'+name)
  for(let id in fields){imgs[id]=url('media/map/'+id+'.webp');thumbs[id]=url('media/thumb/'+id+'.webp')}
+ // v3.24 컷씬·풍경 사진·도착 카드용 예전 고화질 풍경 그림(걷는 지도는 1.8 칸 그림 그대로)
+ for(let id in fields)if(fields[id].type!=='room'&&fs.existsSync('media/scene/'+id+'.webp'))imgs['scene_'+id]=url('media/scene/'+id+'.webp')
  names.forEach((n,i)=>imgs['c'+i]=url('media/actors/'+i+'.webp'))
  for(let i=1;i<=100;i++){
   const n=String(i).padStart(3,'0')

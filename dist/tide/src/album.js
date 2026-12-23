@@ -171,7 +171,7 @@ function toggleBuddy(n){
  note(facts(n).name+(record.buddy?' · 함께 걷기 시작! 친구를 누르거나 R로 말 걸기':' · 동행을 마쳤다!'))
 }
 async function makePost(cv,n,id){
- const img=images[id]||await loadFree(DATA.imgs[id])
+ const img=images[sceneArt(id)]||await loadFree(DATA.imgs[sceneArt(id)]).then(a=>images[sceneArt(id)]=a)
  snapshot(cv.getContext('2d'),img,images.wild,n,id);cv.ready=true
 }
 function loadFree(src){return new Promise((ok,bad)=>{const a=new Image();a.onload=()=>ok(a);a.onerror=bad;a.src=src})}

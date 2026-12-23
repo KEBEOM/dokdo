@@ -44,7 +44,7 @@ function openArrival(id){
  $('acRegion').textContent=f.region;$('acTitle').textContent=f.title;$('acFact').textContent=text
  $('acState').textContent='불러오는 중…';$('acPause').textContent='잠시 멈춤 (P)'
  box.classList.remove('noart');img.onerror=()=>box.classList.add('noart');img.alt=f.title+' 전체 풍경'
- img.src=DATA.imgs[id]
+ img.src=DATA.imgs[sceneArt(id)]
  box.hidden=false;box.classList.remove('out');void box.offsetWidth;box.classList.add('in')
  let done
  const finished=new Promise(r=>done=r)

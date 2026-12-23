@@ -95,6 +95,9 @@ function npcAt(x,y){
  }).sort((a,b)=>b.y-a.y)[0]
 }
 // v3.20 칸 이동 장면은 칸 크기에 맞춰 ‘가까이’의 기준을 넓힌다(64칸 73, 128칸 102)
+// v3.24 컷씬·풍경 사진·도착 카드·동행 배경에는 예전 고화질 풍경 그림(scene_<id>)을 쓴다
+// 건물 내부(실내·여객선 26곳)는 1.9 실내 그림을 그대로 쓴다
+function sceneArt(k){return FIELDS[k]&&FIELDS[k].type!=='room'&&DATA.imgs['scene_'+k]?'scene_'+k:k}
 function reach(){return state?.tile?Math.max(73,state.tile*.8):73}
 // v3.21 1.9.1: 건물·가구 그림 영역(fields hits)을 누르면 그 지점으로 간다
 function roomSpot(x,y){
@@ -203,6 +206,8 @@ function placeCard(){
 async function setScene(id,from='',back=false){
  const ticket=++seq
  closePanel();busy=true
+ // v3.24 사진·동행 배경용 고화질 풍경을 미리 받아 둔다(관찰 카드가 바로 그 그림으로 뜨게)
+ {const sk=sceneArt(id);if(sk!==id&&!images[sk])loadFree(DATA.imgs[sk]).then(a=>images[sk]=a).catch(()=>{})}
  // v3.11 명소 22곳은 도착 카드(풀샷·틈새 지식)를 보여 주며 지도를 준비한다. 카드가 끝나거나 ‘바로 가기’ 뒤, 지도가 준비되면 한 번만 들어간다.
  const card=wantsCard(id,state?.id,back),shown=card?openArrival(id):null
  try{await load(id);arrivalReady();if(shown)await shown}catch(e){closeArrival();if(ticket===seq){busy=false;note('장면을 불러오지 못했어요. 다시 시도해 주세요.')}return}

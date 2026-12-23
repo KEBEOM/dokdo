@@ -191,8 +191,8 @@ function openMoment(key,replay=false,resume=null){
  for(const k of key==='two'?[mem.ul,mem.dk]:key==='shutter'?[mem.id]:[]){
   const tag='memory_'+k
   if(!images[tag]){
-   if(images[k])images[tag]=images[k]
-   else {loadFree(DATA.thumbs[k]).then(img=>images['mini_'+k]=img).catch(()=>{});loadFree(DATA.imgs[k]).then(img=>images[tag]=img).catch(()=>{})}
+   if(images[sceneArt(k)])images[tag]=images[sceneArt(k)]
+   else {loadFree(DATA.thumbs[k]).then(img=>images['mini_'+k]=img).catch(()=>{});loadFree(DATA.imgs[sceneArt(k)]).then(img=>images[tag]=img).catch(()=>{})}
   }
  }
  playPage(3,mem.n,mem.id,null,replay,{key,mem,resume})

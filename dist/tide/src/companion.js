@@ -18,7 +18,8 @@ function visitFriend(){
  cv.width=1152;cv.height=648;cv.setAttribute?.('aria-label',m.name+' 몸을 누르거나 쓸어 보세요. 손 위의 '+treat+'도 건넬 수 있어요.')
  line.setAttribute('aria-live','polite')
  const b=record.care[n]=pastCare(record,n)
- const e=companion={n,m,plant,under,forest,cv,b,t:0,tick:0,act:'idle',start:-10,pos:null,drag:null,bg:images[under?'cs_depth':forest?'spring':'cs_echo']||images[state.id]}
+ const e=companion={n,m,plant,under,forest,cv,b,t:0,tick:0,act:'idle',start:-10,pos:null,drag:null,bg:images[under?'cs_depth':forest?'spring':'cs_echo']||images[sceneArt(state.id)]||images[state.id]}
+ if(!under&&!forest&&!images.cs_echo&&!images[sceneArt(state.id)]&&DATA.imgs[sceneArt(state.id)])loadFree(DATA.imgs[sceneArt(state.id)]).then(pic=>{images[sceneArt(state.id)]=pic;if(companion===e){e.bg=pic;paintFriend(e)}}).catch(()=>{})
  if(forest&&!images.spring)loadFree(DATA.imgs.spring).then(pic=>{if(companion===e){e.bg=pic;paintFriend(e)}}).catch(()=>{})
  const answers={
   조류:['고개를 기울이며 대답했다.','깃털을 부풀리고 내 손에 살짝 기댔다.','별열매를 콕콕 쪼아 먹었다!'],
