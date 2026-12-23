@@ -25,41 +25,63 @@ function plaque(c,x,y,w,h,lit){
  c.fillStyle=lit?'#ffe583':'#285875';c.fillRect(x+18,y+10,w-36,4)
 }
 function drawCover(c,art,logo,options={}){
- const alt=options.alt,tall=options.tall, W=tall?768:1600,H=tall?1280:900
- if(c.canvas.width!==W)c.canvas.width=W
- if(c.canvas.height!==H)c.canvas.height=H
- c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium'
- if(tall){
-  c.fillStyle='#073154';c.fillRect(0,0,W,H)
-  const width=alt?1120:768,top=alt?277:365,ht=Math.round(width*art.height/art.width)
-  titleTide(c,art,W-width,top,width,ht,alt,options.time||0)
-  for(let y of [top-7,top+ht]){c.fillStyle='#4ac9c2';c.fillRect(0,y,W,7);c.fillStyle='#fff6cc';c.fillRect(0,y+2,W,2)}
-  c.drawImage(logo,45,alt?20:70,678,226)
-  waves(c,0,1232,242,'#1c6981');waves(c,526,1232,242,'#1c6981')
- }else{
-  titleTide(c,art,0,0,W,H,alt,options.time||0)
-  if(alt)c.drawImage(logo,33,360,594,198);else c.drawImage(logo,383,27,834,278)
+ const {alt,tall,resume,time=0}=options
+ const W=tall?768:1600,H=tall?Math.max(1216,Math.round(768*options.aspect)||1366):Math.max(810,Math.min(1300,Math.round(1600*options.aspect)||900))
+ if(c.canvas.width!==W||c.canvas.height!==H){c.canvas.width=W;c.canvas.height=H}
+ const X=W/2,sky=alt?'#403886':'#2289ed',sea=alt?'#372858':'#114d87'
+ const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)}
+ const step=Math.floor(time*10)
+ const buttons=[],wave=Math.round(Math.sin(time*1.7)*2)
+ const hw=tall?454:Math.max(900,H-160)
+ const top=tall?Math.round((H-hw)*.41):Math.round((H-hw)*.42)
+ rect(0,0,W,H,sky)
+ c.imageSmoothingEnabled=false
+ if(top>0){rect(0,0,W,top+4,alt?'#41368d':'#167df6');if(tall)for(let n=0;n<19;n++)glint(c,(n*347)%W,(n*167)%top,5+(n+step)%5,'#fcffff9e')}
+ if(top+hw<H)rect(0,top+hw-4,W,H-top-hw+4,sea)
+ c.drawImage(art,0,top+wave-3,W,hw+6)
+ if(tall||H>902){
+  const end=top+hw
+  for(let k=0;k<4;k++)waves(c,0,end+24+k*95,W,alt?'#503564':'#1b6899')
+  rect(0,end-3,W,10,ink);rect(0,end,W,4,'#acf2eb')
  }
- if(!tall&&!alt){
-  const cx=800,cy=549
-  tileBox(c,cx-162,cy-22,324,46,10,'#062b4ee6')
-  lettering(c,'우산몬 관찰 여행',cx,cy-2,25,'#fff9de','center')
-  glint(c,cx-128,cy,8,gold);glint(c,cx+128,cy,8,gold)
- }else if(tall&&!alt)lettering(c,'우산몬 관찰 여행',384,317,28,cream,'center')
- const action=tall?[[92,alt?930:846,584,121],[92,alt?1067:990,282,106],[394,alt?1067:990,282,106]]:alt?[[112,573,440,85],[112,674,212,72],[340,674,212,72]]:[[580,588,440,91],[580,694,212,76],[808,694,212,76]]
- action.forEach(([x,y,w,h],i)=>{
-  const main=!i,label=[options.resume?'탐험 계속하기':'탐험 시작','대원 선택','이용 방법'][i]
-  plaque(c,x,y,w,h,main)
-  lettering(c,label,x+w/2,y+h/2-4,(main?36:26)*(tall?1.3:1),main?ink:cream,'center',w-48)
-  if(main){glint(c,x+41,y+h/2,10,'#b75910');glint(c,x+w-41,y+h/2,10,'#b75910')}
- })
- // v3.04 ‘그림 바꾸기’ 대신, 이어 하기 기록이 있을 때만 ‘새로 시작’
- const change=tall?[252,1192,264,82]:[1198,24,176,58], [x,y,w,h]=change
- if(options.resume){
-  tileBox(c,x,y,w,h,11,'#053055db')
-  lettering(c,'↺  새로 시작',x+w/2,y+h/2-2,tall?30:22,cream,'center',w-18)
+ for(let i=0;i<29;i++){
+  const x=Math.round(W*(.29+((i*47)%101)*.0042)),y=Math.round(top+hw*((alt?.682:.613)+(i*17%43)/206))
+  const a=(step+i*7)%28
+  if(a<8)glint(c,x,y,3+Math.min(7,Math.abs(4-a)*2),alt?'#fff3be':'#f4ffff')
  }
- return [...action,change]
+ if(alt)for(let i=0;i<18;i++)if((step+i)%25<9)glint(c,(281*i+26)%W,(34*i+66)%Math.max(156,top+150),4,cream)
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high'
+ const lw=tall?700:Math.max(685,Math.min(826,(top+300)*2.6))
+ const ly=tall?Math.max(16,top-270):Math.max(16,top+18)
+ c.drawImage(logo,X-lw/2,ly,lw,lw/3) // 로고는 고정(물결만 움직임)
+ const y=tall?Math.round(top+hw+(H-top-hw-330)*.42):Math.min(H-238,Math.round(top+hw*(alt?.69:.655)))
+ const bw=tall?594:476,bh=tall?119:89,sh=tall?98:73
+ const line=(x,y,w,h,label,lit)=>{
+  buttons.push([x,y,w,h])
+  const band=(m,col,dy=0)=>tileBox(c,x+m,y+m+dy,w-m*2,h-m*2,Math.max(3,14-m),col)
+  band(0,'#14214077',8);band(0,ink);band(4,lit?'#fff7bd':'#fff');band(8,lit?'#ba5a34':'#49779d');band(11,lit?'#ffaf36':'#acd2eb')
+  tileBox(c,x+11,y+11,w-22,h-30,5,lit?'#ffe175':'#f6ffff')
+  rect(x+21,y+12,w-42,5,'#ffffe3')
+  lettering(c,label,x+w/2,y+h/2-3,lit?(tall?47:35):tall?33:25,ink,'center',w-36)
+  if(lit){
+   let p=12+Math.round(Math.sin(time*5)*4)
+   for(let k=0;k<5;k++)rect(x+20+p+5*k,y+h/2-18+k*3,5,32-k*6,'#bf482f')
+   glint(c,x+w-43,y+h/2-3,12,'#c16b25')
+  }
+ }
+ line(X-bw/2,y,bw,bh,resume?'탐험 계속하기':'탐험 시작',true)
+ line(X-bw/2,y+bh+15,bw/2-7,sh,'대원 선택',false)
+ line(X+7,y+bh+15,bw/2-7,sh,'이용 방법',false)
+ let ch=tall?[239,y+bh+sh+50,290,73]:[W-199,25,171,54]
+ buttons.push(ch);tileBox(c,...ch,9,'#152747c9')
+ lettering(c,alt?'낮 풍경':'노을 풍경',ch[0]+ch[2]/2,ch[1]+ch[3]/2-1,tall?30:22,cream,'center',ch[2]-12)
+ // v3.04 이어 하기 기록이 있으면 ‘새로 시작’(다섯째 단추)
+ if(resume){
+  const nw=tall?[239,ch[1]+ch[3]+14,290,73]:[28,25,171,54]
+  buttons.push(nw);tileBox(c,...nw,9,'#152747c9')
+  lettering(c,'↺  새로 시작',nw[0]+nw[2]/2,nw[1]+nw[3]/2-1,tall?30:22,cream,'center',nw[2]-12)
+ }
+ return buttons
 }
 function beacon(c,x,y,s){
  const rows=[
@@ -98,42 +120,39 @@ function textRows(c,s,max){
 }
 const quietText=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
 function seaPanel(c,x,y,w,h){
- const band=(m,col)=>tileBox(c,x+m,y+m,w-2*m,h-2*m,Math.max(2,18-m),col)
- tileBox(c,x,y+7,w,h,18,'#0318308f')
- band(0,ink);band(4,'#80e2ed');band(7,'#228eba');band(12,ink);band(15,'#c3f1f5');band(21,'#fffefa')
- for(let k=30;k<w-25;k+=16){
-  c.fillStyle='#d9ffff';c.fillRect(x+k,y+7,5,4);c.fillRect(x+k,y+h-11,5,4)
+ const band=(m,col)=>tileBox(c,x+m,y+m,w-2*m,h-2*m,Math.max(2,16-m),col)
+ tileBox(c,x,y+7,w,h,18,'#14133683')
+ band(0,'#282546');band(4,'#fffbe6');band(8,'#4a6a9a');band(12,'#283654');band(15,'#bfdef2');band(22,'#fffefa')
+ for(let i=0;i<4;i++){
+  let u=x+(i%2?w-20:8),v=y+(i<2?8:h-20)
+  c.fillStyle='#252b50';c.fillRect(u-2,v-2,16,16);c.fillStyle=gold;c.fillRect(u,v,12,12);c.fillStyle=cream;c.fillRect(u,v,6,6)
  }
- for(let u of [x+13,x+w-13])for(let v of [y+13,y+h-13]){
-  c.fillStyle=ink;c.fillRect(u-6,v-6,12,12);c.fillStyle=gold;c.fillRect(u-4,v-4,8,8);c.fillStyle='#fff8ce';c.fillRect(u-4,v-4,4,4)
- }
-}
-// v3.27 대화 상자: 닌텐도 DS 포켓몬 하트골드·소울실버 느낌(흰 바탕, 둥근 회청색 이중 테두리, 회색 글자와 옅은 그림자, 빨간 ▼)
-function hgText(c,s,x,y,n,color='#3c4048',align='left',max=1400){
- setFace(c,n);c.textAlign=align;c.textBaseline='middle'
- c.fillStyle='#cfd3d8';c.fillText(s,x+2,y+2,max);c.fillText(s,x+2,y,max);c.fillText(s,x,y+2,max)
- c.fillStyle=color;c.fillText(s,x,y,max)
 }
 function drawCard(c,o){
- const tall=o.tall,W=tall?676:1096,x=tall?34:44,n=tall?31:33,step=n+14
- setFace(c,n);const rows=textRows(c,o.text,W-x*2-12),H=124+Math.max(2,rows.length)*step
+ const tall=o.tall,W=tall?676:1096,x=tall?36:42,n=tall?32:35,step=n+13
+ const face=o.portrait,margin=face&&!tall?153:0
+ setFace(c,n);const rows=textRows(c,o.text,W-x*2-12-margin),H=134+Math.max(2,rows.length)*step
  if(c.canvas.width!==W*2||c.canvas.height!==H*2){c.canvas.width=W*2;c.canvas.height=H*2}
  c.clearRect(0,0,W*2,H*2);c.save();c.scale(2,2)
- const frame=(m,col)=>tileBox(c,m,23+m,W-m*2,H-32-m*2,Math.max(3,18-m),col)
- tileBox(c,2,33,W-2,H-33,18,'#10183040')
- frame(0,'#4a5866');frame(4,'#8fa4b8');frame(8,'#5d7286');frame(11,'#e9eef2');frame(14,'#ffffff')
- setFace(c,24)
- let width=Math.min(W*.49,Math.max(151,c.measureText(o.name).width+56))
- tileBox(c,31,0,width,50,10,'#4a5866');tileBox(c,35,4,width-8,42,8,'#f4f7f9');tileBox(c,39,8,width-16,34,6,'#ffffff')
- if(!o.blank){
-  hgText(c,o.name,31+width/2,25,24,'#2f4f6e','center',width-30)
-  let rem=o.shown??Infinity
-  rows.forEach((row,i)=>{hgText(c,row.slice(0,Math.max(0,rem)),x,84+i*step,n);rem-=row.length})
-  hgText(c,o.meta,x,H-46,tall?17:19,'#6a7a88','left',W*.56)
-  hgText(c,o.shown<o.text.length?'바로 보기':o.action,W-78,H-47,22,'#2f6f8e','right',W*.29)
-  for(let i=0;i<5;i++){c.fillStyle='#e04a2c';c.fillRect(W-64+i*3,H-56+i*4+(o.bob||0),27-i*6,4)}
-  tileBox(c,W-70,14,44,40,8,'#4a5866');tileBox(c,W-67,17,38,34,6,'#ffffff');lettering(c,'×',W-48,33,28,'#4a5866','center')
+ seaPanel(c,0,29,W,H-38)
+ setFace(c,26)
+ const tab=tall&&face?107:32,width=Math.min(W*.58,Math.max(151,c.measureText(o.name).width+62))
+ tileBox(c,tab,0,width,56,10,'#292645');tileBox(c,tab+4,4,width-8,48,6,'#8fedd8');tileBox(c,tab+7,8,width-14,44,5,'#157e78')
+ if(face){
+  const s=tall?73:144,u=tall?31:36,v=tall?-1:Math.round((H-s)/2+10)
+  if(!tall){
+   tileBox(c,u,v,s,s,9,'#43597b');tileBox(c,u+3,v+3,s-6,s-6,7,'#c3ece4')
+   for(let i=0;i<4;i++)waves(c,u+4,v+22+i*30,s-8,'#ade4d8')
+  }
+  c.imageSmoothingEnabled=true;c.drawImage(face,0,0,192,192,u,v,s,s)
  }
+ lettering(c,o.name,tab+width/2,28,26,cream,'center',width-30)
+ let rem=o.shown??Infinity
+ rows.forEach((row,i)=>{lettering(c,row.slice(0,Math.max(0,rem)),x+margin,90+i*step,n,'#282640');rem-=row.length})
+ lettering(c,o.meta,x+margin,H-51,tall?19:20,'#557590','left',W*.48)
+ lettering(c,o.shown<o.text.length?'바로 보기':o.action,W-82,H-51,23,teal,'right',W*.29)
+ for(let i=0;i<5;i++){c.fillStyle='#e05141';c.fillRect(W-67+i*3,H-59+i*4+(o.bob||0),27-i*6,4)}
+ tileBox(c,W-82,10,51,46,8,'#282546');tileBox(c,W-78,14,43,38,6,'#dc5253');lettering(c,'×',W-56,31,29,'#ffffff','center')
  c.restore()
- return {width:W,height:H,lines:rows,close:[W-83,0,78,68],action:[Math.round(W*.66),H-84,Math.round(W*.34-18),64]}
+ return {width:W,height:H,lines:rows,close:[W-91,0,84,72],action:[Math.round(W*.66),H-84,Math.round(W*.34-18),64]}
 }

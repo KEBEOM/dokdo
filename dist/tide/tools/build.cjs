@@ -3,7 +3,7 @@ process.chdir(path.join(__dirname,'..'))
 const read=p=>fs.readFileSync(p,'utf8'),json=p=>JSON.parse(read(p))
 const fields=json('data/fields.json'),names=json('data/actors.json').actors.map(a=>a.label)
 const clean=s=>s.replace(/^import .+$/gm,'').replace(/^export /gm,'')
-const parts={STORY:read('src/story.js')+'\n'+read('src/moments.js')+'\n'+read('src/greeting.js')+'\n'+read('src/companion.js'),NOTEBOOK:read('src/notebook.js')+'\n'+read('src/legend.js')+'\n'+read('src/goals.js')+'\n'+read('src/arrival.js')+'\n'+read('src/saga.js')+'\n'+read('src/guide.js'),SCORE:'const score=(()=>{\n'+clean(read('src/music-data.js')+'\n'+read('src/new-music.js')+'\n'+read('src/soundscape.js')+'\n'+read('src/audio.js'))+'\nreturn {sfx,music,jingle,setOn,setVolume,audioPrefs,currentMusic,followField,localEffect,doorSound,footstep,unlock,isOn,trackName:k=>TRACKS[k]?.name||"",syncSwitch:v=>prefs.on=!!v}})()',DOTS:clean(read('src/monster-dots.js')),WILD:read('src/wild.js'),SITES:read('src/sites.js'),ALBUM:read('src/album.js'),GAME:read('game.js'),APP:read('src/habitat.js')+'\n'+read('app.js'),KIT:read('ui/sea.js')+'\n'+read('ui/kit.js'),SKIN:read('ui/skin.css'),THEME:read('ui/trip.css')}
+const parts={STORY:read('src/story.js')+'\n'+read('src/moments.js')+'\n'+read('src/greeting.js')+'\n'+read('src/companion.js'),NOTEBOOK:read('src/notebook.js')+'\n'+read('src/legend.js')+'\n'+read('src/goals.js')+'\n'+read('src/arrival.js')+'\n'+read('src/saga.js')+'\n'+read('src/guide.js'),SCORE:'const score=(()=>{\n'+clean(read('src/music-data.js')+'\n'+read('src/new-music.js')+'\n'+read('src/soundscape.js')+'\n'+read('src/audio.js'))+'\nreturn {sfx,music,jingle,setOn,setVolume,audioPrefs,currentMusic,followField,localEffect,doorSound,footstep,unlock,isOn,trackName:k=>TRACKS[k]?.name||"",syncSwitch:v=>prefs.on=!!v}})()',DOTS:clean(read('src/monster-dots.js')),WILD:read('src/wild.js'),SITES:read('src/sites.js'),ALBUM:read('src/album.js'),GAME:read('game.js'),APP:read('src/habitat.js')+'\n'+read('app.js'),KIT:read('ui/sea.js')+'\n'+read('ui/kit.js'),SKIN:read('ui/skin.css'),THEME:read('ui/trip.css')+'\n'+read('ui/tide.css')}
 // 독도 탐험대 v3: 출력 세 가지 — 폴더판(dist/tide/index.html), 저장소 배포 자리(dist/index.html · 그림은 tide/ 아래), 한 파일 실행판(저장소 맨 위 dokdo-wind.html)
 function build(single,file,prefix='',classic=''){
  const url=p=>{
@@ -26,7 +26,7 @@ function build(single,file,prefix='',classic=''){
  const data={imgs,thumbs,names,audio,photos,sprites,species:json('data/species.json'),lines:json('ui/lines.json')}
  const payload='const DATA='+JSON.stringify(data)+',FIELDS='+JSON.stringify(fields)+',COAST='+read('data/dokdo-coast.json')+',LEARN='+read('data/learning.json')+',CLASSIC='+JSON.stringify(classic)+';'
  let html=read('template.html').replace('</head>','</head>\n<!-- '+read('media/fonts/Galmuri-OFL.md')+' -->\n')
- for(const [id,s] of Object.entries({...parts,FONT:url('media/fonts/Galmuri11.woff2'),PAYLOAD:payload}))html=html.replace('/*'+id+'*/',()=>s)
+ for(const [id,s] of Object.entries({...parts,GEAR:url('ui/gear.png'),FONT:url('media/fonts/Galmuri11.woff2'),PAYLOAD:payload}))html=html.replace('/*'+id+'*/',()=>s)
  new Function(html.split('<script>')[1].split('</script>')[0])
  fs.writeFileSync(file,html);console.log(file,fs.statSync(file).size)
 }

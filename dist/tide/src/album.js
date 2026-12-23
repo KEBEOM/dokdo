@@ -61,9 +61,9 @@ function awardBadges(){
  return ''
 }
 function thumbnail(n,cls=''){
- const e=el('canvas','',cls);e.width=e.height=160;e.setAttribute?.('aria-label',facts(n).name)
+ const e=el('canvas','',cls);e.width=e.height=256;e.setAttribute?.('aria-label',facts(n).name)
  const key=String(n).padStart(3,'0'),[u,v,w,h]=MONSTER_DOTS.frames[key]
- const z=144/Math.max(w,h);dot(e.getContext('2d'),images.wild,n,80,Math.round(80+h*z/2),144,false);return e
+ const z=232/Math.max(w,h);dot(e.getContext('2d'),images.wild,n,128,Math.round(128+h*z/2),232,false);return e
 }
 function routeTo(id,n=0){
  pinned=n
@@ -89,12 +89,12 @@ function creatureList(){
 }
 function animalButton(n,fn,hide=false){
  let m=facts(n),btn=el('button','',hide?'mystery':'')
- btn.append(thumbnail(n),el('b',m.name),el('small',record.buddy===n?'동행 중':record.album[n]?'✓ 촬영 완료':record.seen[n]?'관찰함':n===100?'옛 기록':'No. '+String(n).padStart(3,'0')))
+ btn.append(el('span',String(n).padStart(3,'0'),'dexNumber'),thumbnail(n),el('b',m.name),el('small',record.buddy===n?'동행 중':record.album[n]?'✓ 촬영 완료':record.seen[n]?'관찰함':n===100?'옛 기록':'미관찰'))
  btn.onclick=fn;return btn
 }
 function book(reset=false){
  if(reset){filterBook='전체';bookWord=''}
- show('우산몬 도감  '+count(record.album)+' / 100')
+ show('우산몬 도감  '+count(record.album)+' / 100','fieldBook')
  const tabs=add('div','','selectors'),bar=add('div','','finder'),input=el('input')
  input.type='search';input.placeholder='이름이나 만나는 장소 찾기';input.value=bookWord;bar.append(input)
  const info=add('small'),box=add('div','','creatures')
@@ -133,7 +133,7 @@ function realPhoto(n,back){
 }
 function detail(n){
  const m=facts(n),id=record.album[n]
- show(m.name+'   ·   '+String(n).padStart(3,'0'))
+ show(m.name+'   ·   '+String(n).padStart(3,'0'),'entryScreen')
  const top=add('div','','speciesHead');top.append(thumbnail(n),el('b',n===100?'강치의 기억  ·  현재는 절멸한 종이에요.':m.kind+'   ·   '+(id?'첫 촬영지  '+FIELDS[id].title:m.home)))
  if(id){
   const cv=add('canvas','','photoCard')
@@ -218,7 +218,7 @@ function observe(n,afterShot=null){
  shutter.focus({preventScroll:true})
 }
 function passport(){
- show('탐험 도장   '+record.stamps.length+' / 6')
+ show('탐험 도장   '+record.stamps.length+' / 6','badgesScreen')
  if(record.stamps.length===6){
   const cv=add('canvas','','photoCard');postcard(cv);button('여행 엽서 저장',()=>download(cv,0))
  }else add('p','순서는 자유예요. 도장을 모두 모으면 내 여행 엽서를 만들 수 있어요.','fact')

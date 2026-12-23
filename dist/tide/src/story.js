@@ -60,14 +60,14 @@ function storyDetail(n){
  return details[n]||facts(n).look
 }
 function taleText(c,s,x,y,size,col,align='left',limit=1450){
- c.font='bold '+size+'px Galmuri,"Noto Sans CJK KR","Malgun Gothic",sans-serif'
+ c.font=size+'px Galmuri,"Noto Sans CJK KR","Malgun Gothic",sans-serif'
  c.fillStyle=col;c.textAlign=align;c.textBaseline='middle'
  if(s)c.fillText(s,x,y,limit)
 }
-function taleLines(c,text,x,y,width,size,step,limit,col=ink){
+function taleLines(c,text,x,y,width,size,step,limit,col=ink,shown=Infinity){
  let lines
  do{taleText(c,'',0,0,size,col);lines=textRows(c,text,width);if(lines.length<=limit)break;size--}while(size>16)
- for(let i=0;i<lines.length;i++)taleText(c,lines[i],x,y+i*step,size,col,'left',width)
+ for(let i=0;i<lines.length;i++){taleText(c,lines[i].slice(0,Math.max(0,shown)),x,y+i*step,size,col,'left',width);shown-=lines[i].length}
  return lines.length
 }
 function airmail(c,x,y,w,h){
@@ -93,7 +93,7 @@ function letterArt(c,A,n,id,photo){
   c.drawImage(photo,0,0,960,480,118,130,525,263)
   taleText(c,'독도  ·  '+FIELDS[id].title,380,432,25,teal,'center',500)
  }else{
-  c.drawImage(A.skySchool,646,529,252,86,122,155,510,190)
+  c.drawImage(A.skySchool,312,390,224,66,122,155,510,190)
   taleText(c,'내가 그린 독도',380,381,32,ink,'center')
   taleText(c,'2학년  하늘',380,427,23,teal,'center')
  }
@@ -142,22 +142,20 @@ function renderTale(c,A,ep,i,age=2,tall=false){
  }
  if(tall){for(let j=0;j<6;j++)waves(c,0,490+j*92,W,'#123b55')}
  let headerTop=tall?23:18
- tileBox(c,20,headerTop,370,56,9,'#06233ceb')
+ tileBox(c,20,headerTop,370,56,9,'#252a4ce8')
  taleText(c,ep.key?String(momentBy[ep.key].index).padStart(2,'0'):taleOrder[ch]||'0'+(ch+1),40,headerTop+27,24,gold)
  taleText(c,ep.key?momentBy[ep.key].title:taleTitles[ch],98,headerTop+27,25,cream,'left',277)
  const skip=[W-185,headerTop,164,56]
- tileBox(c,...skip,9,'#06233ceb')
+ tileBox(c,...skip,9,'#252a4ce8')
  taleText(c,'건너뛰기  ›',W-104,headerTop+27,23,cream,'center')
  const y=tall?544:576,left=tall?22:42,width=W-left*2,bottom=H-24
- tileBox(c,left-3,y-3,width+6,bottom-y+10,18,ink)
- tileBox(c,left,y,width,bottom-y,16,'#71dbca')
- tileBox(c,left+5,y+5,width-10,bottom-y-10,13,ink)
- tileBox(c,left+10,y+10,width-20,bottom-y-20,10,'#fff9e9')
+ seaPanel(c,left,y,width,bottom-y)
  const tab=Math.min(width-62,Math.max(180,say.length*29+77))
  tileBox(c,left+30,y-30,tab,60,10,ink)
- tileBox(c,left+35,y-25,tab-10,50,8,'#12615e')
+ tileBox(c,left+35,y-25,tab-10,50,8,'#157e78')
  glint(c,left+58,y,8,gold);taleText(c,say,left+80,y-1,26,cream,'left',tab-62)
- taleLines(c,line,left+37,y+(tall?85:62),width-74,tall?36:30,tall?55:42,tall?5:2)
+ // v3.28 1.10: 컷씬 대사도 한 자씩(처음 누르면 끝까지)
+ taleLines(c,line,left+37,y+(tall?85:62),width-74,tall?36:30,tall?55:42,tall?5:2,ink,quietText||ep.reveal?Infinity:1+Math.floor(age*34))
  const prev=[left+26,bottom-(tall?85:58),tall?135:110,tall?64:45]
  if(i)taleText(c,'‹ 이전',prev[0]+12,prev[1]+prev[3]/2,tall?29:22,teal)
  for(let j=0;j<lines.length;j++)tileBox(c,W/2+(j-(lines.length-1)*.5)*24-7,prev[1]+prev[3]/2-6,14,12,3,j===i?teal:'#c6d7cf')
@@ -212,6 +210,8 @@ function filmPaint(layout=false){
 }
 function nextBeat(delta){
  if(!movie)return
+ if(delta>0&&!quietText&&!movie.reveal&&1+Math.floor(movie.age*34)<movie.lines[movie.i][2].length){movie.reveal=true;movie.age=Math.max(.28,movie.age);filmPaint();return}
+ movie.reveal=false
  if(movie.i+delta>=movie.lines.length)return endMovie()
  movie.i=Math.max(0,movie.i+delta);movie.age=0;filmPaint(true)
  if(sound){if(movie.ch===2&&movie.i===3)score.jingle('join');else score.sfx('talk')}

@@ -8,20 +8,22 @@ function toggleLanes(){
  $('lanes').textContent=guideTiles?'이동 칸 숨기기':'이동 칸 보기'
  paint()
 }
-let titleOpen=true,hasStarted=record.started,altArt=false,activeCard=null
+let deckIndex=0,titleOpen=true,hasStarted=record.started,altArt=false,activeCard=null
 // v3.04 타이틀 그림은 하나(카메라를 든 대원들)로 고정
 function locate(e,[x,y,w,h],W,H){Object.assign(e.style,{left:x*100/W+'%',top:y*100/H+'%',width:w*100/W+'%',height:h*100/H+'%'})}
 let seaTime=0,lastSea=-99
 const calmMode=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
 function coverPaint(tick=false){
  if(!titleOpen||!images.uiMain||!images.uiLogo||!images.uiAlt)return
- const cv=$('splash'),tall=innerWidth/innerHeight<1.04
- const buttons=drawCover(cv.getContext('2d'),images[altArt?'uiAlt':'uiMain'],images.uiLogo,{tall,resume:hasStarted,alt:altArt,time:seaTime})
+ // v3.28 1.10 타이틀: 낮·노을 두 풍경, 물결·반짝임이 움직이는 표지(첫째~셋째 단추 + 풍경 바꾸기 + 기록이 있으면 새로 시작)
+ const cv=$('splash'),tall=innerWidth/innerHeight<1.14
+ const buttons=drawCover(cv.getContext('2d'),images[altArt?'uiAlt':'uiMain'],images.uiLogo,{tall,time:seaTime,aspect:innerHeight/innerWidth,resume:hasStarted,alt:altArt})
  if(tick)return
  $('coverBox').style.width=Math.floor(Math.min(innerWidth,innerHeight*cv.width/cv.height))+'px'
  $('start').textContent=hasStarted?'탐험 계속하기':'탐험 시작'
- buttons.forEach((r,i)=>locate($(['start','team','help','change'][i]),r,cv.width,cv.height))
- $('change').hidden=!hasStarted;$('change').textContent='새로 시작';$('change').setAttribute('aria-label','처음부터 새로 시작')
+ buttons.forEach((r,i)=>locate($(['start','team','help','change','fresh'][i]),r,cv.width,cv.height))
+ $('change').textContent=altArt?'낮 풍경':'노을 풍경';$('change').setAttribute('aria-label',altArt?'낮 풍경으로 바꾸기':'노을 풍경으로 바꾸기')
+ $('fresh').hidden=!hasStarted;$('fresh').textContent='새로 시작';$('fresh').setAttribute('aria-label','처음부터 새로 시작')
 }
 function coverShow(){
  if(busy)return;remember()
@@ -51,12 +53,13 @@ function setupCover(){
   add('p','화살표나 배가 그려진 지명표를 누르면 그곳으로 걸어가요. 돋보기 표시는 관찰할 곳이에요. 가까이 가서 스페이스 키를 눌러도 돼요.')
   add('p','장소 이동에서 100곳을 찾아보세요. 독도에서는 동도 부두를 걷고, 다른 지형은 관찰 화면에서 살펴봐요.')
   add('p','왼쪽 위 미니맵의 빨간 점이 내 위치예요. 시야 조절을 열고 왼쪽으로 밀면 넓게, 오른쪽으로 밀면 가깝게 보여요.')
-  add('small','위쪽 배를 누르면 이 화면으로 돌아와요. 도장 메뉴에서는 탐험 기록을 내보낼 수 있어요.')
+  add('small','메뉴에서 타이틀을 누르면 이 화면으로 돌아와요. 도장 메뉴에서는 탐험 기록을 내보낼 수 있어요.')
   button(hasStarted?'탐험 계속하기':'탐험 시작',begin)
   button('공부 수첩 펼치기',()=>studyBook(),'plain')
   button('처음부터 다시 하기',restartAsk,'plain')
  }
- $('change').onclick=()=>{if(hasStarted)restartAsk()}
+ $('change').onclick=()=>{altArt=!altArt;if(sound)score.sfx('toggle');coverPaint()}
+ $('fresh').onclick=()=>{if(hasStarted)restartAsk()}
  coverShow()
 }
 function cardPaint(){
@@ -75,7 +78,7 @@ function card(options,fn){
  function advance(){
   if(activeCard?.cv!==cv)return
   if(activeCard.shown<length){activeCard.shown=length;cardPaint();return}
-  return fn()
+  if(sound)score.sfx('next');return fn()
  }
  go.onclick=advance
  activeCard={cv,options,age:0,shown:quietText?length:1,bob:0,fn:advance,go};cardPaint();go.focus({preventScroll:true})
@@ -183,7 +186,7 @@ function obj(s){const k=s.charCodeAt(s.length-1)-44032;return k>=0&&k<11172&&k%2
 function note(txt){clearTimeout(toastTimer);$('toast').textContent=txt;toastTimer=setTimeout(()=>$('toast').textContent='',2900)}
 function face(c,i){const a=c.getContext('2d');a.clearRect(0,0,c.width,c.height);a.imageSmoothingEnabled=false;a.drawImage(images['c'+i],0,0,192,192,0,0,c.width,c.height)}
 function select(i){actor=i===1?1:0;state.me.actor=actor;$('who').textContent=DATA.names[actor];face($('icon'),actor);closePanel();remember();if(!titleOpen)note(DATA.names[actor]+' 선택 완료!')}
-function roster(){show('탐험대원 선택');let box=add('div','','cast');DATA.names.slice(0,2).forEach((s,i)=>{let btn=el('button','',i===actor?'chosen':''),c=el('canvas');c.width=c.height=192;face(c,i);btn.append(c,s);btn.onclick=()=>select(i);box.append(btn)})}
+function roster(){show('탐험대원 선택','pickScreen');let box=add('div','','cast');DATA.names.slice(0,2).forEach((s,i)=>{let btn=el('button','',i===actor?'chosen':''),c=el('canvas');c.width=c.height=192;face(c,i);btn.append(c,s,el('small',i===actor?'지금 활동 중':'선택하기'));btn.onclick=()=>select(i);box.append(btn)})}
 const total=Object.values(FIELDS).reduce((s,f)=>s+f.points.length,0),visits=new Set(),previous=[]
 const modes={land:'울릉도',pier:'독도',room:'실내·선박',dive:'가상 잠수',lens:'가상 관찰',chart:'지형도'}
 const group=f=>f.type==='room'?2:f.type==='dive'?3:f.region==='울릉도'?0:1
@@ -198,6 +201,8 @@ function load(id){
 let placeTimer=null
 function placeCard(){
  const box=$('placeCard');if(!box?.classList||titleOpen||!state)return
+ // v3.28 넓은 화면에서는 1.10의 위쪽 지명 표지판이 뜨므로 가운데 글씨는 좁은 화면에서만
+ if(!quietText&&innerWidth>660&&innerHeight>360)return
  const f=state.f,kind=f.virtual?'가상 탐사':{lens:'원경 관찰',chart:'지형도',dive:'바닷속 관찰',room:'실내'}[f.type]||''
  $('placeRegion').textContent=f.region+(kind?'  ·  '+kind:'');$('placeTitle').textContent=f.title
  box.hidden=false;box.classList.remove('show');void box.offsetWidth;box.classList.add('show')
@@ -262,6 +267,9 @@ async function setScene(id,from='',back=false){
  const entry=state.gates.owner[state.f.points.findIndex(p=>p[4]===from)]
  let p=back||(!['lens','chart','dive'].includes(state.f.type)&&entry&&[entry.x,entry.y])
  if(p&&Number.isFinite(p[0])&&Number.isFinite(p[1])){let [x,y]=state.grid.nearby(p[0],p[1]);Object.assign(state.me,{x,y})}
+ state.entry=clock
+ // v3.28 1.10: 실내 아래쪽 출구(928)로 들어오면 매트 한 칸 위에서 위를 보고 선다
+ if(!back&&state.f.type==='room'&&p&&p[1]===928)Object.assign(state.me,{x:736,y:800,d:3})
  const exitAt=!back&&FIELDS[before]?.type==='room'&&outdoorWalk(state.f)?state.f.points.findIndex(p=>p[4]===before):-1
  if(exitAt>=0&&entry)doorOutPrepare(exitAt)
  visits.add(id);let reward=awardBadges()
@@ -274,7 +282,7 @@ async function setScene(id,from='',back=false){
  if(state.doorFx&&ticket===seq)await doorOut()
  if(ticket!==seq)return
  busy=false;audio();paint();if(!card)placeCard()
- if(pinned&&SITES[id]?.some(x=>x[0]===pinned))note(facts(pinned).name+' · 노란 원을 찾아보세요. 아래 우산몬 버튼으로도 만날 수 있어요.')
+ if(pinned&&SITES[id]?.some(x=>x[0]===pinned))note(facts(pinned).name+' · 노란 원을 찾아보세요. 메뉴의 주변 관찰로도 만날 수 있어요.')
  else pinned=0
  if(!titleOpen&&story.read&&!story.arrived&&state.f.region==='독도')playPage(1)
  if(!titleOpen)arrivalMoments(id,from,back)
@@ -396,7 +404,7 @@ function atlas(tab=group(state.f),topic=-1){
  if(typeof tab!=='number')tab=group(state.f)
  const entries=Object.entries(FIELDS)
  const inTab=(f,i)=>i===4?f.expansion===2:group(f)===i
- show('탐험 지도　'+visits.size+' / '+entries.length)
+ show('탐험 지도　'+visits.size+' / '+entries.length,'atlasScreen')
  let tabs=add('div','','tabs')
  ;['울릉도','독도','실내·선박','바닷속','새 장소'].forEach((label,i)=>{
  const n=entries.filter(([,f])=>inTab(f,i)).length
@@ -444,12 +452,21 @@ function atlas(tab=group(state.f),topic=-1){
 let folded=false
 function fieldMenu(){
  if(folded){foldScreen();return}
- show('탐험 메뉴','deckMenu')
+ if(sound)score.sfx('toggle')
+ show(state.f.title+'  ·  탐험 메뉴','deckMenu')
  const box=add('div','','deckGrid')
  const keys=[['guide','장소 수첩'],['atlas','전체 지도'],['dex','우산몬 도감'],['quest','탐험 도장'],['pick','대원 선택'],['letterBtn','편지'],['around','주변 관찰'],['snap','사진 찍기'],['zoom','시야 조절'],['night',record.night?'낮으로':'밤으로'],['sound','소리 설정'],['full','전체 화면'],['back','이전 장소'],['home','타이틀']]
  for(const [id,label] of keys){
-  const btn=el('button',label);btn.disabled=!!$(id).disabled
-  btn.onclick=()=>{closePanel();$(id).onclick()}
+  // v3.28 1.10: 톱니 아이콘 단추와 진행도 표시
+  const idx=keys.findIndex(x=>x[0]===id)
+  const btn=el('button','','gearButton');btn.setAttribute('aria-label',label)
+  let ico=el('span','','gear g'+idx);ico.setAttribute('aria-hidden','true')
+  const name=el('span',label)
+  btn.append(ico,name)
+  const hint=[found.size+' / '+total,visits.size+' / 100',count(record.album)+' / 100',record.stamps.length+' / 6',DATA.names[actor],story.read?'다시 보기':'첫 이야기',(SITES[state.id]||[]).length+'종','기념사진'][idx]
+  if(hint)name.append(el('small',hint))
+  btn.disabled=!!$(id).disabled
+  btn.onclick=()=>{if(sound)score.sfx('select');deckIndex=idx;closePanel();$(id).onclick()}
   box.append(btn)
  }
  // v3.20 우리 기능(목표·길 찾기·공부 수첩·추억 앨범·이동 칸)도 같은 메뉴에서
@@ -457,7 +474,8 @@ function fieldMenu(){
  for(const [label,fn] of [['지금 할 일 목록',goalBook],['길 찾기 지도',localMap],['공부 수첩',()=>studyBook()],['추억 앨범  ·  Y',memoryHub],['이동 칸 '+(guideTiles?'숨기기':'보기')+'  ·  G',toggleLanes],['화면 숨기기  ·  T',foldScreen]]){
   const btn=el('button',label);btn.onclick=()=>{closePanel();fn()};more.append(btn)
  }
- if(typeof box.querySelector==='function')box.querySelector('button:not(:disabled)')?.focus({preventScroll:true})
+ if(box.children[deckIndex]?.disabled)deckIndex=0
+ box.children[deckIndex]?.focus?.({preventScroll:true})
 }
 function foldScreen(){
  viewPanel(false);folded=!folded
@@ -474,7 +492,7 @@ async function immersive(){
    await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
   }else if(root.requestFullscreen||root.webkitRequestFullscreen){
    await (root.requestFullscreen||root.webkitRequestFullscreen).call(root)
-  }else note('이 기기는 전체 화면을 지원하지 않아요. 숨김으로 메뉴를 접을 수 있어요.')
+  }else note('이 기기에서는 화면 숨기기를 사용해 주세요.')
  }catch{note('브라우저에서 전체 화면을 허용해 주세요. PC에서는 F11도 사용할 수 있어요.')}
 }
 function resize(){
@@ -599,7 +617,7 @@ function frame(t){
  }
  if(titleOpen&&!document.hidden&&!panel.open&&!calmMode){
   seaTime+=dt
-  if(t-lastSea>=32){coverPaint(true);lastSea=t}
+  if(t-lastSea>=100){coverPaint(true);lastSea=t}
  }
  if(companion&&panel.open){
   companion.t+=dt;companion.tick+=dt
@@ -670,11 +688,18 @@ async function setup(){
    return
   }
   if(panel.open){
-   // v3.27 탐험 메뉴는 포켓몬처럼 위아래 화살표로 고르고 Enter로 연다(X를 다시 누르면 닫힘)
-   if(panel.classList.contains('deckMenu')){
-    const list=[...$('content').querySelectorAll('button')].filter(b=>!b.disabled)
-    if(['ArrowUp','ArrowDown','KeyW','KeyS'].includes(e.code)&&list.length){e.preventDefault();const k=list.indexOf(document.activeElement),up=e.code==='ArrowUp'||e.code==='KeyW';list[(k<0?(up?list.length-1:0):(k+(up?-1:1)+list.length)%list.length)].focus();return}
-    if(e.code==='KeyX'&&!e.repeat){e.preventDefault();closePanel();return}
+   // v3.28 1.10 탐험 메뉴: 방향키로 두 줄 격자를 움직이고 Enter로 고른다. B 또는 X로 닫기
+   if(panel.className==='deckMenu'){
+    if(e.code==='KeyX'||e.code==='KeyB'){e.preventDefault();if(!e.repeat)closePanel();return}
+    if(e.code.startsWith('Arrow')){
+     e.preventDefault()
+     const b=[...content.querySelectorAll('.deckGrid button')],index=Math.max(0,b.indexOf(document.activeElement))
+     const step=({ArrowDown:2,ArrowUp:-2,ArrowRight:1,ArrowLeft:-1})[e.code]
+     if(!step||!b.length)return
+     let n=index
+     do{n=(n+step+b.length)%b.length}while(b[n].disabled&&n!==index)
+     if(sound)score.sfx('tap');b[n].focus();return
+    }
    }
    if(greeting&&['Space','Enter'].includes(e.code)&&e.repeat){e.preventDefault();return}
    if(activeCard&&['Enter','Space'].includes(e.code)&&document.activeElement!==$('close')){e.preventDefault();if(!e.repeat)activeCard.fn()}

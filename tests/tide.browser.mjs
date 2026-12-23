@@ -70,7 +70,7 @@ async function run(kind) {
   r.title = { moving: true, buttonsFixed: true, logoFixed: moved / logoN < .002, logoSamples: logoN, logoChanged: moved };
   assert(r.title.logoFixed, '로고가 흔들려요');
   // v3.04 타이틀 그림은 하나로 고정, 처음 시작할 때는 ‘새로 시작’ 단추가 없어요
-  r.title.newHidden = await ev(() => document.getElementById('change').hidden);
+  r.title.newHidden = await ev(() => document.getElementById('fresh').hidden);
   // v1.6 타이틀 ‘♫ 음악 듣기’ → 소리 설정 창(배경음악·환경음·효과음 따로)
   await tap('#listen'); await wait(400);
   r.title.music = await ev(() => ({ sound, mixer: panel.classList.contains('mixer'), sliders: document.querySelectorAll('#content input[type=range]').length, song: score.currentMusic?.() || null }));

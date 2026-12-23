@@ -60,6 +60,30 @@ function tidyGlow(im,color){
  for(let i=0;i<N;i++){const k=i*4;if(m[i]){p[k]=color[0];p[k+1]=color[1];p[k+2]=color[2];p[k+3]=color[3]}else p[k+3]=0}
  return im
 }
+// Open only the doors linked to real interior entrances. Keep actor and hit boxes fixed.
+function threshold(c,w,img,t){
+ const {me,f,id}=w
+ if(!['dodong','market','nari'].includes(id)||!f.hits)return
+ const last=w.doorTime??t;w.doorTime=t
+ const dt=Math.max(0,Math.min(.07,t-last))
+ const doors=w.doors??(w.doors={})
+ for(const [i,l,v,d,h]of f.hits){
+  const target=f.points[i]
+  if(!target||!target[4])continue
+  const open=Math.abs(me.x-target[0])<43&&Math.abs(me.y-target[1])<61
+  const part=doors[i]=Math.min(1,Math.max(0,(doors[i]||0)+(open?1:-1)*dt*5.5))
+  if(!part)continue
+  const x=l+19,y=v+25,b=d-38,a=h-38
+  const slide=Math.round(b*part*.46)
+  c.save();c.imageSmoothingEnabled=false
+  c.fillStyle='#282138';c.fillRect(x,y,b,a)
+  c.fillStyle='#4e3442';c.fillRect(x,y+a-14,b,14)
+  c.fillStyle='#ba8062';c.fillRect(x,y+a-6,b,6)
+  let ww=b/2-slide
+  for(let [u,width] of [[x,ww],[x+b-ww,ww]])c.drawImage(img,u===x?x:x+b/2,y,b/2,a,u,y,width,a)
+  c.restore()
+ }
+}
 function nightFilter(f){return f.type==='room'?'brightness(.82) saturate(.9)':f.type==='dive'?'brightness(.7) saturate(.85)':'brightness(.6) saturate(.8)'}
 function actorHeight(f,y){return f.type==='room'?192:Math.round(f.size*depthScale(f,y))}
 function figureScale(f,n){return n===3?.88:n===0||n===1||n>=17&&n<=19?1:1.045}
@@ -207,6 +231,7 @@ function routeLabels(c,w,camera,mode,found,t=0){
  const height=mini?30:35,fs=mini?13:16
  const screen=(a,b)=>[(a*Z-x)/px,(b*z-y)/px]
  const blocks=w.mini?[[w.mini.x-4,w.mini.y-4,w.mini.width+8,w.mini.h+8]]:[]
+ blocks.push([W-125,0,125,70])
  function protect(a,b,size){
   const [u,v]=screen(a,b),h=size*z/px
   blocks.push([u-h*.29,v-h,h*.58,h+5])
@@ -265,11 +290,11 @@ function routeLabels(c,w,camera,mode,found,t=0){
   const box=suitable.find(([a,b])=>!collides(a,b,wi,height))
   if(!box)continue
   let [a,b]=box.map(Math.round)
-  const tint=dest?'#ffc94d':done?'#c9dcdf':'#66f3d9',fg='#092944'
+  const tint=dest?'#ffd66c':done?'#c5d3e3':'#84f1c3',fg='#282842'
   const above=b<v,tx=clamp(u,a+12,a+wi-12)
   const rect=(l,t,width,h,col)=>{c.fillStyle=col;c.fillRect(l+4,t,width-8,h);c.fillRect(l,t+4,width,h-8);c.fillRect(l+2,t+2,width-4,h-4)}
   rect(a-2,b-2,wi+4,height+6,'#001e36')
-  rect(a,b,wi,height,tint);rect(a+2,b+2,wi-4,height-4,'#0a324a')
+  rect(a,b,wi,height,tint);rect(a+2,b+2,wi-4,height-4,'#343652')
   // 말풍선 꼬리: 지점 쪽으로 짧게
   for(let k=0;k<6;k++){const yy=above?b+height+1+k:b-2-k;c.fillStyle='#001e36';c.fillRect(tx-7+k,yy,14-2*k,1);if(k<4){c.fillStyle=tint;c.fillRect(tx-5+k,yy,10-2*k,1)}}
   const ix=a+Math.round(height/2),iy=b+Math.round(height/2)
@@ -500,6 +525,7 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
  const {x,y,r,z,Z}=cam
  if(x<0||y<0){ctx.fillStyle=f.type==='room'?'#000':'#062238';ctx.fillRect(0,0,ww,hh)}
  ctx.save();ctx.imageSmoothingQuality='high';ctx.imageSmoothingEnabled=z<.98;ctx.translate(-x,-y);ctx.scale(Z,z);ctx.drawImage(images[id],0,0,f.worldW,f.worldH)
+ if(!w.empty)threshold(ctx,w,images[id],t)
  if(w.dark){
    const tint=f.type==='room'&&id!=='deck'?'#33275454':f.type==='dive'?'#09225172':f.type==='chart'?'#17375133':'#12245b86'
    ctx.fillStyle=tint;ctx.fillRect(0,0,1536,1024)
@@ -544,13 +570,27 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
     if(w.glow){ctx.save();ctx.globalAlpha=.5;ctx.globalCompositeOperation='lighter';ctx.filter='blur(6px)';ctx.drawImage(w.glow,0,0,1536,1024);ctx.restore();ctx.drawImage(w.glow,0,0,1536,1024)}
    }
  }
- if(w.doorFx)drawDoor(ctx,w.doorFx,w.dark)
- if(!w.empty&&f.type==='dive'){
-  for(let j=0;j<48;j++){
-    let a=(j*449+Math.cos(t+j)*9)%1536,b=(j*167+12*t)%1024
-    ctx.fillStyle='#d7ffff80';ctx.fillRect(a,b,4,4)
+ if(w.doorFx&&!(['dodong','market','nari'].includes(id)&&f.hits))drawDoor(ctx,w.doorFx,w.dark)
+ if(!w.empty&&!(typeof quietText!=='undefined'&&quietText)){
+  if(['seongin','albong','garden','seokpo','spring','nari','well','yak','bongnae','terrace','jukdo','school','naesu','steps'].includes(id)){
+   const tick=Math.floor(t*8)
+   for(let i=0;i<13;i++){
+    const k=(tick+i*71)%114,u=Math.round(((i*107+k*2+9*Math.sin(i+k/6))%768))*2,v=((i*173+k*3)%512)*2
+    if(k<6||k>104)continue
+    ctx.fillStyle=w.dark?'#ffe697':'#678a46'
+    ctx.fillRect(u,v,8,4);ctx.fillRect(u+6,v+(k%10>4?-2:2),6,4)
+    ctx.fillStyle=w.dark?'#fffde6':'#cef481';ctx.fillRect(u+2,v-2,6,4)
+   }
+  }
+  if(f.type==='dive'){
+   for(let i=0;i<17;i++){
+    const u=Math.floor(i*89+18*Math.sin(i+t*1.6)),b=1024-(Math.floor(t*(29+i%5*4))+i*113)%1060,z=6+i%3*3
+    ctx.fillStyle='#77eaff80';ctx.fillRect(u,b,z,z)
+    ctx.fillStyle='#edffffcd';ctx.fillRect(u,b,4,4);ctx.fillRect(u+2,b-2,z-3,2);ctx.fillRect(u-2,b+2,2,z-3)
+   }
   }
  }
+
  if(!w.empty&&f.type!=='chart'&&f.type!=='room'&&images[id]&&images[id].width&&typeof document!=='undefined'){
    if(!w.surf){
     w.surf=[]
@@ -617,6 +657,17 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
  if(f.type==="dive"){ctx.fillStyle="#ddfaffaa";for(let j=0;j<7;j++){let q=(j*31+t*41)%164;ctx.beginPath();ctx.arc(17+Math.sin(q*.1+j)*9,-q,1+j%3,0,7);ctx.fill()}}
  for(let [radius,color,lw] of [[29,"#002647bb",6],[29,"#fffce2",3]]){ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.beginPath();ctx.arc(0,0,radius,0,7);ctx.stroke()}ctx.fillStyle="#ffce57";for(let j=0;j<4;j++){ctx.fillRect(-2,21,4,15);ctx.rotate(Math.PI/2)}ctx.fillRect(-3,-3,6,6);ctx.restore()
  }
+ if(!w.empty&&!w.noCursor&&markers&&['lens','dive'].includes(f.type)){
+   const x=me.x,y=me.y
+   ctx.save()
+   for(const sx of [-1,1])for(const sy of [-1,1]){
+    ctx.save();ctx.translate(x+sx*54,y+sy*48);ctx.scale(-sx,-sy)
+    ctx.fillStyle='#213047';ctx.fillRect(-3,-3,25,10);ctx.fillRect(-3,-3,10,25)
+    ctx.fillStyle='#fef8cf';ctx.fillRect(0,0,20,4);ctx.fillRect(0,0,4,20)
+    ctx.restore()
+   }
+   ctx.restore()
+ }
  let group=(scope||w.empty)?[]:[...w.people.filter(p=>p.actor!==me.actor),me].sort((a,b)=>a.y-b.y)
  for(let p of group){
   let isMe=p===me
@@ -631,10 +682,11 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
   if(isMe&&w.doorFx?.fade!=null)ctx.globalAlpha*=w.doorFx.fade
   if(f.walk){
    // v3.20 독도 탐험대 1.8: 머리·몸 비율과 발 기준점(칸 가운데에 발)
-   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'
+   ctx.imageSmoothingEnabled=s*z<184;ctx.imageSmoothingQuality='high'
    const sheet=images['c'+p.actor]
    // v3.26 1.9.3: 학생과 NPC 모두 전신 한 장을 그대로(칸 중간 절반에서만 발을 내밀고, 다음 칸은 반대 발). 오른쪽은 시트에 따로 있다.
    const width=studentWidth(p.actor,s),height=Math.round(width*184/192)
+   ctx.imageSmoothingEnabled=width*z<96
    ctx.drawImage(sheet,col*192,p.d*192,192,184,a-Math.round(width/2),b-height,width,height)
   }else ctx.drawImage(images['c'+p.actor],col*192,p.d*192,192,192,a-s/2,b-Math.round(184*s/192),s,s)
   if(isMe&&markers&&!w.noCursor){let Y=b-s-6+Math.round(Math.sin(t*3)*2);for(let j=0;j<5;j++){ctx.fillStyle='#352936';ctx.fillRect(a-12+2*j,Y+2*j,24-4*j,5)}for(let j=0;j<4;j++){ctx.fillStyle='#77f5df';ctx.fillRect(a-8+2*j,Y+2+2*j,16-4*j,2)}}
@@ -644,6 +696,19 @@ function render(ctx,w,images,scale,t,markers=true,found=new Set()){
  ctx.restore()
  w.view=cam;w.mini=null
  if(w.showMap&&!w.noCursor)positionMap(ctx,w,images[id],cam)
+ if(w.showMap&&!w.noCursor&&w.entry!==undefined&&t>=w.entry&&t-w.entry<2&&!(typeof quietText!=='undefined'&&quietText)){
+   const px=w.density||1,W=ww/px,H=hh/px,age=t-w.entry
+   if(W>660&&H>360){
+    const label=f.region+'   /   '+f.title
+    ctx.save();ctx.scale(px,px);setFace(ctx,18)
+    let d=Math.min(W-370,Math.round(ctx.measureText(label).width)+78)
+    const x=Math.floor((W-d)/2),y=18-Math.floor(Math.max(0,.18-age,age-1.72)*5)*64
+    tileBox(ctx,x,y,d,44,8,'#29283f');tileBox(ctx,x+3,y+3,d-6,38,6,'#fffcd9')
+    tileBox(ctx,x+6,y+6,d-12,32,5,w.dark?'#495386':'#116d68')
+    glint(ctx,x+22,y+22,7,gold);lettering(ctx,label,W/2,y+21,18,cream,'center',d-57);glint(ctx,x+d-22,y+22,7,gold)
+    ctx.restore()
+   }
+ }
  routeLabels(ctx,w,cam,markers,found,t)
  const inverse=(u,v)=>[(x+u)/Z,(y+v)/z]
  inverse.toScreen=(a,b)=>[a*Z-x,b*z-y]

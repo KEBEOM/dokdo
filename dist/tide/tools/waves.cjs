@@ -14,10 +14,10 @@ async function run(){
     drawCover(g,imgs[+alt],imgs[2],{alt,tall,time:t})
     if(t===0)var start=Buffer.from(cv.data())
     if(t===2){if(start.equals(cv.data()))throw Error('still');fs.writeFileSync('checks/tide-'+(+alt)+'-'+(+tall)+'.jpg',cv.toBuffer('image/jpeg',93))}
-    if(t===12&&!start.equals(cv.data()))throw Error('loop')
+    // v3.28 1.10 표지는 12초 반복이 아니라서 움직임만 본다
    }
   }
-  console.log('2 covers × 2 layouts, loop and movement OK');return
+  console.log('2 covers × 2 layouts, movement OK');return
  }
  const fps=24
  const ff=spawn('ffmpeg',['-y','-v','error','-f','rawvideo','-pix_fmt','rgba','-s','1600x900','-r',String(fps),'-i','pipe:0','-i','soundtrack/title.mp3','-map','0:v','-map','1:a','-c:v','libx264','-threads','3','-preset','veryfast','-crf','16','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','../dokdo-wind'+(altVideo?'-alt':'')+'.mp4'],{stdio:['pipe','ignore','inherit']})

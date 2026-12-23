@@ -107,7 +107,7 @@ let checks={layout:small?'mobile':'desktop',maps:0,npc:0,points:0,animals:0,phot
   assert.equal(app.state().me.x,orig+(right?s:-s))
   emit(back);ev.keyup({code:back});step(13)
   assert.equal(app.state().me.x,orig);checks.shortTap=true;checks.walkOverlay=true
-  emit('KeyX');assert.equal(els.heading.textContent,'탐험 메뉴');app.closePanel()
+  emit('KeyX');assert(els.heading.textContent.endsWith('탐험 메뉴'));app.closePanel()
  }
  const prevX=app.state().me.x,oldPin=app.state().mini.player[0]
  emit('ArrowRight');step(18);ev.keyup({code:'ArrowRight'});assert(app.state().me.x>prevX);step()
